@@ -382,7 +382,12 @@
       "image_list": "Image list",
       "classic": "Classic",
       "standard": "Standard",
-      "masonry": "Masonry"
+      "masonry": "Masonry",
+      "compact_list": "Compact list",
+      "detailed_list": "Detailed list",
+      "layout": "Layout",
+      "cards": "Cards",
+      "lists": "Lists"
     },
     "image_grid": {
       "image_grid": "Image grid",
@@ -1368,6 +1373,8 @@
       "search_single": "Search",
       "copy": "Copy Tags",
       "copy_single": "Copy",
+      "copy_all": "Copy all tags",
+      "select_multiple": "Select tags...",
       "blacklist": "Blacklist",
       "blacklist_global": "Blacklist (Global)",
       "add_to_blacklist": "Add to blacklist",

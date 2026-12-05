@@ -29,6 +29,7 @@ class DebugLogsPage extends ConsumerStatefulWidget {
 
 class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
   final scrollController = ScrollController();
+  final _hiddenLevels = <LogLevel>{};
 
   @override
   void dispose() {
@@ -132,10 +133,24 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
       body: Column(
         children: [
           const _DebugCategorySelector(),
+          _LevelFilter(
+            logs: logs,
+            hidden: _hiddenLevels,
+            onToggle: (level) => setState(
+              () => _hiddenLevels.contains(level)
+                  ? _hiddenLevels.remove(level)
+                  : _hiddenLevels.add(level),
+            ),
+          ),
           Expanded(
             child: _LogsList(
-              logs: logs,
-              selectedCategory: selectedCategory,
+              logs: [
+                for (final log in logs)
+                  if ((selectedCategory == null ||
+                          log.serviceName == selectedCategory) &&
+                      !_hiddenLevels.contains(log.level))
+                    log,
+              ],
               scrollController: scrollController,
             ),
           ),
@@ -194,15 +209,82 @@ class _DebugCategorySelector extends ConsumerWidget {
   }
 }
 
+class _LevelStyle {
+  const _LevelStyle(this.icon, this.label, this.color);
+
+  factory _LevelStyle.of(LogLevel level, LogTextColors colors) =>
+      switch (level) {
+        LogLevel.debug => _LevelStyle(Symbols.bug_report, 'Debug', colors.muted),
+        LogLevel.verbose => _LevelStyle(Symbols.notes, 'Verbose', colors.muted),
+        LogLevel.info => _LevelStyle(Symbols.info, 'Info', colors.url),
+        LogLevel.warning => _LevelStyle(
+          Symbols.warning,
+          'Warning',
+          colors.warning,
+        ),
+        LogLevel.error => _LevelStyle(Symbols.error, 'Error', colors.error),
+      };
+
+  final IconData icon;
+  final String label;
+  final Color color;
+}
+
+class _LevelFilter extends StatelessWidget {
+  const _LevelFilter({
+    required this.logs,
+    required this.hidden,
+    required this.onToggle,
+  });
+
+  final List<LogData> logs;
+  final Set<LogLevel> hidden;
+  final void Function(LogLevel level) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = LogTextColors.forBrightness(
+      Kurumi.themeOf(context).colorScheme.brightness,
+    );
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Row(
+        spacing: 6,
+        children: [
+          for (final level in LogLevel.values.reversed)
+            if (logs.where((e) => e.level == level).length case final count
+                when count > 0)
+              _levelChip(level, count, colors),
+        ],
+      ),
+    );
+  }
+
+  Widget _levelChip(LogLevel level, int count, LogTextColors colors) {
+    final style = _LevelStyle.of(level, colors);
+    final selected = !hidden.contains(level);
+
+    return FilterChip(
+      selected: selected,
+      showCheckmark: false,
+      avatar: Icon(style.icon, size: 18, color: style.color, fill: 1),
+      label: Text('${style.label} $count'),
+      side: BorderSide(color: style.color.withValues(alpha: 0.6)),
+      selectedColor: style.color.withValues(alpha: 0.18),
+      onSelected: (_) => onToggle(level),
+    );
+  }
+}
+
 class _LogsList extends StatelessWidget {
   const _LogsList({
     required this.logs,
-    required this.selectedCategory,
     required this.scrollController,
   });
 
   final List<LogData> logs;
-  final String? selectedCategory;
   final ScrollController scrollController;
 
   @override
@@ -211,55 +293,98 @@ class _LogsList extends StatelessWidget {
     final colors = LogTextColors.forBrightness(colorScheme.brightness);
     final annotations = logTextAnnotations(colors);
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+    if (logs.isEmpty) {
+      return Center(
+        child: Text(
+          context.t.generic.errors.no_data,
+          style: TextStyle(color: colors.muted),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 88),
       controller: scrollController,
       itemCount: logs.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 6),
       itemBuilder: (context, index) {
         final log = logs[index];
-
-        if (selectedCategory != null && log.serviceName != selectedCategory) {
-          return const SizedBox.shrink();
-        }
+        final style = _LevelStyle.of(log.level, colors);
+        final highlighted =
+            log.level == LogLevel.warning || log.level == LogLevel.error;
 
         return SelectionArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Container(
+            decoration: BoxDecoration(
+              color: highlighted
+                  ? style.color.withValues(alpha: 0.08)
+                  : colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(8),
+              border: Border(
+                left: BorderSide(color: style.color, width: 4),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
               children: [
-                Text(
-                  log.dateTime.toString(),
-                  style: TextStyle(
-                    color: colors.muted,
-                  ),
-                ),
-                Wrap(
+                Row(
+                  spacing: 6,
                   children: [
+                    Icon(style.icon, size: 16, color: style.color, fill: 1),
                     Text(
-                      '[${log.serviceName}]: ',
+                      style.label.toUpperCase(),
                       style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: colors.text,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.5,
+                        color: style.color,
                       ),
                     ),
-                    ReadMoreText(
-                      log.message,
-                      annotations: annotations,
-                      trimCollapsedText: context.t.misc.trailing_more,
-                      trimExpandedText: context.t.misc.trailing_less,
-                      trimMode: TrimMode.Line,
-                      trimLines: 3,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          log.serviceName,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: colors.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      _formatTime(log.dateTime),
                       style: TextStyle(
-                        fontSize: 13,
-                        color: switch (log.level) {
-                          LogLevel.warning => colors.warning,
-                          LogLevel.error => colors.error,
-                          _ => colors.text,
-                        },
+                        fontSize: 11,
+                        color: colors.muted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ],
+                ),
+                ReadMoreText(
+                  log.message,
+                  annotations: annotations,
+                  trimCollapsedText: context.t.misc.trailing_more,
+                  trimExpandedText: context.t.misc.trailing_less,
+                  trimMode: TrimMode.Line,
+                  trimLines: 3,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: highlighted ? style.color : colors.text,
+                  ),
                 ),
               ],
             ),
@@ -268,4 +393,11 @@ class _LogsList extends StatelessWidget {
       },
     );
   }
+}
+
+String _formatTime(DateTime time) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  final ms = time.millisecond.toString().padLeft(3, '0');
+
+  return '${two(time.hour)}:${two(time.minute)}:${two(time.second)}.$ms';
 }

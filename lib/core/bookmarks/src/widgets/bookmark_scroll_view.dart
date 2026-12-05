@@ -199,9 +199,16 @@ class _BookmarkScrollViewState extends ConsumerState<BookmarkScrollView> {
                       ),
                     ),
                   ),
-                  PostGridConfigIconButton(
-                    postController: controller,
-                    showBlacklist: false,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 4,
+                    children: [
+                      const PostListTypeButton(),
+                      PostGridConfigIconButton(
+                        postController: controller,
+                        showBlacklist: false,
+                      ),
+                    ],
                   ),
                 ],
               ),

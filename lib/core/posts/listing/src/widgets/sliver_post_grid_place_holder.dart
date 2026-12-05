@@ -47,6 +47,31 @@ class SliverPostGridPlaceHolder extends ConsumerWidget {
           final crossAxisCount = constraints?.crossAxisCount ?? 3;
 
           return switch (imageListType) {
+            ImageListType.compactList ||
+            ImageListType.detailedList => SliverList.separated(
+              itemCount: perPage,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final size = imageListType == ImageListType.detailedList
+                    ? 140.0
+                    : 84.0;
+
+                return Row(
+                  children: [
+                    SizedBox.square(
+                      dimension: size,
+                      child: createRandomPlaceholderContainer(
+                        context,
+                        borderRadius: imageBorderRadius,
+                        aspectRatio: 1,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(child: SizedBox.shrink()),
+                  ],
+                );
+              },
+            ),
             ImageListType.masonry => SliverMasonryGrid.count(
               crossAxisCount: crossAxisCount,
               mainAxisSpacing: imageGridSpacing,

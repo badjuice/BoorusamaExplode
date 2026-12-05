@@ -269,7 +269,8 @@ class DefaultDanbooruImageGridItem extends ConsumerWidget {
           borderRadius: BorderRadius.circular(
             imageBorderRadius,
           ),
-          forceCover: imageListType == ImageListType.standard,
+          forceCover:
+          imageListType == ImageListType.standard || imageListType.isList,
           fit: imageListType == ImageListType.classic ? BoxFit.contain : null,
           placeholderUrl: media.placeholderUrl,
           placeholderAspectRatio: media.placeholderAspectRatio,

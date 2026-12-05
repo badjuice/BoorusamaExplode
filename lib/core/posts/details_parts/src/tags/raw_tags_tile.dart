@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
+import '../../../../../foundation/clipboard.dart';
 import '../../../../../foundation/display/media_query_utils.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../tags/show/routes.dart';
@@ -84,7 +86,17 @@ class RawTagsTileTitle<T extends Post> extends ConsumerWidget {
           iconColor: Kurumi.themeOf(context).colorScheme.onSurface,
           items: [
             KurumiPopupMenuItem(
-              title: Text(context.t.generic.action.select),
+              title: Text(context.t.tags.actions.copy_all),
+              icon: const Icon(Symbols.content_copy),
+              onTap: () => AppClipboard.copyAndToast(
+                context,
+                post.tags.join(' '),
+                message: context.t.generic.copied,
+              ),
+            ),
+            KurumiPopupMenuItem(
+              title: Text(context.t.tags.actions.select_multiple),
+              icon: const Icon(Symbols.checklist),
               onTap: () {
                 goToShowTaglistPage(
                   ref,

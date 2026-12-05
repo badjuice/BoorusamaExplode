@@ -433,8 +433,15 @@ class _GridHeader<T extends Post> extends ConsumerWidget {
                 onExpansionChanged: (value) => expandNotifier.state = value,
                 hasBlacklist: hasBlacklist,
                 trailing: axis == Axis.horizontal
-                    ? PostGridConfigIconButton(
-                        postController: controller,
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 4,
+                        children: [
+                          const PostListTypeButton(),
+                          PostGridConfigIconButton(
+                            postController: controller,
+                          ),
+                        ],
                       )
                     : null,
                 hiddenCount: tagCounts.totalNonDuplicatesPostCount,

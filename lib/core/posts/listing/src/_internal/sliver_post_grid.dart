@@ -13,6 +13,7 @@ import '../../../post/types.dart';
 import '../../widgets.dart';
 import '../types/image_list_type.dart';
 import '../widgets/post_grid_controller.dart';
+import 'post_list_row.dart';
 import 'raw_post_grid.dart';
 
 class SliverPostGrid<T extends Post> extends StatelessWidget {
@@ -184,6 +185,16 @@ class SliverPostGrid<T extends Post> extends StatelessWidget {
 
           return data.isNotEmpty
               ? switch (imageListType) {
+                  ImageListType.compactList ||
+                  ImageListType.detailedList => SliverList.separated(
+                    itemCount: data.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) => PostListRow(
+                      post: data[index],
+                      detailed: imageListType == ImageListType.detailedList,
+                      thumbnail: itemBuilder(context, index),
+                    ),
+                  ),
                   ImageListType.masonry => SliverMasonryGrid.count(
                     crossAxisCount: crossAxisCount,
                     mainAxisSpacing: spacing ?? 4,

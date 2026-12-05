@@ -8,6 +8,7 @@ import '../../../../configs/config/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../search/search/routes.dart';
 import '../../../../tags/tag/providers.dart';
+import '../../../../tags/tag/widgets.dart';
 import '../../../details/types.dart';
 import '../../../post/types.dart';
 import 'raw_tags_tile.dart';
@@ -79,7 +80,9 @@ class BasicTagsTile extends ConsumerWidget {
             runSpacing: 4,
             children: sortedTags
                 .map(
-                  (tag) => AutoCategoryTagChip(
+                  (tag) => GeneralTagContextMenu(
+                    tag: tag,
+                    child: AutoCategoryTagChip(
                     text: tag,
                     auth: auth,
                     onTap: onTagTap != null
@@ -88,7 +91,8 @@ class BasicTagsTile extends ConsumerWidget {
                             ref,
                             tag: tag,
                           ),
-                    fallbackColor: unknownCategoryColor,
+                      fallbackColor: unknownCategoryColor,
+                    ),
                   ),
                 )
                 .toList(),
