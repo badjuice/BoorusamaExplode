@@ -1,3 +1,21 @@
+# 0.3.2 (unreleased)
+- Fixed: Bulk downloads show every selected post in the download manager right away, as "Queued, getting the file link", instead of one at a time while each realbooru post page is fetched
+- Fixed: An old failed download no longer shows its error in a popup every time the app starts, and errors read as one line (for example "The site is busy (HTTP 503)") instead of the server's raw HTML page
+- Changed: Downloads retry 3 times on their own instead of once, which gets past most "site is busy" errors
+- Added: Tap a finished download to open it full screen in the app, swipe between files, and share them
+- Added: Download dates in the download manager, a button to list oldest or newest first, and a visible scrollbar you can drag
+- Changed: The settings button in the download manager opens the download settings directly, so back returns to the manager
+- Removed: The "Downloaded" gallery, which showed up empty
+- Added: Logs are kept between sessions, up to a size you choose in the debug logs menu (off, 1, 5, 10 or 25 MB; 5 by default)
+- Added: Download results (completed, failed with the HTTP code and reason, canceled) are written to the logs
+- Added: Log counts on the category filters of the debug logs, and a "Clear logs" option that asks first
+- Fixed: Saving the debug logs to a file now confirms where it went, with a Share button, or says why it failed
+- Added: Saved searches: a star on any history entry pins it at the top of the search page
+- Added: A remove button on each history entry, and 15 recent searches instead of 5
+- Changed: Tags opened by tapping them (on a post, for example) go to their own "Opened tags" list instead of mixing with typed searches
+- Changed: [Realbooru] Tag counts show with "~" because realbooru's own counter drifts (tagme shows about twice the real number); hold a tag and pick "Count posts exactly" to get the real count from the search pages, kept for a day
+- Improved: Icons next to the text in menus
+
 # 0.3.1 (2026-12-25)
 - Fixed: Downloads stop with "Not enough storage" when less than 100 MB would be left on the phone, instead of freezing at a fixed percentage
 - Fixed: Downloads cut off by a full disk or a closed app show up as failed, with a Retry button, the next time the app starts; their frozen notifications are removed
