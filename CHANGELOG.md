@@ -5,6 +5,7 @@
 - Added: Retry button on the notification of a failed download
 - Added: Download notifications show the downloaded and total size, the percentage and the speed
 - Added: Setting for how many files download at the same time (1 to 10, default 5), under Settings > Download
+- Fixed: [Rule34] Works without an account again. The site's API now refuses requests without an API key, so posts are read from its web pages; when Cloudflare asks for a CAPTCHA, the app shows it once in a built-in browser
 - Added: A star on tags that are in your favorite tags
 - Added: Adding a site the app doesn't know detects its engine (Danbooru, Gelbooru 0.1/0.2, Moebooru, e621, Philomena, Shimmie2, Szurubooru, Hybooru) and preselects it; a Detect button runs it again
 - Changed: The Information popup credits badjuice, with links to the GitHub profile, the repository, issues and the original Boorusama

@@ -339,11 +339,19 @@ GelbooruV2Posts parseRbPostsHtml(
   final data = document.getElementsByClassName('thumb');
 
   final posts = data.map((element) {
-    final linkElement = element.firstChild!;
-    final imageElement = linkElement.firstChild!;
+    final linkElement = element.querySelector('a');
+    final imageElement = linkElement?.querySelector('img');
+    final linkId = linkElement?.attributes['id'];
+    final src = imageElement?.attributes['src'];
+    if (linkElement == null ||
+        imageElement == null ||
+        linkId == null ||
+        src == null) {
+      return null;
+    }
 
-    final id = int.tryParse(linkElement.attributes['id']!.substring(1));
-    var thumbUrl = imageElement.attributes['src']!;
+    final id = int.tryParse(linkId.replaceFirst(RegExp(r'^p'), ''));
+    var thumbUrl = src;
 
     // Fix protocol if needed
     if (!thumbUrl.startsWith('https') && thumbUrl.startsWith('//')) {
@@ -351,9 +359,11 @@ GelbooruV2Posts parseRbPostsHtml(
     }
 
     final tags = imageElement.attributes['title'];
-    final md5 = thumbUrl.substring(
-      thumbUrl.lastIndexOf('_') + 1,
-      thumbUrl.lastIndexOf('.'),
+    // rule34.xxx appends "?<id>" to thumbnail urls.
+    final thumbPath = thumbUrl.split('?').first;
+    final md5 = thumbPath.substring(
+      thumbPath.lastIndexOf('_') + 1,
+      thumbPath.lastIndexOf('.'),
     );
 
     // Titles are "tag one, tag two"; older pages used space separated tags.
@@ -364,7 +374,7 @@ GelbooruV2Posts parseRbPostsHtml(
             .map((e) => e.trim().replaceAll(' ', '_'))
             .where((e) => e.isNotEmpty)
             .toList(),
-      final String t => t.split(' '),
+      final String t => t.split(' ').where((e) => e.isNotEmpty).toList(),
       null => <String>[],
     };
 
@@ -379,7 +389,7 @@ GelbooruV2Posts parseRbPostsHtml(
       _ => 'jpg',
     };
 
-    final fileUrl = thumbUrl
+    final fileUrl = thumbPath
         .replaceFirst('thumbs', 'img')
         .replaceFirst('thumbnails', 'images')
         .replaceFirst('thumbnail_', '')
@@ -411,7 +421,7 @@ GelbooruV2Posts parseRbPostsHtml(
       rating: rating,
       score: score,
     );
-  }).toList();
+  }).nonNulls.toList();
 
   final lastPagePidStr = _parseLastPagePid(document);
   final lastPageOffset = lastPagePidStr != null

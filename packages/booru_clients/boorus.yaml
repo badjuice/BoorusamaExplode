@@ -108,13 +108,18 @@
           fixed-limit: 50
 
     sites:
+      # The API refuses requests without an API key, so posts are read from
+      # the web pages, which work without an account.
       - url: https://rule34.xxx/
-        auth:
-          required: true
-          instructions-key: "booru.api_key_instructions.variants_1"
         overrides:
           posts:
-            endpoint: "https://api.rule34.xxx/index.php?page=dapi&s=post&q=index&json=1"
+            type: html
+            endpoint: "/index.php?page=post&s=list"
+            parser: "parseR34PostsHtml"
+            capabilities:
+              thumbnailOnly: true
+              pagination-type: "offset"
+              fixed-limit: 42
           autocomplete:
             endpoint: "https://api.rule34.xxx/autocomplete.php"
           favorites:

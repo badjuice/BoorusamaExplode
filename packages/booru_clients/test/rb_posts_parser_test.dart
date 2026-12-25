@@ -1,3 +1,4 @@
+import 'package:booru_clients/src/gelbooru_v2/parsers/r34_parsers.dart';
 import 'package:booru_clients/src/gelbooru_v2/parsers/rb_parsers.dart';
 import 'package:dio/dio.dart';
 import 'package:test/test.dart';
@@ -79,4 +80,61 @@ void main() {
       expect(post.tags, c.tags);
     });
   }
+
+  final r34Html = """
+<div class="image-list">
+<span id="s9001" class="thumb">
+  <a id="p9001" href="index.php?page=post&amp;s=view&amp;id=9001" >
+    <img src="https://wimg.rule34.xxx/thumbnails/8001/thumbnail_0123456789abcdef0123456789abcdef01234567.jpg?9001" alt=" cat_ears solo " border="0" title=" cat_ears solo  score:12 rating:explicit" class="preview"/>
+  </a>
+</span>
+<span id="s9002" class="thumb">
+  <a id="p9002" href="index.php?page=post&amp;s=view&amp;id=9002" >
+    <img src="https://wimg.rule34.xxx/thumbnails/8001/thumbnail_76543210fedcba9876543210fedcba9876543210.jpg?9002" border="0" title=" animated sound  score:3 rating:questionable" class="preview" style="border: 3px solid #0000ff;"/>
+  </a>
+</span>
+</div>
+<div class="pagination"><b>1</b> <a href="?page=post&amp;s=list&amp;tags=all&amp;pid=42">2</a> <a href="?page=post&amp;s=list&amp;tags=all&amp;pid=420" alt="last page">&raquo;</a></div>
+""";
+
+  final r34Posts = parseR34PostsHtml(
+    Response(data: r34Html, requestOptions: RequestOptions()),
+    {},
+  );
+
+  final r34Cases = [
+    (
+      id: 9001,
+      tags: 'cat_ears solo',
+      score: 12,
+      rating: 'explicit',
+      hash: '0123456789abcdef0123456789abcdef01234567',
+      ext: '.jpg',
+    ),
+    (
+      id: 9002,
+      tags: 'animated sound',
+      score: 3,
+      rating: 'questionable',
+      hash: '76543210fedcba9876543210fedcba9876543210',
+      ext: '.mp4',
+    ),
+  ];
+
+  for (final c in r34Cases) {
+    test('reads rule34.xxx post ${c.id} from an indented web page', () {
+      final post = r34Posts.posts.firstWhere((p) => p.id == c.id);
+
+      expect(post.tags, c.tags);
+      expect(post.score, c.score);
+      expect(post.rating, c.rating);
+      expect(post.hash, c.hash);
+      expect(post.fileUrl, endsWith('${c.hash}${c.ext}'));
+      expect(post.previewUrl, contains('?${c.id}'));
+    });
+  }
+
+  test('estimates the rule34.xxx post count from the last page link', () {
+    expect(r34Posts.count, greaterThan(r34Posts.posts.length));
+  });
 }

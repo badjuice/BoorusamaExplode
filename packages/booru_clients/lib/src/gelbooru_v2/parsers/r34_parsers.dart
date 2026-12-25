@@ -7,6 +7,15 @@ import '../../gelbooru/types/types.dart';
 import '../post_v2_dto.dart';
 import '../types.dart';
 import 'common.dart';
+import 'rb_parsers.dart';
+
+/// Post list from the web pages. They use the same thumbnail markup as
+/// realbooru: tags, score and rating in the image title, a blue border on
+/// videos.
+GelbooruV2Posts parseR34PostsHtml(
+  Response response,
+  Map<String, dynamic> context,
+) => parseRbPostsHtml(response, context);
 
 PostV2Dto? parseR34PostHtml(
   Response response,
