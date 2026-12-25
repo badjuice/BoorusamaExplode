@@ -14,6 +14,9 @@
 - While a video buffers, the current frame stays on screen instead of the preview image
 - The video player's options menu can switch the video engine
 - Leaving tag selection returns straight to the post
+- A layout button in the results header switches between three card layouts (standard, masonry, classic) and two list layouts (compact, detailed)
+- The tags menu has "Copy all tags", and long-pressing a tag opens copy, search, favorite and blacklist even when tag details fail to load
+- Debug logs show each entry's level with an icon, label and color, and can be filtered by level
 - Settings link to this fork's repository, issues and email
 
 # 0.1.0
