@@ -148,7 +148,7 @@ DownloadActivity downloadActivityFromTaskUpdate(
     },
     thumbnailUrl: metadata.thumbnailUrl,
     error: switch (update) {
-      TaskStatusUpdate(:final exception?) => exception.description,
+      TaskStatusUpdate(:final exception?) => readableTaskError(exception),
       _ => null,
     },
     completionSource: phase == DownloadActivityPhase.completed

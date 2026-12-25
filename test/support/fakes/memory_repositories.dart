@@ -353,8 +353,9 @@ final class MemorySearchHistoryRepository implements SearchHistoryRepository {
     bool saved,
   ) async {
     final index = _histories.indexWhere((h) => h.query == history.query);
-    if (index >= 0)
+    if (index >= 0) {
       _histories[index] = _histories[index].copyWith(saved: saved);
+    }
     return List.unmodifiable(_histories);
   }
 

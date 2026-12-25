@@ -9,6 +9,8 @@ import '../../../../configs/config/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../tags/categories/providers.dart';
 import '../../../../tags/favorites/providers.dart';
+import '../../../../tags/tag/providers.dart';
+import '../../../../tags/tag/types.dart';
 import '../../../../themes/colors/providers.dart';
 import 'raw_tag_chip.dart';
 
@@ -51,8 +53,9 @@ class TagChip extends ConsumerWidget {
         : text;
     final loginDetails = ref.watch(booruLoginDetailsProvider(auth));
 
-    final subtitle = _buildSubtitle(loginDetails);
     final name = rawName ?? text;
+    final exactCount = ref.watch(exactTagCountProvider((auth, name)));
+    final subtitle = _buildSubtitle(loginDetails, exactCount);
     final favorite = ref.watch(
       favoriteTagsProvider.select((tags) => tags.any((t) => t.name == name)),
     );
@@ -84,15 +87,18 @@ class TagChip extends ConsumerWidget {
     return ref.watch(booruChipColorsProvider).fromColor(fallbackColor);
   }
 
-  String? _buildSubtitle(BooruLoginDetails loginDetails) {
-    if (!showPostCount ||
-        loginDetails.hasStrictSFW ||
-        postCount == null ||
-        postCount! <= 0) {
-      return null;
-    }
+  String? _buildSubtitle(BooruLoginDetails loginDetails, int? exactCount) {
+    if (!showPostCount || loginDetails.hasStrictSFW) return null;
 
-    return NumberFormat.compact().format(postCount);
+    return switch ((exactCount, postCount)) {
+      (final exact?, _) => NumberFormat.compact().format(exact),
+      (_, final count?) when count > 0 =>
+        // The site's own counter; it drifts from what a search finds.
+        hasUnreliableTagCounts(auth.url)
+            ? '~${NumberFormat.compact().format(count)}'
+            : NumberFormat.compact().format(count),
+      _ => null,
+    };
   }
 }
 

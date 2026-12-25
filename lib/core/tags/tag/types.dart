@@ -7,3 +7,4 @@ export 'src/types/tag_resolver.dart';
 export 'src/types/tag_sorter.dart';
 export 'src/types/tag_extractor.dart';
 export 'src/types/cached_tag_mapper.dart';
+export 'src/types/exact_tag_count.dart';

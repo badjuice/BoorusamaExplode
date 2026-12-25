@@ -7,8 +7,11 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../../foundation/clipboard.dart';
 import '../../../../blacklists/providers.dart';
+import '../../../../configs/config/providers.dart';
 import '../../../../search/search/routes.dart';
 import '../../../favorites/providers.dart';
+import '../providers/exact_tag_count_provider.dart';
+import '../types/exact_tag_count.dart';
 
 class GeneralTagContextMenu extends ConsumerWidget
     with TagContextMenuItemsMixin {
@@ -43,6 +46,11 @@ class GeneralTagContextMenu extends ConsumerWidget
             globalNotifier.addTagWithToast(context, tag);
           },
         ),
+        if (hasUnreliableTagCounts(ref.watchConfigAuth.url))
+          KurumiContextMenuTile(
+            title: context.t.tags.actions.count_exactly,
+            onTap: () => _countExactly(context, ref),
+          ),
         for (final entry in itemBindings.entries)
           KurumiContextMenuTile(
             title: entry.key,
@@ -51,6 +59,32 @@ class GeneralTagContextMenu extends ConsumerWidget
       ],
       child: child,
     );
+  }
+}
+
+extension on GeneralTagContextMenu {
+  Future<void> _countExactly(BuildContext context, WidgetRef ref) async {
+    final strings = context.t.tags.actions;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(strings.counting(tag: tag))));
+
+    final count = await ref
+        .read(exactTagCountsProvider.notifier)
+        .fetch(ref.readConfigAuth, tag);
+
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            count == null
+                ? strings.count_failed(tag: tag)
+                : strings.count_result(tag: tag, count: count.toString()),
+          ),
+        ),
+      );
   }
 }
 

@@ -325,20 +325,5 @@ extension TaskCancelX on TaskUpdate {
 }
 
 extension TaskExceptionX on TaskException {
-  String? getErrorDescription() {
-    final map = toJson();
-    final responseCode = map['httpResponseCode'] as int?;
-
-    final lower = description.toLowerCase();
-    if (lower.contains('insufficient space') ||
-        lower.contains('no space left') ||
-        lower.contains('enospc')) {
-      return 'Not enough storage on the device. Free some space, then retry.';
-    }
-
-    return switch (responseCode) {
-      416 => 'HTTP 416 Requested range not satisfiable, this is likely because you have an invalid download location or filename rule. Please change the download location or filename rule and try again.',
-      _ => 'Failed: $description',
-    };
-  }
+  String? getErrorDescription() => readableTaskError(this);
 }

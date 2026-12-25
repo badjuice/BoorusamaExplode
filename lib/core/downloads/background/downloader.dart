@@ -138,7 +138,8 @@ class BackgroundDownloader implements DownloadService {
           options.filename,
         ),
         allowPause: true,
-        retries: 1,
+        // Busy servers (503) usually recover within the plugin's backoff.
+        retries: 3,
         baseDirectory: baseDirectory,
         directory: targetDir ?? '',
         updates: Updates.statusAndProgress,

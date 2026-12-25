@@ -92,7 +92,10 @@ class _DownloadActivityScopeState extends ConsumerState<DownloadActivityScope> {
             showDownloadStartToast(context, message: message);
           }
 
+          // Only failures seen happening; old ones load at launch too.
           if (activity.kind == DownloadActivityKind.single &&
+              old != null &&
+              old.phase != DownloadActivityPhase.failed &&
               activity.phase == DownloadActivityPhase.failed) {
             showDownloadErrorToast(
               context,
