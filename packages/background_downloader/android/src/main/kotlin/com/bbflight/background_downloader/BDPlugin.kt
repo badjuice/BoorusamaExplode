@@ -1624,6 +1624,9 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             val notificationTypeOrdinal =
                 intent.getIntExtra(NotificationReceiver.keyNotificationType, 0)
             val notificationId = intent.getIntExtra(NotificationReceiver.keyNotificationId, 0)
+            val method =
+                if (intent.getBooleanExtra(NotificationReceiver.keyRetry, false)) "notificationRetry"
+                else "notificationTap"
             // only process notificationTap and tapOpensFile if we have task data
             if (taskJsonMapString.isNotEmpty()) {
                 CoroutineScope(Dispatchers.Default).launch {
@@ -1635,7 +1638,7 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
                                 val resultCompleter = CompletableDeferred<Boolean>()
                                 withContext(Dispatchers.Main) {
                                     backgroundChannel?.invokeMethod(
-                                        "notificationTap",
+                                        method,
                                         listOf(taskJsonMapString, notificationTypeOrdinal),
                                         FlutterBooleanResultHandler(resultCompleter)
                                     )
@@ -1718,6 +1721,7 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             notificationButtonText["Pause"] = activity!!.getString(R.string.bg_downloader_pause)
             notificationButtonText["Resume"] =
                 activity!!.getString(R.string.bg_downloader_resume)
+            notificationButtonText["Retry"] = activity!!.getString(R.string.bg_downloader_retry)
         }
     }
 

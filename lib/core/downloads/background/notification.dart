@@ -11,16 +11,21 @@ import '../../../foundation/platform.dart';
 class DownloadNotifications {
   DownloadNotifications.uninitialized({required this.platform})
     : _flutterLocalNotificationsPlugin = null,
-      _tapController = StreamController<String>.broadcast();
+      _tapController = StreamController<String>.broadcast(),
+      _retryController = StreamController<Task>.broadcast();
 
   final AppPlatform platform;
   FlutterLocalNotificationsPlugin? _flutterLocalNotificationsPlugin;
   final StreamController<String> _tapController;
+  final StreamController<Task> _retryController;
   var _isInitialized = false;
   Future<void>? _initialization;
   final _activeBulkNotifications = <String>{};
 
   Stream<String> get tapStream => _tapController.stream;
+
+  /// Tasks whose failure notification had its Retry button tapped.
+  Stream<Task> get retryStream => _retryController.stream;
 
   Future<void> _ensureInitialized() async {
     if (_isInitialized || platform == AppPlatform.windows) return;
@@ -64,7 +69,10 @@ class DownloadNotifications {
     FileDownloader().configureNotificationForGroup(
       FileDownloader.defaultGroup,
       running: enabled
-          ? const TaskNotification('{filename}', '{progress}')
+          ? const TaskNotification(
+              '{filename}',
+              '{bytesDone} / {bytesTotal} · {progress} · {networkSpeed}',
+            )
           : null,
       complete: enabled
           ? const TaskNotification('{filename}', 'completed')
@@ -80,6 +88,7 @@ class DownloadNotifications {
         _tapController.add('native:${type.name}');
       },
     );
+    FileDownloader().onNotificationRetry = _retryController.add;
   }
 
   Future<void> showDownloadCompleteNotification(
@@ -264,7 +273,27 @@ class DownloadNotifications {
     }
   }
 
+  /// Removes the notification the native downloader posted for [taskId].
+  /// A download stopped by the system (for example on a full disk) leaves it
+  /// showing a frozen percentage.
+  Future<void> cancelNativeTaskNotification(String taskId) async {
+    if (platform == AppPlatform.windows) return;
+    await _ensureInitialized();
+    await _flutterLocalNotificationsPlugin?.cancel(id: javaStringHashCode(taskId));
+  }
+
   void dispose() {
     unawaited(_tapController.close());
+    unawaited(_retryController.close());
   }
+}
+
+/// Same value as Java's String.hashCode, which the native downloader uses as
+/// the notification id of a task.
+int javaStringHashCode(String value) {
+  var hash = 0;
+  for (final unit in value.codeUnits) {
+    hash = (31 * hash + unit) & 0xFFFFFFFF;
+  }
+  return hash >= 0x80000000 ? hash - 0x100000000 : hash;
 }

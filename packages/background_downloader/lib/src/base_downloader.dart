@@ -85,6 +85,9 @@ abstract base class BaseDownloader {
   /// Registered [TaskNotificationTapCallback] for each group
   final groupNotificationTapCallbacks = <String, TaskNotificationTapCallback>{};
 
+  /// Called when the Retry button of an error notification is tapped
+  void Function(Task task)? notificationRetryCallback;
+
   /// List of notification configurations
   final notificationConfigs = <TaskNotificationConfig>{};
 
@@ -1008,6 +1011,16 @@ abstract base class BaseDownloader {
         );
         retries++;
       }
+    }
+  }
+
+  Future<void> processNotificationRetry(Task task) async {
+    for (var retries = 0; retries < 5; retries++) {
+      if (notificationRetryCallback case final callback?) {
+        callback(task);
+        return;
+      }
+      await Future.delayed(Duration(milliseconds: 100 * pow(2, retries).round()));
     }
   }
 

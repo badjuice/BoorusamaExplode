@@ -185,6 +185,7 @@ class NotificationReceiver : BroadcastReceiver() {
         const val keyNotificationType =
             "com.bbflight.background_downloader.notificationType" // ordinal of enum
         const val keyNotificationId = "com.bbflight.background_downloader.notificationId"
+        const val keyRetry = "com.bbflight.background_downloader.retry"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -366,6 +367,14 @@ class NotificationReceiver : BroadcastReceiver() {
  */
 @Suppress("ConstPropertyName")
 object NotificationService {
+    private val expectedFileSizes =
+        java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** Remembers the size reported for [taskId] so {bytesDone} and {bytesTotal} can be shown */
+    fun rememberExpectedFileSize(taskId: String, expectedFileSize: Long) {
+        if (expectedFileSize > 0) expectedFileSizes[taskId] = expectedFileSize
+    }
+
     var groupNotifications = ConcurrentHashMap<String, GroupNotification>()
 
     private const val notificationChannelId = "background_downloader"
@@ -537,12 +546,17 @@ object NotificationService {
         taskWorker.notificationProgress =
             if (notificationType == NotificationType.paused) taskWorker.notificationProgress else progress
         // title and body interpolation of {filename}, {progress} and {metadata}
+        val expectedFileSize = expectedFileSizes[taskWorker.task.taskId] ?: -1L
+        if (notificationType == NotificationType.complete || notificationType == NotificationType.canceled) {
+            expectedFileSizes.remove(taskWorker.task.taskId)
+        }
         val title = replaceTokens(
             notification.title,
             taskWorker.task,
             taskWorker.notificationProgress,
             networkSpeed = taskWorker.networkSpeed,
-            timeRemaining = timeRemaining
+            timeRemaining = timeRemaining,
+            expectedFileSize = expectedFileSize
         )
         if (title.isNotEmpty()) {
             builder.setContentTitle(title)
@@ -552,7 +566,8 @@ object NotificationService {
             taskWorker.task,
             taskWorker.notificationProgress,
             networkSpeed = taskWorker.networkSpeed,
-            timeRemaining = timeRemaining
+            timeRemaining = timeRemaining,
+            expectedFileSize = expectedFileSize
         )
         if (body.isNotEmpty()) {
             builder.setContentText(body)
@@ -810,9 +825,44 @@ object NotificationService {
             }
 
             NotificationType.complete -> {}
-            NotificationType.error -> {}
+            NotificationType.error -> addRetryAction(taskWorker, taskJsonString, builder)
             NotificationType.canceled -> {}
         }
+    }
+
+    /**
+     * Retry button for failed tasks. It opens the app, which re-enqueues the task
+     * with fresh request headers.
+     */
+    private fun addRetryAction(
+        taskWorker: TaskJobContext,
+        taskJsonString: String,
+        builder: Builder
+    ) {
+        val retryIntent = taskWorker.appContext.packageManager.getLaunchIntentForPackage(
+            taskWorker.appContext.packageName
+        ) ?: return
+        retryIntent.apply {
+            setPackage(null)
+            action = NotificationReceiver.actionTap
+            addCategory(Intent.CATEGORY_LAUNCHER)
+            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(NotificationReceiver.keyTask, taskJsonString)
+            putExtra(NotificationReceiver.keyNotificationType, NotificationType.error.ordinal)
+            putExtra(NotificationReceiver.keyNotificationId, taskWorker.notificationId)
+            putExtra(NotificationReceiver.keyRetry, true)
+        }
+        val retryPendingIntent: PendingIntent = PendingIntent.getActivity(
+            taskWorker.appContext,
+            taskWorker.notificationId xor 0x5245,
+            retryIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        builder.addAction(
+            R.drawable.outline_refresh_24,
+            BDPlugin.notificationButtonText["Retry"] ?: "Retry",
+            retryPendingIntent
+        )
     }
 
     /**
@@ -991,6 +1041,16 @@ object NotificationService {
     private val numFinishedRegEx = Regex("""\{numFinished\}""", RegexOption.IGNORE_CASE)
     private val numFailedRegEx = Regex("""\{numFailed\}""", RegexOption.IGNORE_CASE)
     private val numTotalRegEx = Regex("""\{numTotal\}""", RegexOption.IGNORE_CASE)
+    private val bytesDoneRegEx = Regex("""\{bytesDone\}""", RegexOption.IGNORE_CASE)
+    private val bytesTotalRegEx = Regex("""\{bytesTotal\}""", RegexOption.IGNORE_CASE)
+
+    private fun formatBytes(bytes: Long): String = when {
+        bytes < 0 -> "?"
+        bytes < 1024 -> "$bytes B"
+        bytes < 1024 * 1024 -> String.format(Locale.US, "%.0f KB", bytes / 1024.0)
+        bytes < 1024L * 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytes / 1048576.0)
+        else -> String.format(Locale.US, "%.2f GB", bytes / 1073741824.0)
+    }
 
 
     /**
@@ -1003,7 +1063,8 @@ object NotificationService {
         progress: Double,
         networkSpeed: Double = -1.0,
         timeRemaining: Long? = null,
-        groupNotification: GroupNotification? = null
+        groupNotification: GroupNotification? = null,
+        expectedFileSize: Long = -1L
     ): String {
         val (unpackedFilename, _) = UriUtils.unpack(task.filename)
         val safeFilename = unpackedFilename ?: task.filename
@@ -1043,6 +1104,13 @@ object NotificationService {
                 )
             output4 = timeRemainingRegEx.replace(output3, timeRemainingString)
         }
+        val bytesDone =
+            if (expectedFileSize > 0 && progress in 0.0..1.0) (progress * expectedFileSize).toLong()
+            else -1L
+        output4 = bytesTotalRegEx.replace(
+            bytesDoneRegEx.replace(output4, escapeReplacement(formatBytes(bytesDone))),
+            escapeReplacement(formatBytes(expectedFileSize))
+        )
         return if (groupNotification != null) {
             numFailedRegEx.replace(
                 numFinishedRegEx.replace(

@@ -10,8 +10,11 @@ import 'package:kurumi/material.dart';
 import '../../foundation/permissions.dart';
 import '../../foundation/platform.dart';
 import '../bulk_downloads/routes.dart';
+import '../configs/config/providers.dart';
+import '../download_manager/widgets.dart';
 import '../downloads/background/notification.dart';
 import '../downloads/background/providers.dart';
+import '../downloads/background/types.dart';
 import '../downloads/downloader/src/providers/download_notifier.dart';
 import '../downloads/downloader/types.dart';
 import '../router.dart';
@@ -38,6 +41,13 @@ class _DownloadActivityScopeState extends ConsumerState<DownloadActivityScope> {
   bool? _configuredNotifications;
   Future<void>? _permissionRequest;
   final _notificationUpdates = <String, Future<void>>{};
+  StreamSubscription<Task>? _notificationRetries;
+
+  @override
+  void dispose() {
+    _notificationRetries?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +62,9 @@ class _DownloadActivityScopeState extends ConsumerState<DownloadActivityScope> {
     }
     if (!_registeredNativeTap) {
       notifications.registerNativeTapCallback();
+      _notificationRetries = notifications.retryStream.listen(
+        (task) => retryDownloadTasks(ref, [task], auth: ref.readConfigAuth),
+      );
       _registeredNativeTap = true;
     }
 

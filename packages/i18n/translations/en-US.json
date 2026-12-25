@@ -561,6 +561,8 @@
       "logs_copied": "Logs copied to clipboard"
     },
     "download": {
+      "max_concurrent": "Simultaneous downloads",
+      "max_concurrent_description": "How many files download at the same time. Lower it if the site starts refusing or the connection is slow.",
       "sidecar": {
         "title": "Save metadata",
         "description": "Save tags or post information beside downloaded files.",

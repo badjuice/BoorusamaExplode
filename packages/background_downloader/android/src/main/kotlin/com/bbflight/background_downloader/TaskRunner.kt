@@ -903,6 +903,7 @@ open class TaskRunner(
             networkSpeed,
             timeRemaining
         )
+        NotificationService.rememberExpectedFileSize(task.taskId, expectedFileSize)
         context.updateNotification(
             task,
             TaskStatus.running,

@@ -16,11 +16,13 @@ import '../../configs/config/providers.dart';
 import '../../ddos/handler/providers.dart';
 import '../../ddos/solver/types.dart';
 import '../../download_manager/providers.dart';
+import '../../settings/providers.dart';
 import '../downloader/types.dart' show DownloaderMetadata;
 import '../history/providers.dart';
 import '../history/types.dart';
 import '../sidecar/data.dart';
 import '../sidecar/providers.dart';
+import 'providers.dart';
 import 'types.dart';
 
 class BackgroundDownloadRuntime extends ConsumerStatefulWidget {
@@ -246,12 +248,10 @@ class _BackgroundDownloadRuntimeState
     ref
         .read(loggerProvider)
         .info('Download', 'backend configured androidCronet=true');
-    FileDownloader().configure(
-      globalConfig: (
-        Config.holdingQueue,
-        (5, null, null),
+    configureDownloader(
+      maxConcurrent: ref.read(
+        settingsProvider.select((s) => s.maxConcurrentDownloads),
       ),
-      androidConfig: (Config.useCronet, true),
     );
 
     downloadUpdates = FileDownloader().updates.listen((update) {
@@ -269,13 +269,38 @@ class _BackgroundDownloadRuntimeState
       if (!mounted) return;
 
       // Records left running or enqueued by a killed session are stale unless
-      // the downloader still holds the task.
+      // the downloader still holds the task. Those are shown as failed so they
+      // can be retried, and their frozen notifications are removed.
+      final interrupted = [
+        for (final r in records)
+          if (!r.status.isFinalState &&
+              r.status != TaskStatus.paused &&
+              !active.contains(r.task))
+            TaskRecord(
+              r.task,
+              TaskStatus.failed,
+              r.progress,
+              r.expectedFileSize,
+              TaskException(kInterruptedDownloadMessage),
+            ),
+      ];
+      final notifications = ref.read(downloadNotificationsProvider);
+      for (final r in interrupted) {
+        await FileDownloader().database.updateRecord(r);
+        unawaited(notifications.cancelNativeTaskNotification(r.taskId));
+      }
+      if (!mounted) return;
+
       ref.read(downloadTaskUpdatesProvider.notifier).restore([
         for (final r in records)
           if (r.status.isFinalState || r.status == TaskStatus.paused)
             TaskStatusUpdate(r.task, r.status, r.exception)
           else if (active.contains(r.task))
-            TaskStatusUpdate(r.task, TaskStatus.enqueued),
+            r.status == TaskStatus.running && r.progress >= 0
+                ? TaskProgressUpdate(r.task, r.progress, r.expectedFileSize)
+                : TaskStatusUpdate(r.task, TaskStatus.enqueued),
+        for (final r in interrupted)
+          TaskStatusUpdate(r.task, r.status, r.exception),
       ]);
     } catch (error) {
       ref
@@ -298,6 +323,10 @@ class _BackgroundDownloadRuntimeState
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      settingsProvider.select((s) => s.maxConcurrentDownloads),
+      (_, next) => configureDownloader(maxConcurrent: next),
+    );
     ref.listen(sidecarRecoveryProvider, (_, next) {
       if (next case AsyncError(:final error)) {
         ref
@@ -321,4 +350,25 @@ String removeFileExtension(String url) {
     // If there is no '.', return the original URL
     return url;
   }
+}
+
+const kInterruptedDownloadMessage =
+    'Interrupted: the download stopped before it finished, for example '
+    'because storage was full or the app was closed';
+
+/// Space, in MB, that must stay free on the device after a download. Below
+/// that the download fails with an "Insufficient space" error instead of
+/// filling the storage.
+const kDownloadFreeSpaceMarginMb = 100;
+
+void configureDownloader({required int maxConcurrent}) {
+  unawaited(
+    FileDownloader().configure(
+      globalConfig: [
+        (Config.holdingQueue, (maxConcurrent, null, null)),
+        (Config.checkAvailableSpace, kDownloadFreeSpaceMarginMb),
+      ],
+      androidConfig: (Config.useCronet, true),
+    ),
+  );
 }

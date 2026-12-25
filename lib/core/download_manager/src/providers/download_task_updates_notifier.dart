@@ -75,7 +75,11 @@ bool isStaleTaskUpdate({
 }) => switch ((current, next)) {
   (TaskStatusUpdate(:final status), TaskProgressUpdate()) =>
     status.isFinalState,
-  (TaskProgressUpdate(), TaskStatusUpdate(status: TaskStatus.enqueued)) => true,
+  (
+    TaskProgressUpdate(),
+    TaskStatusUpdate(status: TaskStatus.enqueued || TaskStatus.running),
+  ) =>
+    true,
   _ => false,
 };
 

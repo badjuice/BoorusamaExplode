@@ -216,6 +216,10 @@ abstract base class NativeDownloader extends BaseDownloader {
         processNotificationTap(task, notificationType);
         return true; // this message requires a confirmation
 
+      case ('notificationRetry', final int _):
+        unawaited(processNotificationRetry(task));
+        return true;
+
       // from ParallelDownloadTask
       case ('enqueueChild', final String childTaskJsonString):
         final childTask = await JsonProcessor().decodeTask(childTaskJsonString);

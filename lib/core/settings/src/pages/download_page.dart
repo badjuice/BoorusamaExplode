@@ -22,6 +22,7 @@ import '../../../downloads/sidecar/widgets.dart';
 import '../../widgets.dart';
 import '../providers/settings_notifier.dart';
 import '../providers/settings_provider.dart';
+import '../types/settings.dart';
 import '../widgets/settings_page_scaffold.dart';
 
 class DownloadPage extends ConsumerStatefulWidget {
@@ -128,6 +129,21 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
           ),
           const SizedBox(height: 4),
         ],
+        KurumiSettingsTile<int>(
+          title: Text(context.t.settings.download.max_concurrent),
+          subtitle: Text(
+            context.t.settings.download.max_concurrent_description,
+          ),
+          selectedOption: settings.maxConcurrentDownloads,
+          items: [
+            for (var n = 1; n <= kMaxConcurrentDownloadsLimit; n++) n,
+          ],
+          onChanged: (value) => notifer.updateSettings(
+            settings.copyWith(maxConcurrentDownloads: value),
+          ),
+          optionBuilder: (value) => Text('$value'),
+        ),
+        const SizedBox(height: 4),
         KurumiSwitchListTile(
           title: Text(context.t.bulk_downloads.options.enable_notification),
           value: settings.downloadNotificationsEnabled,

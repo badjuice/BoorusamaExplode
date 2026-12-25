@@ -64,6 +64,11 @@ interface class FileDownloader {
   @visibleForTesting
   BaseDownloader get downloaderForTesting => _downloader;
 
+  /// Called when the Retry button of a failed download's notification is
+  /// tapped (Android). The app is opened first.
+  set onNotificationRetry(void Function(Task task)? callback) =>
+      _downloader.notificationRetryCallback = callback;
+
   factory FileDownloader({
     PersistentStorage? persistentStorage,
     String? namespace,

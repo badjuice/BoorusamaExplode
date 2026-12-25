@@ -26,6 +26,9 @@ import '../../../themes/configs/types.dart';
 import '../../../videos/engines/types.dart';
 import '../../../videos/player/types.dart';
 
+const kDefaultMaxConcurrentDownloads = 5;
+const kMaxConcurrentDownloadsLimit = 10;
+
 class Settings extends Equatable {
   const Settings({
     required this.listing,
@@ -60,6 +63,7 @@ class Settings extends Equatable {
     required this.downloadGalleryEnabled,
     required this.downloadPathPrompted,
     required this.showErrorDetails,
+    required this.maxConcurrentDownloads,
     required this.downloadNotificationsEnabled,
     required this.downloadNetworkPolicy,
     this.downloadSidecarFormat = SidecarFormat.off,
@@ -143,6 +147,10 @@ class Settings extends Equatable {
       downloadGalleryEnabled = json['downloadGalleryEnabled'] ?? true,
       downloadPathPrompted = json['downloadPathPrompted'] ?? false,
       showErrorDetails = json['showErrorDetails'] ?? false,
+      maxConcurrentDownloads = switch (json['maxConcurrentDownloads']) {
+        final int n when n >= 1 && n <= kMaxConcurrentDownloadsLimit => n,
+        _ => kDefaultMaxConcurrentDownloads,
+      },
       swipeAreaToOpenSidebarPercentage =
           json['swipeAreaToOpenSidebarPercentage'] ?? 5,
       autoBackup = AutoBackupSettings.parse(json['autoBackup']),
@@ -213,6 +221,7 @@ class Settings extends Equatable {
     downloadGalleryEnabled: true,
     downloadPathPrompted: false,
     showErrorDetails: false,
+    maxConcurrentDownloads: kDefaultMaxConcurrentDownloads,
     downloadNotificationsEnabled: true,
     downloadNetworkPolicy: DownloadNetworkPolicy.defaultValue,
     volumeKeyViewerNavigation: false,
@@ -284,6 +293,9 @@ class Settings extends Equatable {
   /// Whether error messages include the raw error and stack trace.
   final bool showErrorDetails;
 
+  /// How many files download at the same time.
+  final int maxConcurrentDownloads;
+
   final bool downloadNotificationsEnabled;
   final SidecarFormat downloadSidecarFormat;
 
@@ -335,6 +347,7 @@ class Settings extends Equatable {
     bool? downloadGalleryEnabled,
     bool? downloadPathPrompted,
     bool? showErrorDetails,
+    int? maxConcurrentDownloads,
     bool? downloadNotificationsEnabled,
     DownloadNetworkPolicy? downloadNetworkPolicy,
     SidecarFormat? downloadSidecarFormat,
@@ -394,6 +407,7 @@ class Settings extends Equatable {
         downloadGalleryEnabled ?? this.downloadGalleryEnabled,
     downloadPathPrompted: downloadPathPrompted ?? this.downloadPathPrompted,
     showErrorDetails: showErrorDetails ?? this.showErrorDetails,
+    maxConcurrentDownloads: maxConcurrentDownloads ?? this.maxConcurrentDownloads,
     downloadNotificationsEnabled:
         downloadNotificationsEnabled ?? this.downloadNotificationsEnabled,
     downloadNetworkPolicy: downloadNetworkPolicy ?? this.downloadNetworkPolicy,
@@ -447,6 +461,7 @@ class Settings extends Equatable {
       'downloadGalleryEnabled': downloadGalleryEnabled,
       'downloadPathPrompted': downloadPathPrompted,
       'showErrorDetails': showErrorDetails,
+      'maxConcurrentDownloads': maxConcurrentDownloads,
       'downloadNotificationsEnabled': downloadNotificationsEnabled,
       'downloadNetworkPolicy': downloadNetworkPolicy.toData(),
       'downloadSidecarFormat': downloadSidecarFormat.name,
@@ -494,6 +509,7 @@ class Settings extends Equatable {
     downloadGalleryEnabled,
     downloadPathPrompted,
     showErrorDetails,
+    maxConcurrentDownloads,
     downloadNotificationsEnabled,
     downloadNetworkPolicy,
     downloadSidecarFormat,
