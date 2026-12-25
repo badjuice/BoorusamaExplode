@@ -94,6 +94,7 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    HistorySource source = HistorySource.search,
   }) async {
     if (query.isEmpty) return getHistories();
 
@@ -108,6 +109,8 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
           .copyWith(
             searchCount: history.searchCount + 1,
             updatedAt: DateTime.now().toUtc(),
+            searched: history.searched || source == HistorySource.search,
+            visited: history.visited || source == HistorySource.navigation,
           )
           .toMap();
 
@@ -124,6 +127,7 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
         queryType,
         booruTypeName: booruTypeName,
         siteUrl: siteUrl,
+        source: source,
       ).toMap();
       await _store.add(newHistory);
     }
@@ -140,6 +144,22 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
 
     if (key != null) {
       await _store.delete(key);
+    }
+
+    return getHistories();
+  }
+
+  @override
+  Future<List<SearchHistory>> setSaved(
+    SearchHistory history,
+    bool saved,
+  ) async {
+    final key = await _store.findKey(
+      _kQueryTypeIndex,
+      [history.query, history.queryType?.name ?? ''],
+    );
+    if (key != null) {
+      await _store.put(history.copyWith(saved: saved).toMap(), key);
     }
 
     return getHistories();

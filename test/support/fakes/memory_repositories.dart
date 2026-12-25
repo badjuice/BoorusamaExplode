@@ -323,16 +323,38 @@ final class MemorySearchHistoryRepository implements SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    HistorySource source = HistorySource.search,
   }) async {
+    final previous = _histories.where((item) => item.query == query);
     final history = SearchHistory.now(
       query,
       queryType,
       booruTypeName: booruTypeName,
       siteUrl: siteUrl,
+      source: source,
     );
+    final merged = switch (previous.firstOrNull) {
+      final p? => history.copyWith(
+        searched: p.searched || history.searched,
+        visited: p.visited || history.visited,
+        saved: p.saved,
+      ),
+      null => history,
+    };
     _histories
       ..removeWhere((item) => item.query == query)
-      ..insert(0, history);
+      ..insert(0, merged);
+    return List.unmodifiable(_histories);
+  }
+
+  @override
+  Future<List<SearchHistory>> setSaved(
+    SearchHistory history,
+    bool saved,
+  ) async {
+    final index = _histories.indexWhere((h) => h.query == history.query);
+    if (index >= 0)
+      _histories[index] = _histories[index].copyWith(saved: saved);
     return List.unmodifiable(_histories);
   }
 

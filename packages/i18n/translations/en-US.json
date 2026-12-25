@@ -293,7 +293,12 @@
     "metatags_notice": "Free metatags won't count against the tag search limits",
     "history": {
       "history": "History",
-      "clear": "Clear"
+      "clear": "Clear",
+      "saved": "Saved searches",
+      "opened": "Opened tags",
+      "save": "Save search",
+      "unsave": "Remove from saved searches",
+      "remove": "Remove from history"
     },
     "trending": "Trending",
     "remove_all_selected": "Remove all selected tags",

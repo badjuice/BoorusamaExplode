@@ -38,14 +38,13 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
   }
 
   Future<void> addHistoryFromController(
-    SelectedTagController controller,
-  ) async {
+    SelectedTagController controller, {
+    HistorySource source = HistorySource.search,
+  }) async {
     final anyRaw = controller.tags.any((e) => e.isRaw);
 
     if (anyRaw) {
-      await addHistory(
-        controller.rawTagsString,
-      );
+      await addHistory(controller.rawTagsString, source: source);
       return;
     }
 
@@ -55,12 +54,13 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
 
     final json = jsonEncode(queries);
 
-    await addHistory(json, queryType: QueryType.list);
+    await addHistory(json, queryType: QueryType.list, source: source);
   }
 
   Future<void> addHistory(
     String history, {
     QueryType queryType = QueryType.simple,
+    HistorySource source = HistorySource.search,
   }) async {
     // ignore empty history
     if (history.trim().isEmpty) return;
@@ -78,6 +78,7 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
       queryType: queryType,
       siteUrl: Uri.tryParse(config.url)?.host ?? '',
       booruTypeName: config.booruType.name,
+      source: source,
     );
 
     state = AsyncData(
@@ -102,6 +103,15 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
       ),
     );
 
+    filterHistories(currentState.currentQuery);
+  }
+
+  Future<void> setSaved(SearchHistory history, bool saved) async {
+    final currentState = await future;
+    final repo = await ref.read(searchHistoryRepoProvider.future);
+    final histories = await repo.setSaved(history, saved);
+
+    state = AsyncData(currentState.copyWith(histories: histories));
     filterHistories(currentState.currentQuery);
   }
 

@@ -11,7 +11,9 @@ abstract class SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    HistorySource source = HistorySource.search,
   });
   Future<List<SearchHistory>> removeHistory(SearchHistory history);
+  Future<List<SearchHistory>> setSaved(SearchHistory history, bool saved);
   Future<bool> clearAll();
 }

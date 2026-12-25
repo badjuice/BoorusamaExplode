@@ -10,9 +10,14 @@ class EmptySearchHistoryRepository implements SearchHistoryRepository {
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    HistorySource source = HistorySource.search,
   }) {
     return getHistories();
   }
+
+  @override
+  Future<List<SearchHistory>> setSaved(SearchHistory history, bool saved) =>
+      getHistories();
 
   @override
   Future<bool> clearAll() async {

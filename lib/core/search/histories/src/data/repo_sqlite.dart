@@ -8,7 +8,7 @@ import '../../../selected_tags/types.dart';
 import '../types/search_history.dart';
 import '../types/search_history_repository.dart';
 
-const _kSearchHistoryVersion = 0;
+const _kSearchHistoryVersion = 1;
 
 class SearchHistoryRepositorySqlite
     with DatabaseUtilsMixin
@@ -25,7 +25,28 @@ class SearchHistoryRepositorySqlite
     DbMigrationManager.create(
       db: db,
       targetVersion: _kSearchHistoryVersion,
-      migrations: [],
+      migrations: [
+        BasicMigration(
+          version: 1,
+          description:
+              'Separate typed searches from opened tags, saved searches',
+          onUp: (context) {
+            context
+              ..execute(
+                'ALTER TABLE $kSearchHistoryTable '
+                'ADD COLUMN searched INTEGER NOT NULL DEFAULT 1',
+              )
+              ..execute(
+                'ALTER TABLE $kSearchHistoryTable '
+                'ADD COLUMN visited INTEGER NOT NULL DEFAULT 0',
+              )
+              ..execute(
+                'ALTER TABLE $kSearchHistoryTable '
+                'ADD COLUMN saved INTEGER NOT NULL DEFAULT 0',
+              );
+          },
+        ),
+      ],
     ).runMigrations();
   }
 
@@ -58,6 +79,9 @@ class SearchHistoryRepositorySqlite
 
     return result.map((row) {
       return SearchHistory(
+        searched: row['searched'] != 0,
+        visited: row['visited'] == 1,
+        saved: row['saved'] == 1,
         query: row['query'] as String,
         createdAt: DateTime.fromMillisecondsSinceEpoch(
           row['created_at'] as int,
@@ -79,21 +103,39 @@ class SearchHistoryRepositorySqlite
     required QueryType queryType,
     required String booruTypeName,
     required String siteUrl,
+    HistorySource source = HistorySource.search,
   }) {
     if (query.isEmpty) return getHistories();
 
     final now = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final searched = source == HistorySource.search ? 1 : 0;
+    final visited = source == HistorySource.navigation ? 1 : 0;
 
     transaction(() {
       db.execute(
         '''
-        INSERT INTO $kSearchHistoryTable (query, created_at, updated_at, search_count, type, booru_type_name, site_url)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO $kSearchHistoryTable (query, created_at, updated_at, search_count, type, booru_type_name, site_url, searched, visited)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(query, type) DO UPDATE SET
           search_count = search_count + 1,
-          updated_at = ? 
+          updated_at = ?,
+          searched = MAX(searched, ?),
+          visited = MAX(visited, ?)
         ''',
-        [query, now, now, 1, queryType.name, booruTypeName, siteUrl, now],
+        [
+          query,
+          now,
+          now,
+          1,
+          queryType.name,
+          booruTypeName,
+          siteUrl,
+          searched,
+          visited,
+          now,
+          searched,
+          visited,
+        ],
       );
     });
 
@@ -106,6 +148,18 @@ class SearchHistoryRepositorySqlite
       db.execute(
         'DELETE FROM $kSearchHistoryTable WHERE query = ? AND type = ?',
         [history.query, history.queryType?.name],
+      );
+    });
+
+    return getHistories();
+  }
+
+  @override
+  Future<List<SearchHistory>> setSaved(SearchHistory history, bool saved) {
+    transaction(() {
+      db.execute(
+        'UPDATE $kSearchHistoryTable SET saved = ? WHERE query = ? AND type = ?',
+        [if (saved) 1 else 0, history.query, history.queryType?.name],
       );
     });
 

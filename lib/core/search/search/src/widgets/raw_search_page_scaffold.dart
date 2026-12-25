@@ -22,6 +22,7 @@ import '../../../../posts/post/types.dart';
 import '../../../../settings/providers.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../histories/providers.dart';
+import '../../../histories/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
 import '../routes/params.dart';
@@ -137,7 +138,10 @@ class _SearchPageScaffoldState<T extends Post>
       );
       ref
           .read(searchHistoryProvider.notifier)
-          .addHistoryFromController(_tagsController);
+          .addHistoryFromController(
+            _tagsController,
+            source: HistorySource.navigation,
+          );
     } else if (widget.params.tags case final SearchTagSet tags) {
       _controller.skipToResultWithTags(
         tags,
@@ -145,7 +149,10 @@ class _SearchPageScaffoldState<T extends Post>
       );
       ref
           .read(searchHistoryProvider.notifier)
-          .addHistoryFromController(_tagsController);
+          .addHistoryFromController(
+            _tagsController,
+            source: HistorySource.navigation,
+          );
     }
 
     _controller.textController

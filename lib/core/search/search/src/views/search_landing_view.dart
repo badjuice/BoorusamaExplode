@@ -192,26 +192,62 @@ class DefaultSearchHistorySection extends ConsumerWidget {
     return ref
         .watch(searchHistoryProvider)
         .maybeWhen(
-          data: (histories) => Column(
-            children: [
-              SearchHistorySection(
-                reverseScheme: reverseScheme,
-                histories: histories.histories,
-                onHistoryTap: (history) {
-                  onHistoryTap(history);
-                },
-                onFullHistoryRequested: () {
-                  goToSearchHistoryPage(
+          data: (state) {
+            final notifier = ref.read(searchHistoryProvider.notifier);
+            final all = state.histories;
+            final strings = context.t.search.history;
+
+            SearchHistorySection section(
+              List<SearchHistory> items, {
+              required String title,
+              int maxHistory = 15,
+              VoidCallback? onFullHistoryRequested,
+            }) => SearchHistorySection(
+              title: title,
+              reverseScheme: reverseScheme,
+              histories: items,
+              maxHistory: maxHistory,
+              onHistoryTap: onHistoryTap,
+              onSavedToggle: (h) => notifier.setSaved(h, !h.saved),
+              onRemove: notifier.removeHistory,
+              onFullHistoryRequested: onFullHistoryRequested,
+            );
+
+            return Column(
+              children: [
+                section(
+                  [
+                    for (final h in all)
+                      if (h.saved) h,
+                  ],
+                  title: strings.saved,
+                  maxHistory: 50,
+                ),
+                section(
+                  [
+                    for (final h in all)
+                      if (h.searched && !h.saved) h,
+                  ],
+                  title: strings.history,
+                  onFullHistoryRequested: () => goToSearchHistoryPage(
                     context,
                     onTap: (context, value) {
                       Navigator.of(context).pop();
                       onHistoryTap(value);
                     },
-                  );
-                },
-              ),
-            ],
-          ),
+                  ),
+                ),
+                section(
+                  [
+                    for (final h in all)
+                      if (h.visited && !h.searched && !h.saved) h,
+                  ],
+                  title: strings.opened,
+                  maxHistory: 10,
+                ),
+              ],
+            );
+          },
           orElse: () => const SizedBox.shrink(),
         );
   }

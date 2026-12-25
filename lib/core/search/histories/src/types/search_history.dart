@@ -4,6 +4,15 @@ import 'package:equatable/equatable.dart';
 // Project imports:
 import '../../../selected_tags/types.dart';
 
+/// How a query reached the history.
+enum HistorySource {
+  /// Typed or picked in a search bar.
+  search,
+
+  /// Opened from elsewhere, such as tapping a tag on a post.
+  navigation,
+}
+
 class SearchHistory extends Equatable with QueryTypeMixin {
   const SearchHistory({
     required this.query,
@@ -13,6 +22,9 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     required this.queryType,
     required this.booruTypeName,
     required this.siteUrl,
+    this.searched = true,
+    this.visited = false,
+    this.saved = false,
   });
 
   factory SearchHistory.now(
@@ -20,7 +32,10 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     QueryType queryType, {
     required String booruTypeName,
     required String siteUrl,
+    HistorySource source = HistorySource.search,
   }) => SearchHistory(
+    searched: source == HistorySource.search,
+    visited: source == HistorySource.navigation,
     query: query,
     createdAt: DateTime.now(),
     updatedAt: DateTime.now(),
@@ -61,6 +76,9 @@ class SearchHistory extends Equatable with QueryTypeMixin {
       final String value => value,
       _ => '',
     },
+    searched: map['searched'] != 0,
+    visited: map['visited'] == 1,
+    saved: map['saved'] == 1,
   );
 
   Map<String, Object> toMap() => {
@@ -71,6 +89,9 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     'type': ?queryType?.name,
     'booru_type_name': booruTypeName,
     'site_url': siteUrl,
+    'searched': searched ? 1 : 0,
+    'visited': visited ? 1 : 0,
+    'saved': saved ? 1 : 0,
   };
 
   @override
@@ -83,6 +104,15 @@ class SearchHistory extends Equatable with QueryTypeMixin {
   final String booruTypeName;
   final String siteUrl;
 
+  /// Shown in the search history.
+  final bool searched;
+
+  /// Shown in the recently opened tags.
+  final bool visited;
+
+  /// Pinned as a saved search.
+  final bool saved;
+
   SearchHistory copyWith({
     String? query,
     DateTime? createdAt,
@@ -91,7 +121,13 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     QueryType? Function()? queryType,
     String? booruTypeName,
     String? siteUrl,
+    bool? searched,
+    bool? visited,
+    bool? saved,
   }) => SearchHistory(
+    searched: searched ?? this.searched,
+    visited: visited ?? this.visited,
+    saved: saved ?? this.saved,
     query: query ?? this.query,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -110,5 +146,8 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     queryType,
     booruTypeName,
     siteUrl,
+    searched,
+    visited,
+    saved,
   ];
 }

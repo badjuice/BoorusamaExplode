@@ -22,8 +22,14 @@ class SearchHistorySection extends ConsumerWidget {
     this.maxHistory = 5,
     this.showTime = false,
     this.reverseScheme,
+    this.title,
+    this.onSavedToggle,
+    this.onRemove,
   });
 
+  final String? title;
+  final ValueChanged<SearchHistory>? onSavedToggle;
+  final ValueChanged<SearchHistory>? onRemove;
   final ValueChanged<SearchHistory> onHistoryTap;
   final void Function()? onFullHistoryRequested;
   final List<SearchHistory> histories;
@@ -43,7 +49,8 @@ class SearchHistorySection extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        context.t.search.history.history.toUpperCase(),
+                        (title ?? context.t.search.history.history)
+                            .toUpperCase(),
                         style: Kurumi.themeOf(context).textTheme.titleSmall
                             ?.copyWith(
                               fontWeight: FontWeight.w700,
@@ -70,6 +77,7 @@ class SearchHistorySection extends ConsumerWidget {
                           ),
                           contentPadding: const EdgeInsets.only(left: 8),
                           onTap: () => onHistoryTap(item),
+                          trailing: _actions(context, item),
                           minTileHeight:
                               ref.watch(appPlatformProvider).isDesktop
                               ? 0
@@ -91,6 +99,37 @@ class SearchHistorySection extends ConsumerWidget {
             ),
           )
         : const SizedBox.shrink();
+  }
+}
+
+extension on SearchHistorySection {
+  Widget? _actions(BuildContext context, SearchHistory item) {
+    if (onSavedToggle == null && onRemove == null) return null;
+    final strings = context.t.search.history;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (onSavedToggle case final toggle?)
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: item.saved ? strings.unsave : strings.save,
+            icon: Icon(
+              Symbols.star,
+              fill: item.saved ? 1 : 0,
+              color: item.saved ? Colors.amber : null,
+            ),
+            onPressed: () => toggle(item),
+          ),
+        if (onRemove case final remove?)
+          IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: strings.remove,
+            icon: const Icon(Symbols.close),
+            onPressed: () => remove(item),
+          ),
+      ],
+    );
   }
 }
 
