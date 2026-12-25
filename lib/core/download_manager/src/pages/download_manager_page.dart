@@ -16,8 +16,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../downloads/background/types.dart';
-import '../../../downloads/history/widgets.dart';
-import '../../../settings/providers.dart';
 import '../../../settings/routes.dart';
 import '../../../widgets/default_selection_bar.dart';
 import '../../../widgets/widgets.dart';
@@ -29,6 +27,7 @@ import '../providers/internal_providers.dart';
 import '../widgets/download_selectable_item.dart';
 import '../widgets/retry_all_failed_button.dart';
 import '../widgets/simple_download_tile.dart';
+import 'downloaded_file_viewer.dart';
 
 class DownloadManagerGatewayPage extends ConsumerWidget {
   const DownloadManagerGatewayPage({
@@ -148,21 +147,10 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
               context.t.download.downloads,
             ),
             actions: [
-              if (isDefaultGroup &&
-                  ref.watch(
-                    settingsProvider.select((s) => s.downloadGalleryEnabled),
-                  ))
-                IconButton(
-                  icon: const Icon(Symbols.photo_library),
-                  tooltip: context.t.download.gallery.title,
-                  onPressed: () => openDownloadsGallery(context),
-                ),
               if (isDefaultGroup)
                 IconButton(
                   icon: const Icon(Icons.settings),
-                  onPressed: () {
-                    openDownloadSettingsPage(ref);
-                  },
+                  onPressed: () => openDownloadSettingsPage(context),
                 ),
               KurumiPopupMenuButton(
                 items: [
@@ -334,6 +322,25 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     );
   }
 
+  Future<void> _openCompleted(List<TaskUpdate> tasks, TaskUpdate tapped) async {
+    final client = ref.read(downloadTaskClientProvider);
+    final completed = [
+      for (final t in tasks)
+        if (t case TaskStatusUpdate(status: TaskStatus.complete)) t,
+    ];
+    final index = completed.indexWhere((t) => t.task == tapped.task);
+    final paths = await Future.wait(
+      completed.map((t) => client.filePath(t.task)),
+    );
+    if (!mounted) return;
+
+    openDownloadedFiles(
+      context,
+      [for (final path in paths) DownloadedFile(path)],
+      index < 0 ? 0 : index,
+    );
+  }
+
   Widget _buildList(
     List<TaskUpdate> tasks,
     BooruConfig config,
@@ -351,6 +358,10 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
             onTap: () {
               if (_selectionModeController.isActive) {
                 _selectionModeController.toggleItem(index);
+              } else if (task case TaskStatusUpdate(
+                status: TaskStatus.complete,
+              )) {
+                unawaited(_openCompleted(tasks, task));
               }
             },
             onResume: () {

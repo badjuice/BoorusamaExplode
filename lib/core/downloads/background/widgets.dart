@@ -46,6 +46,7 @@ class _BackgroundDownloadRuntimeState
 
   Future<void> _update(TaskUpdate update) async {
     if (update case final TaskStatusUpdate status) {
+      _logStatus(status);
       try {
         // A retry replaces this update with the ones of the retried task.
         if (await _handleStatus(status)) return;
@@ -64,6 +65,40 @@ class _BackgroundDownloadRuntimeState
 
     if (update case TaskStatusUpdate(:final task, :final status)) {
       unawaited(_recordHistory(task, status));
+    }
+  }
+
+  void _logStatus(TaskStatusUpdate update) {
+    final logger = ref.read(loggerProvider);
+    final name = update.task.filename;
+    final host = Uri.tryParse(update.task.url)?.host ?? '?';
+
+    switch (update) {
+      case TaskStatusUpdate(status: TaskStatus.failed, :final exception):
+        final http = switch (exception) {
+          final TaskHttpException e when e.httpResponseCode > 0 =>
+            ' HTTP ${e.httpResponseCode}',
+          _ => '',
+        };
+        logger.error(
+          'Download',
+          'Failed $name from $host: '
+              '${exception?.exceptionType ?? 'unknown'}$http '
+              '${exception?.description ?? ''}',
+          sensitiveMessage:
+              'Failed $name: ${update.task.url} '
+              '${exception?.description ?? ''}$http',
+        );
+      case TaskStatusUpdate(status: TaskStatus.notFound):
+        logger.warn('Download', 'Not found (HTTP 404) $name from $host');
+      case TaskStatusUpdate(status: TaskStatus.complete):
+        logger.info('Download', 'Completed $name from $host');
+      case TaskStatusUpdate(status: TaskStatus.canceled):
+        logger.info('Download', 'Canceled $name');
+      case TaskStatusUpdate(status: TaskStatus.waitingToRetry):
+        logger.warn('Download', 'Waiting to retry $name from $host');
+      case TaskStatusUpdate():
+        break;
     }
   }
 

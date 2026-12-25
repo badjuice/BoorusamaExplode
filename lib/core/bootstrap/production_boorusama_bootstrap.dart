@@ -3,6 +3,7 @@ import 'dart:async';
 
 // Flutter imports:
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
 // Package imports:
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -11,6 +12,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:i18n/i18n.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart' as p;
 import 'package:stack_trace/stack_trace.dart';
 
 // Project imports:
@@ -219,7 +221,19 @@ final class ProductionBoorusamaBootstrap implements BoorusamaBootstrap {
       logger.debugBoot('Initialization done');
       appLogger
         ..clearLogsAtOrBelow(LogLevel.verbose)
-        ..updateLevel(LogLevel.info);
+        ..updateLevel(LogLevel.info)
+        ..attachStore(
+          PersistentLogStore(
+            p.join(dbDirectoryPath, 'logs'),
+            limitBytes: logOptions.storageLimitBytes,
+          ),
+        )
+        ..info('App', 'Session started (${packageInfo.version})');
+      // Saves buffered entries before Android can kill the app in background.
+      AppLifecycleListener(
+        onPause: appLogger.flushStore,
+        onDetach: appLogger.flushStore,
+      );
 
       final platform = currentAppPlatform();
       final embeddedBrowserFactory = createEmbeddedBrowserFactory(

@@ -60,7 +60,6 @@ class Settings extends Equatable {
     required this.downloadFolderBySite,
     required this.downloadFolderBySearch,
     required this.downloadFolderByMediaType,
-    required this.downloadGalleryEnabled,
     required this.downloadPathPrompted,
     required this.showErrorDetails,
     required this.maxConcurrentDownloads,
@@ -144,7 +143,6 @@ class Settings extends Equatable {
       downloadFolderBySite = json['downloadFolderBySite'] ?? true,
       downloadFolderBySearch = json['downloadFolderBySearch'] ?? false,
       downloadFolderByMediaType = json['downloadFolderByMediaType'] ?? false,
-      downloadGalleryEnabled = json['downloadGalleryEnabled'] ?? true,
       downloadPathPrompted = json['downloadPathPrompted'] ?? false,
       showErrorDetails = json['showErrorDetails'] ?? false,
       maxConcurrentDownloads = switch (json['maxConcurrentDownloads']) {
@@ -218,7 +216,6 @@ class Settings extends Equatable {
     downloadFolderBySite: true,
     downloadFolderBySearch: false,
     downloadFolderByMediaType: false,
-    downloadGalleryEnabled: true,
     downloadPathPrompted: false,
     showErrorDetails: false,
     maxConcurrentDownloads: kDefaultMaxConcurrentDownloads,
@@ -285,7 +282,6 @@ class Settings extends Equatable {
   final bool downloadFolderBySite;
   final bool downloadFolderBySearch;
   final bool downloadFolderByMediaType;
-  final bool downloadGalleryEnabled;
 
   /// Whether the first download already asked where files should go.
   final bool downloadPathPrompted;
@@ -344,7 +340,6 @@ class Settings extends Equatable {
     bool? downloadFolderBySite,
     bool? downloadFolderBySearch,
     bool? downloadFolderByMediaType,
-    bool? downloadGalleryEnabled,
     bool? downloadPathPrompted,
     bool? showErrorDetails,
     int? maxConcurrentDownloads,
@@ -403,8 +398,6 @@ class Settings extends Equatable {
         downloadFolderBySearch ?? this.downloadFolderBySearch,
     downloadFolderByMediaType:
         downloadFolderByMediaType ?? this.downloadFolderByMediaType,
-    downloadGalleryEnabled:
-        downloadGalleryEnabled ?? this.downloadGalleryEnabled,
     downloadPathPrompted: downloadPathPrompted ?? this.downloadPathPrompted,
     showErrorDetails: showErrorDetails ?? this.showErrorDetails,
     maxConcurrentDownloads:
@@ -459,7 +452,6 @@ class Settings extends Equatable {
       'downloadFolderBySite': downloadFolderBySite,
       'downloadFolderBySearch': downloadFolderBySearch,
       'downloadFolderByMediaType': downloadFolderByMediaType,
-      'downloadGalleryEnabled': downloadGalleryEnabled,
       'downloadPathPrompted': downloadPathPrompted,
       'showErrorDetails': showErrorDetails,
       'maxConcurrentDownloads': maxConcurrentDownloads,
@@ -507,7 +499,6 @@ class Settings extends Equatable {
     downloadFolderBySite,
     downloadFolderBySearch,
     downloadFolderByMediaType,
-    downloadGalleryEnabled,
     downloadPathPrompted,
     showErrorDetails,
     maxConcurrentDownloads,

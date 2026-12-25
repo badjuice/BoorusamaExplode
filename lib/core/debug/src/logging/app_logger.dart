@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 // Project imports:
 import '../../../../foundation/loggers/logger.dart';
+import '../data/persistent_log_store.dart';
 import '../types/log_capture_buffer.dart';
 import '../types/log_data.dart';
 import '../types/log_options.dart';
@@ -37,6 +38,27 @@ class AppLogger extends ChangeNotifier implements Logger {
 
   final List<LogData> _logs = [];
   final _captureBuffers = <LogCaptureBuffer>{};
+  PersistentLogStore? _store;
+
+  PersistentLogStore? get store => _store;
+
+  /// Shows the entries saved by earlier sessions and saves new ones.
+  void attachStore(PersistentLogStore store) {
+    _store = store;
+    final saved = store.readAll();
+    final current = List.of(_logs);
+    _logs
+      ..clear()
+      ..addAll(saved)
+      ..addAll(current);
+    current.map(_forStore).forEach(store.append);
+    notifyListeners();
+  }
+
+  void flushStore() => _store?.flush();
+
+  LogData _forStore(LogData entry) =>
+      _redactSensitiveDetails ? entry.withoutSensitiveDetails() : entry;
   LogLevel _currentLevel;
   var _redactSensitiveDetails = false;
 
@@ -118,6 +140,7 @@ class AppLogger extends ChangeNotifier implements Logger {
 
   void _append(LogData entry) {
     _logs.add(entry);
+    _store?.append(_forStore(entry));
     output?.log(
       entry.serviceName,
       entry.safeMessage,
@@ -162,6 +185,7 @@ class AppLogger extends ChangeNotifier implements Logger {
       buffer.clearAtOrBelow(level);
     }
     _logs.removeWhere((log) => log.level.priority <= level.priority);
+    _store?.replaceAll(_logs.map(_forStore));
     notifyListeners();
   }
 }

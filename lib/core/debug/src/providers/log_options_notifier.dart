@@ -19,4 +19,11 @@ class LogOptionsNotifier extends Notifier<LogOptions> {
     ref.read(appLoggerProvider).applyOptions(options);
     state = options;
   }
+
+  Future<void> setStorageLimitMb(int mb) async {
+    final options = state.copyWith(storageLimitMb: mb);
+    await ref.read(logOptionsRepositoryProvider).save(options);
+    ref.read(appLoggerProvider).store?.setLimit(options.storageLimitBytes);
+    state = options;
+  }
 }

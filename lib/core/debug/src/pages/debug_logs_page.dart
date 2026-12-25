@@ -5,6 +5,7 @@ import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:readmore/readmore.dart';
+import 'package:share_plus/share_plus.dart';
 
 // Project imports:
 import '../../../../foundation/clipboard.dart';
@@ -15,6 +16,7 @@ import '../../../widgets/widgets.dart';
 import '../data/log_export.dart';
 import '../providers/providers.dart';
 import '../types/log_data.dart';
+import '../types/log_options.dart';
 import '../types/write_log_status.dart';
 import '../widgets/log_text_highlighting.dart';
 
@@ -58,10 +60,12 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
         actions: [
           IconButton(
             icon: const Icon(Symbols.content_copy),
+            tooltip: context.t.settings.debug_logs.copy,
             onPressed: copyLogsToClipboard,
           ),
           IconButton(
             icon: const Icon(Symbols.download),
+            tooltip: context.t.settings.debug_logs.save,
             onPressed: () async {
               final fs = ref.read(appFileSystemProvider);
               await writeLogsToFile(
@@ -91,6 +95,28 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
                         ),
                       );
                 },
+              ),
+              KurumiPopupMenuItem(
+                title: Text(
+                  context.t.settings.debug_logs.saved_logs(
+                    size: _limitLabel(
+                      context,
+                      ref.watch(
+                        logOptionsProvider.select((o) => o.storageLimitMb),
+                      ),
+                    ),
+                  ),
+                ),
+                onTap: () => _showStorageLimitPicker(context, ref),
+              ),
+              KurumiPopupMenuItem(
+                title: Text(
+                  context.t.settings.debug_logs.clear,
+                  style: TextStyle(
+                    color: Kurumi.themeOf(context).colorScheme.error,
+                  ),
+                ),
+                onTap: () => _confirmClear(context, ref),
               ),
               KurumiPopupMenuItem(
                 title: Text(
@@ -134,7 +160,12 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
         children: [
           const _DebugCategorySelector(),
           _LevelFilter(
-            logs: logs,
+            logs: [
+              for (final log in logs)
+                if (selectedCategory == null ||
+                    log.serviceName == selectedCategory)
+                  log,
+            ],
             hidden: _hiddenLevels,
             onToggle: (level) => setState(
               () => _hiddenLevels.contains(level)
@@ -166,24 +197,111 @@ Future<void> writeLogsToFile(
   List<LogData> logs, {
   Map<String, String> reportContext = const {},
 }) async {
-  final result = await writeLogs(fs, logs, context: reportContext);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final strings = context.t.settings.debug_logs;
+  final result = await writeLogs(
+    fs,
+    logs,
+    context: reportContext,
+  ).catchError((Object e) => WriteLogFailure(e.toString()));
 
   switch (result) {
     case WriteLogFailure(:final message):
-      if (context.mounted) {
-        Kurumi.showErrorToast(
-          context,
-          message,
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(strings.save_failed(error: message))),
         );
-      }
     case WriteLogSuccess(:final filePath):
-      if (context.mounted) {
-        Kurumi.showSuccessToast(
-          context,
-          'Logs written to $filePath',
-          duration: KurumiDurations.longToast,
+      messenger
+        ?..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(strings.saved_to(path: filePath)),
+            duration: const Duration(seconds: 6),
+            action: SnackBarAction(
+              label: strings.share,
+              onPressed: () => SharePlus.instance.share(
+                ShareParams(files: [XFile(filePath)]),
+              ),
+            ),
+          ),
         );
-      }
+  }
+}
+
+String _limitLabel(BuildContext context, int mb) =>
+    mb == 0 ? context.t.settings.debug_logs.saved_logs_off : '$mb MB';
+
+Future<void> _showStorageLimitPicker(BuildContext context, WidgetRef ref) {
+  final store = ref.read(appLoggerProvider).store;
+  final usedMb = (store?.sizeBytes ?? 0) / (1024 * 1024);
+  final current = ref.read(logOptionsProvider).storageLimitMb;
+  final strings = context.t.settings.debug_logs;
+
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(strings.saved_logs_title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings.saved_logs_description(
+              used: '${usedMb.toStringAsFixed(1)} MB',
+            ),
+          ),
+          const SizedBox(height: 8),
+          RadioGroup<int>(
+            groupValue: current,
+            onChanged: (mb) async {
+              if (mb == null) return;
+              Navigator.of(dialogContext).pop();
+              await ref.read(logOptionsProvider.notifier).setStorageLimitMb(mb);
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final mb in kLogStorageLimitOptionsMb)
+                  RadioListTile<int>(
+                    value: mb,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_limitLabel(context, mb)),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> _confirmClear(BuildContext context, WidgetRef ref) async {
+  final strings = context.t.settings.debug_logs;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(strings.clear_title),
+      content: Text(strings.clear_description),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(context.t.generic.action.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          style: TextButton.styleFrom(
+            foregroundColor: Kurumi.themeOf(context).colorScheme.error,
+          ),
+          child: Text(strings.clear),
+        ),
+      ],
+    ),
+  );
+  if (confirmed ?? false) {
+    ref.read(appLoggerProvider).clearLogsAtOrBelow(LogLevel.error);
   }
 }
 
@@ -193,15 +311,21 @@ class _DebugCategorySelector extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final logs = ref.watch(debugLogsProvider);
-    final categories = logs.map((e) => e.serviceName).toSet().toList();
+    final counts = <String, int>{};
+    for (final log in logs) {
+      counts.update(log.serviceName, (n) => n + 1, ifAbsent: () => 1);
+    }
     final selectedCategory = ref.watch(selectedDebugLogCategoryProvider);
 
     return ChoiceOptionSelectorList(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      options: categories,
+      options: counts.keys.toList(),
       selectedOption: selectedCategory,
       searchable: false,
-      optionLabelBuilder: (option) => option ?? 'All',
+      optionLabelBuilder: (option) => switch (option) {
+        null => '${context.t.settings.debug_logs.all} ${logs.length}',
+        final name => '$name ${counts[name] ?? 0}',
+      },
       onSelected: (value) {
         ref.read(selectedDebugLogCategoryProvider.notifier).state = value;
       },
