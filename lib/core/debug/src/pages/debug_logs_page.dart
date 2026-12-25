@@ -214,7 +214,11 @@ class _LevelStyle {
 
   factory _LevelStyle.of(LogLevel level, LogTextColors colors) =>
       switch (level) {
-        LogLevel.debug => _LevelStyle(Symbols.bug_report, 'Debug', colors.muted),
+        LogLevel.debug => _LevelStyle(
+          Symbols.bug_report,
+          'Debug',
+          colors.muted,
+        ),
         LogLevel.verbose => _LevelStyle(Symbols.notes, 'Verbose', colors.muted),
         LogLevel.info => _LevelStyle(Symbols.info, 'Info', colors.url),
         LogLevel.warning => _LevelStyle(

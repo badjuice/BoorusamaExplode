@@ -83,14 +83,14 @@ class BasicTagsTile extends ConsumerWidget {
                   (tag) => GeneralTagContextMenu(
                     tag: tag,
                     child: AutoCategoryTagChip(
-                    text: tag,
-                    auth: auth,
-                    onTap: onTagTap != null
-                        ? () => onTagTap?.call(tag)
-                        : () => goToSearchPage(
-                            ref,
-                            tag: tag,
-                          ),
+                      text: tag,
+                      auth: auth,
+                      onTap: onTagTap != null
+                          ? () => onTagTap?.call(tag)
+                          : () => goToSearchPage(
+                              ref,
+                              tag: tag,
+                            ),
                       fallbackColor: unknownCategoryColor,
                     ),
                   ),
