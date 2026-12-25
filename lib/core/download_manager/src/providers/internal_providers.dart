@@ -65,8 +65,10 @@ List<TaskUpdate> sortTaskUpdatesByDate(
   final indexed = tasks.indexed.toList()
     ..sort((a, b) {
       final byTime = a.$2.task.creationTime.compareTo(b.$2.task.creationTime);
-      final order = byTime != 0 ? byTime : a.$1.compareTo(b.$1);
-      return newestFirst ? -order : order;
+      return switch (byTime) {
+        0 => a.$1.compareTo(b.$1),
+        _ => newestFirst ? -byTime : byTime,
+      };
     });
   return [for (final (_, t) in indexed) t];
 }

@@ -17,7 +17,7 @@ void main() {
 
   final cases = [
     (newestFirst: false, order: ['a1', 'a2', 'b']),
-    (newestFirst: true, order: ['b', 'a2', 'a1']),
+    (newestFirst: true, order: ['b', 'a1', 'a2']),
   ];
 
   for (final c in cases) {
