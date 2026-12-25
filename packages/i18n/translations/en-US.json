@@ -1006,6 +1006,12 @@
     "month": "Month"
   },
   "booru": {
+    "engine_detect": {
+      "detecting": "Detecting the site's engine...",
+      "detected": "Detected $engine. You can still pick another one below.",
+      "not_detected": "Couldn't detect the engine. Pick it below.",
+      "detect": "Detect"
+    },
     "api_key_instructions": {
       "variants_1": "*Log in to your account on the browser, visit <b><a href=\"api-credentials\">My Account > Options > API Access Credentials</a></b> to get your API key. If you see empty API key like <b>&api_key=&user_id=<your_id></b>, tick <b>Generate New Key?</b> and click the <b>Save</b> button at the very bottom to generate a new API key. Otherwise, copy the key and paste it into the field above. You can also copy the whole string from the <b>API Access Credentials</b> section and tap the button below.",
       "variants_2": "*Log in to your account on the browser, visit <b>My Account > Options > API Access Credentials</b>. Check if it is there. If not, the site does not support credentials, and you can ignore this.",

@@ -11,6 +11,7 @@ import '../../../config/types.dart';
 import '../../widgets.dart';
 import '../providers/internal_providers.dart';
 import '../providers/providers.dart';
+import '../widgets/engine_auto_detect.dart';
 import '../widgets/invalid_booru_warning_container.dart';
 import '../widgets/unknown_config_booru_selector.dart';
 
@@ -78,6 +79,7 @@ class AddUnknownBooruPage extends ConsumerWidget {
                   indent: 16,
                 ),
                 const InvalidBooruWarningContainer(),
+                EngineAutoDetect(config: config),
                 const UnknownConfigBooruSelector(),
                 if (unknownBooruWidgetsBuilder != null)
                   unknownBooruWidgetsBuilder(context)
