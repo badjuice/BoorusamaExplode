@@ -338,90 +338,93 @@ GelbooruV2Posts parseRbPostsHtml(
   final document = parse(response.data);
   final data = document.getElementsByClassName('thumb');
 
-  final posts = data.map((element) {
-    final linkElement = element.querySelector('a');
-    final imageElement = linkElement?.querySelector('img');
-    final linkId = linkElement?.attributes['id'];
-    final src = imageElement?.attributes['src'];
-    if (linkElement == null ||
-        imageElement == null ||
-        linkId == null ||
-        src == null) {
-      return null;
-    }
+  final posts = data
+      .map((element) {
+        final linkElement = element.querySelector('a');
+        final imageElement = linkElement?.querySelector('img');
+        final linkId = linkElement?.attributes['id'];
+        final src = imageElement?.attributes['src'];
+        if (linkElement == null ||
+            imageElement == null ||
+            linkId == null ||
+            src == null) {
+          return null;
+        }
 
-    final id = int.tryParse(linkId.replaceFirst(RegExp(r'^p'), ''));
-    var thumbUrl = src;
+        final id = int.tryParse(linkId.replaceFirst(RegExp(r'^p'), ''));
+        var thumbUrl = src;
 
-    // Fix protocol if needed
-    if (!thumbUrl.startsWith('https') && thumbUrl.startsWith('//')) {
-      thumbUrl = 'https:$thumbUrl';
-    }
+        // Fix protocol if needed
+        if (!thumbUrl.startsWith('https') && thumbUrl.startsWith('//')) {
+          thumbUrl = 'https:$thumbUrl';
+        }
 
-    final tags = imageElement.attributes['title'];
-    // rule34.xxx appends "?<id>" to thumbnail urls.
-    final thumbPath = thumbUrl.split('?').first;
-    final md5 = thumbPath.substring(
-      thumbPath.lastIndexOf('_') + 1,
-      thumbPath.lastIndexOf('.'),
-    );
+        final tags = imageElement.attributes['title'];
+        // rule34.xxx appends "?<id>" to thumbnail urls.
+        final thumbPath = thumbUrl.split('?').first;
+        final md5 = thumbPath.substring(
+          thumbPath.lastIndexOf('_') + 1,
+          thumbPath.lastIndexOf('.'),
+        );
 
-    // Titles are "tag one, tag two"; older pages used space separated tags.
-    final tagList = switch (tags) {
-      final String t when t.contains(',') =>
-        t
-            .split(',')
-            .map((e) => e.trim().replaceAll(' ', '_'))
+        // Titles are "tag one, tag two"; older pages used space separated tags.
+        final tagList = switch (tags) {
+          final String t when t.contains(',') =>
+            t
+                .split(',')
+                .map((e) => e.trim().replaceAll(' ', '_'))
+                .where((e) => e.isNotEmpty)
+                .toList(),
+          final String t => t.split(' ').where((e) => e.isNotEmpty).toList(),
+          null => <String>[],
+        };
+
+        // The real extension is only on the post page. Pick one that matches the
+        // media type so the grid can tell videos and gifs apart; downloads
+        // resolve the real url separately.
+        final style = imageElement.attributes['style'] ?? '';
+        final extension = switch (tagList) {
+          _ when style.contains('#0000ff') => 'mp4',
+          final t when t.any(_rbVideoTags.contains) => 'mp4',
+          final t when t.any(_rbGifTags.contains) => 'gif',
+          _ => 'jpg',
+        };
+
+        final fileUrl = thumbPath
+            .replaceFirst('thumbs', 'img')
+            .replaceFirst('thumbnails', 'images')
+            .replaceFirst('thumbnail_', '')
+            .replaceFirst(RegExp(r'\.[a-zA-Z0-9]+$'), '.$extension');
+        int? score;
+        String? rating;
+
+        for (final tag in tagList) {
+          if (tag.startsWith('score:')) {
+            score = int.tryParse(tag.replaceAll('score:', ''));
+          } else if (tag.startsWith('rating:')) {
+            rating = tag.replaceAll('rating:', '');
+          }
+        }
+
+        final cleanTags = tagList
             .where((e) => e.isNotEmpty)
-            .toList(),
-      final String t => t.split(' ').where((e) => e.isNotEmpty).toList(),
-      null => <String>[],
-    };
+            .where((e) => !e.startsWith('rating:'))
+            .where((e) => !e.startsWith('score:'))
+            .join(' ');
 
-    // The real extension is only on the post page. Pick one that matches the
-    // media type so the grid can tell videos and gifs apart; downloads
-    // resolve the real url separately.
-    final style = imageElement.attributes['style'] ?? '';
-    final extension = switch (tagList) {
-      _ when style.contains('#0000ff') => 'mp4',
-      final t when t.any(_rbVideoTags.contains) => 'mp4',
-      final t when t.any(_rbGifTags.contains) => 'gif',
-      _ => 'jpg',
-    };
-
-    final fileUrl = thumbPath
-        .replaceFirst('thumbs', 'img')
-        .replaceFirst('thumbnails', 'images')
-        .replaceFirst('thumbnail_', '')
-        .replaceFirst(RegExp(r'\.[a-zA-Z0-9]+$'), '.$extension');
-    int? score;
-    String? rating;
-
-    for (final tag in tagList) {
-      if (tag.startsWith('score:')) {
-        score = int.tryParse(tag.replaceAll('score:', ''));
-      } else if (tag.startsWith('rating:')) {
-        rating = tag.replaceAll('rating:', '');
-      }
-    }
-
-    final cleanTags = tagList
-        .where((e) => e.isNotEmpty)
-        .where((e) => !e.startsWith('rating:'))
-        .where((e) => !e.startsWith('score:'))
-        .join(' ');
-
-    return PostV2Dto(
-      id: id,
-      fileUrl: fileUrl,
-      sampleUrl: fileUrl,
-      previewUrl: thumbUrl,
-      tags: cleanTags,
-      hash: md5,
-      rating: rating,
-      score: score,
-    );
-  }).nonNulls.toList();
+        return PostV2Dto(
+          id: id,
+          fileUrl: fileUrl,
+          sampleUrl: fileUrl,
+          previewUrl: thumbUrl,
+          tags: cleanTags,
+          hash: md5,
+          rating: rating,
+          score: score,
+        );
+      })
+      .nonNulls
+      .toList();
 
   final lastPagePidStr = _parseLastPagePid(document);
   final lastPageOffset = lastPagePidStr != null
