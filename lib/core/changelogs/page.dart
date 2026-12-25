@@ -73,7 +73,8 @@ class _ChangelogList extends StatelessWidget {
           const SizedBox(height: 16),
           const _SectionHeader(
             title: 'Boorusama',
-            subtitle: 'The original app this fork is based on, by Nguyen Duc Khoa',
+            subtitle:
+                'The original app this fork is based on, by Nguyen Duc Khoa',
             icon: Symbols.fork_right,
             accent: false,
           ),

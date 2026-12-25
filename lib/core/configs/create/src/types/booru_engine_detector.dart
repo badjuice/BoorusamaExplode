@@ -71,7 +71,8 @@ final engineProbes = <EngineProbe>[
     BooruType.hybooru,
     '/api/post?pageSize=1',
     (body) => switch (_json(body)) {
-      final Map<String, dynamic> m => m['posts'] is List && m['pageSize'] != null,
+      final Map<String, dynamic> m =>
+        m['posts'] is List && m['pageSize'] != null,
       _ => false,
     },
   ),
@@ -94,7 +95,7 @@ final engineProbes = <EngineProbe>[
     BooruType.gelbooruV1,
     '/index.php?page=post&s=list',
     (body) => RegExp(
-      r'gelbooru|page=post&(amp;)?s=view',
+      'gelbooru|page=post&(amp;)?s=view',
       caseSensitive: false,
     ).hasMatch(body),
   ),
