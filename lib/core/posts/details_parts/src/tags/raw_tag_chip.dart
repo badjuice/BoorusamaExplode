@@ -1,6 +1,7 @@
 // Package imports:
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 
@@ -16,7 +17,11 @@ class RawTagChip extends StatelessWidget {
     this.borderColor,
     this.padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     this.maxTextLength = 30,
+    this.favorite = false,
   });
+
+  /// Shows a star before the name for tags in the favorite tags list.
+  final bool favorite;
 
   final String text;
   final int maxTextLength;
@@ -69,9 +74,22 @@ class RawTagChip extends StatelessWidget {
             applyHeightToLastDescent: false,
           ),
           text: TextSpan(
-            text: _truncateText(text, maxTextLength),
             style: labelStyle,
             children: [
+              if (favorite)
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 3),
+                    child: Icon(
+                      Symbols.star,
+                      fill: 1,
+                      size: labelFontSize,
+                      color: Colors.amber,
+                    ),
+                  ),
+                ),
+              TextSpan(text: _truncateText(text, maxTextLength)),
               if (subtitle != null)
                 TextSpan(
                   text: '  $subtitle',

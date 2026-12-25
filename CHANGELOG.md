@@ -1,590 +1,604 @@
-# 0.3.0
-- [Realbooru] Tags are colored and grouped again, show post counts, and open a search when tapped
-- Videos play while they load; the video cache no longer downloads the same file in parallel
-- The download manager shows queued, running and finished downloads correctly, with retry and clear actions
-- The download button shows a progress ring and a filled check when done; thumbnails show progress too
-- Toasts when a download is queued and when it finishes
-- Downloads go to Pictures/BoorusamaExplode by default, and the first download asks where to save
-- Folders outside Download, Pictures or Documents ask for All files access
-- The viewer shows a loading ring with percent and size in the middle of the image
-- The comment button shows how many comments a post has
-- Errors show a short message such as "No connection" with a reload button; details can be turned on from the debug logs menu
-- Search history is saved reliably
-- The video trackbar shows how much has loaded, and a thin progress line stays visible when the details sheet is open
-- While a video buffers, the current frame stays on screen instead of the preview image
-- The video player's options menu can switch the video engine
-- Leaving tag selection returns straight to the post
-- A layout button in the results header switches between three card layouts (standard, masonry, classic) and two list layouts (compact, detailed)
-- The tags menu has "Copy all tags", and long-pressing a tag opens copy, search, favorite and blacklist even when tag details fail to load
-- Debug logs show each entry's level with an icon, label and color, and can be filtered by level
-- Settings link to this fork's repository, issues and email
+# 0.3.1 (unreleased)
+- Fixed: Downloads stop with "Not enough storage" when less than 100 MB would be left on the phone, instead of freezing at a fixed percentage
+- Fixed: Downloads cut off by a full disk or a closed app show up as failed, with a Retry button, the next time the app starts; their frozen notifications are removed
+- Fixed: The download manager keeps showing the progress bar of running downloads; late status updates no longer replace it, and it survives a restart
+- Added: Retry button on the notification of a failed download
+- Added: Download notifications show the downloaded and total size, the percentage and the speed
+- Added: Setting for how many files download at the same time (1 to 10, default 5), under Settings > Download
+- Added: A star on tags that are in your favorite tags
+- Changed: The Information popup credits badjuice, with links to the GitHub profile, the repository, issues and the original Boorusama
+- Changed: The changelog keeps BoorusamaExplode releases apart from the original app's, with release dates and colored entry types
 
-# 0.1.0
-- First release of the BoorusamaExplode fork, based on Boorusama 4.6.1. It shipped two rounds of work at once, the realbooru and download fixes (0.1) and the features below (0.2), so the next release is 0.3.0
-- [Realbooru] Comments, tag counts, swiping between posts, video and GIF badges
-- Bulk downloads resolve the real file URL, skip duplicates and keep a history
-- Optional download folders per site, search and media type, and a gallery of downloads
-- Loading progress and retry on images, offline indicator, long-press back for history
-- Videos keep playing muted during calls
+# 0.3.0 (2026-12-25)
+- Fixed: [Realbooru] Tags are colored and grouped again, show post counts, and open a search when tapped
+- Fixed: Videos play while they load; the video cache no longer downloads the same file in parallel
+- Fixed: The download manager shows queued, running and finished downloads correctly
+- Fixed: Search history is saved reliably
+- Fixed: Leaving tag selection returns straight to the post
+- Added: Retry all failed, clear completed and clear failed actions in the download manager
+- Added: The download button shows a progress ring and a filled check when done; thumbnails show progress too
+- Added: Toasts when a download is queued and when it finishes
+- Added: The comment button shows how many comments a post has
+- Added: The video trackbar shows how much has loaded, and a thin progress line stays visible when the details sheet is open
+- Added: The video player's options menu can switch the video engine
+- Added: A layout button in the results header switches between three card layouts (standard, masonry, classic) and two list layouts (compact, detailed)
+- Added: The tags menu has "Copy all tags", and long-pressing a tag opens copy, search, favorite and blacklist even when tag details fail to load
+- Changed: Downloads go to Pictures/BoorusamaExplode by default, and the first download asks where to save
+- Changed: Folders outside Download, Pictures or Documents ask for All files access
+- Changed: Settings link to this fork's repository, issues and email
+- Improved: The viewer shows a loading ring with percent and size in the middle of the image
+- Improved: Errors show a short message such as "No connection" with a reload button; details can be turned on from the debug logs menu
+- Improved: While a video buffers, the current frame stays on screen instead of the preview image
+- Improved: Debug logs show each entry's level with an icon, label and color, and can be filtered by level
 
-The entries below are from upstream Boorusama.
+# 0.1.0 (2026-10-25)
+- Added: First release of the BoorusamaExplode fork, based on Boorusama 4.6.1. It shipped two rounds of work at once, the realbooru and download fixes (0.1) and the features below (0.2), so the next release is 0.3.0
+- Fixed: [Realbooru] Comments, tag counts, swiping between posts, video and GIF badges
+- Fixed: Bulk downloads resolve the real file URL, skip duplicates and keep a history
+- Added: Optional download folders per site, search and media type, and a gallery of downloads
+- Added: Loading progress and retry on images, offline indicator, long-press back for history
+- Improved: Videos keep playing muted during calls
 
-# 4.6.1
-- Add PIN app lock and app-preview blur for privacy
-- Add an option to download only over Wi-Fi
-- Add optional metadata files alongside downloads
-- Support up to two quick actions on post thumbnails
-- Add per-profile media host overrides
-- Improve favorite tag and label management
-- [Anime-Pictures/Zerochan] Add bulk download support
-- Add Arabic and Indonesian, update Turkish, Tamil, and Spanish translations
+## Boorusama (original app)
 
-# 4.6.0
-- Add PIN app lock and app-preview blur for privacy
-- Add an option to download only over Wi-Fi
-- Add optional metadata files alongside downloads
-- Support up to two quick actions on post thumbnails
-- Add per-profile media host overrides
-- Improve favorite tag and label management
-- [Anime-Pictures/Zerochan] Add bulk download support
-- Add Arabic and Indonesian, update Turkish, Tamil, and Spanish translations
+Releases of the app this fork is based on, by Nguyen Duc Khoa.
 
-# 4.5.0
-- Add support for Nozomi
-- [Sankaku] Add favorite support
-- [Suzurubooru] Add pool and comments support
-- [Danbooru] Support displaying comment emojis and wiki content
-- Add last-page jumping for sites that support it
-- Improve Dtext rendering
-- Improve post details copy action with more media and link options
-- Improve Cloudflare/DDOS challenge handling
-- Improve data transfer reliability
+# 4.6.1 (2026-10-12)
+- Added: PIN app lock and app-preview blur for privacy
+- Added: An option to download only over Wi-Fi
+- Added: Optional metadata files alongside downloads
+- Added: Support up to two quick actions on post thumbnails
+- Added: Per-profile media host overrides
+- Improved: Favorite tag and label management
+- Added: [Anime-Pictures/Zerochan] Bulk download support
+- Added: Arabic and Indonesian, update Turkish, Tamil, and Spanish translations
 
-# 4.4.0
-- Custom profile icon
-- Instant feedback when favoriting or voting
-- [Eshuushuu] Support login, user profile, comments
-- [Danbooru] Added confirmation dialog before modifying favorite groups
-- Captcha dialog now auto-dismisses after challenge is solved
-- Various bug fixes for some sites
+# 4.6.0 (2026-10-11)
+- Added: PIN app lock and app-preview blur for privacy
+- Added: An option to download only over Wi-Fi
+- Added: Optional metadata files alongside downloads
+- Added: Support up to two quick actions on post thumbnails
+- Added: Per-profile media host overrides
+- Improved: Favorite tag and label management
+- Added: [Anime-Pictures/Zerochan] Bulk download support
+- Added: Arabic and Indonesian, update Turkish, Tamil, and Spanish translations
 
-# 4.3.0
-- [Gelbooru 0.2, Shimmie2] Add login and favorite support
-- Add random sort option for bookmark
-- Add a button to lock screen when viewing video, also keep screen awake during video playback
-- Double tap on the left/right side of the screen to seek backward/forward in video player
-- Cache video by default for smoother playback, can be turned off in global/profile settings
-- Add WebView and MPV as alternative video player engines
-- Add a button to browse uploads from a specific uploader in post details
-- Add support for Eshuushuu  
-- Support override image viewer settings with profile-specific settings
-- Long press on the download button will show more download options
+# 4.5.0 (2026-06-14)
+- Added: Support for Nozomi
+- Added: [Sankaku] Favorite support
+- Added: [Suzurubooru] Pool and comments support
+- Added: [Danbooru] Support displaying comment emojis and wiki content
+- Added: Last-page jumping for sites that support it
+- Improved: Dtext rendering
+- Improved: Post details copy action with more media and link options
+- Improved: Cloudflare/DDOS challenge handling
+- Improved: Data transfer reliability
 
-# 4.2.0
-- TikTok swiping support in image viewer
-- Improved backup system with batch export/import and automatic backup support
-- Improved haptic feedback throughout the app
-- Grouped tags by category for a few sites that previously didn't support it
-- Copy image to clipboard functionality
-- New grid size options: "tiny" and "micro" for more compact viewing
-- Enhanced multi-select functionality across multiple screens
-- Removed all analytics/tracking
-- Added Hybooru support
-- Bring back support for a certain site that previously had data parsing issues
-- Added basic syntax highlighting for raw tag queries
-- Various UI/UX improvements, translation update and bug fixes
+# 4.4.0 (2026-03-15)
+- Changed: Custom profile icon
+- Changed: Instant feedback when favoriting or voting
+- Added: [Eshuushuu] Support login, user profile, comments
+- Added: [Danbooru] Confirmation dialog before modifying favorite groups
+- Changed: Captcha dialog now auto-dismisses after challenge is solved
+- Changed: Various bug fixes for some sites
 
-# 4.1.0
-- Add profile-specific blacklist
-- Support adding custom blacklist tags for each individual bulk download task and template
-- Support adding raw query directly to favorited tags
-- Add a new option to put the search bar at the bottom of the screen
-- Add support for Idol Sankaku
-- Add Android's monochrome icon variant
-- Add a new grid's popup menu for easier access to various actions
-- Bookmark listing screen is now using the same layout as other screens
-- Bookmark's images are now using a separate storage so clear cache won't affect them
-- Add Italian translation
+# 4.3.0 (2025-12-13)
+- Added: [Gelbooru 0.2, Shimmie2] Login and favorite support
+- Added: Random sort option for bookmark
+- Added: A button to lock screen when viewing video, also keep screen awake during video playback
+- Changed: Double tap on the left/right side of the screen to seek backward/forward in video player
+- Changed: Cache video by default for smoother playback, can be turned off in global/profile settings
+- Added: WebView and MPV as alternative video player engines
+- Added: A button to browse uploads from a specific uploader in post details
+- Added: Support for Eshuushuu  
+- Added: Support override image viewer settings with profile-specific settings
+- Changed: Long press on the download button will show more download options
 
-# 4.0.0
-- Introduce Boorusama Plus that unlocks additional features like theme, home screen, layout customization, and more.
-- Major image viewer and video player overhaul.
-- Make the app more responsive on larger screen devices.
-- Improve bulk download with more features like download list, download history, templates, and more
-- Proxy support (HTTP, SOCKS5).
-- Add a new image list layout: Classic.
-- Add a new backup method to quickly transfer data between devices in the same network.
-- Add a new option to automatically fetch notes when viewing a post.
-- Add a new option to keep search bar visible when scrolling.
-- Support navigating between posts using volume keys.
-- Various bug fixes and UI/UX improvements.
+# 4.2.0 (2025-09-12)
+- Changed: TikTok swiping support in image viewer
+- Improved: Backup system with batch export/import and automatic backup support
+- Improved: Haptic feedback throughout the app
+- Changed: Grouped tags by category for a few sites that previously didn't support it
+- Changed: Copy image to clipboard functionality
+- Added: New grid size options: "tiny" and "micro" for more compact viewing
+- Changed: Enhanced multi-select functionality across multiple screens
+- Removed: All analytics/tracking
+- Added: Hybooru support
+- Changed: Bring back support for a certain site that previously had data parsing issues
+- Added: Basic syntax highlighting for raw tag queries
+- Changed: Various UI/UX improvements, translation update and bug fixes
 
-# 3.22.6
-- Minor scrolling/swiping tweaks.
-- Fix data loading issue on certain sites
-- Add a new experimental video player engine that has better performance for certain devices and video formats. Can be enabled in settings.
-- Attempt to bypass firewall protection for some sites.
-- Update translations for Turkish, French, Chinese, Ukrainian.
-- Add new languages: Tamil and Korean.
+# 4.1.0 (2025-06-13)
+- Added: Profile-specific blacklist
+- Added: Support adding custom blacklist tags for each individual bulk download task and template
+- Added: Support adding raw query directly to favorited tags
+- Added: A new option to put the search bar at the bottom of the screen
+- Added: Support for Idol Sankaku
+- Added: Android's monochrome icon variant
+- Added: A new grid's popup menu for easier access to various actions
+- Changed: Bookmark listing screen is now using the same layout as other screens
+- Changed: Bookmark's images are now using a separate storage so clear cache won't affect them
+- Added: Italian translation
 
-# 3.21.0
-- [Danbooru] Add an option to hide banned posts
-- Add support for Hydrus Network and anime-pictures
-- Add a new booru profile option to include extra tags in every search
-- Redesign bulk downloader, remove legacy download method
-- Support swiping between images when in landscape mode
-- Hide system UI when UI overlay is hidden in image viewer
-- Fix an issue where changing orientation will cause the home page to reset
-- Fix a few issues when viewing notes
-- More UI/UX improvements to desktop version
-- Minor bug fixes, UI adjustments and translation updates
+# 4.0.0 (2025-02-21)
+- Added: Introduce Boorusama Plus that unlocks additional features like theme, home screen, layout customization, and more.
+- Changed: Major image viewer and video player overhaul.
+- Changed: Make the app more responsive on larger screen devices.
+- Improved: Bulk download with more features like download list, download history, templates, and more
+- Changed: Proxy support (HTTP, SOCKS5).
+- Added: A new image list layout: Classic.
+- Added: A new backup method to quickly transfer data between devices in the same network.
+- Added: A new option to automatically fetch notes when viewing a post.
+- Added: A new option to keep search bar visible when scrolling.
+- Added: Support navigating between posts using volume keys.
+- Changed: Various bug fixes and UI/UX improvements.
 
-# 3.20.0
-- [Szurubooru] Support post voting and tag colors
-- [Danbooru] Add a saved search context menu
-- Adding multiple tags in one search and raw tag query is now supported
-- Ignore blacklisted posts when bulk downloading
-- Experimental support for custom image listing settings for each profile
-- Fix import issue on older Android devices
-- Add a rotate button when viewing original size image on desktop version of the app
-- Update translations for Chinese, German, Urkrainian, Turkish, and Romanian
-- Bug fixes and UI adjustments
+# 3.22.6 (2025-01-25)
+- Changed: Minor scrolling/swiping tweaks.
+- Fixed: Data loading issue on certain sites
+- Added: A new experimental video player engine that has better performance for certain devices and video formats. Can be enabled in settings.
+- Changed: Attempt to bypass firewall protection for some sites.
+- Changed: Update translations for Turkish, French, Chinese, Ukrainian.
+- Added: New languages: Tamil and Korean.
 
-# 3.19.1
-- Fix download issue on Android 10
-- Fix incorrect post count on some sites
+# 3.21.0 (2024-10-19)
+- Added: [Danbooru] An option to hide banned posts
+- Added: Support for Hydrus Network and anime-pictures
+- Added: A new booru profile option to include extra tags in every search
+- Changed: Redesign bulk downloader, remove legacy download method
+- Added: Support swiping between images when in landscape mode
+- Changed: Hide system UI when UI overlay is hidden in image viewer
+- Fixed: An issue where changing orientation will cause the home page to reset
+- Fixed: A few issues when viewing notes
+- Changed: More UI/UX improvements to desktop version
+- Changed: Minor bug fixes, UI adjustments and translation updates
 
-# 3.19.0
-- [Gelbooru 0.2.5] Add support for favorites, you will need to provide additional information in the profile for it to work
-- Experimental download support to specific SD card folders
-- New option to change slideshow mode
-- Add an option to mute video by default
-- Tag blacklisting is now case-insensitive
-- Various bug fixes and UI/UX enhancements
+# 3.20.0 (2024-08-02)
+- Added: [Szurubooru] Support post voting and tag colors
+- Added: [Danbooru] A saved search context menu
+- Changed: Adding multiple tags in one search and raw tag query is now supported
+- Changed: Ignore blacklisted posts when bulk downloading
+- Changed: Experimental support for custom image listing settings for each profile
+- Fixed: Import issue on older Android devices
+- Added: A rotate button when viewing original size image on desktop version of the app
+- Changed: Update translations for Chinese, German, Urkrainian, Turkish, and Romanian
+- Changed: Bug fixes and UI adjustments
 
-# 3.18.1
-- Fix an issue where downloaded images won't show up
-- Show file path when a download is completed
+# 3.19.1 (2024-07-16)
+- Fixed: Download issue on Android 10
+- Fixed: Incorrect post count on some sites
 
-# 3.18.0
-- Add a Download manager where you can view and manage all your downloads for each session
-- Enable download configuration for Szurubooru, Zerochan, shimmie2 and Philomena
-- Each profile now can have its own download location
-- Add a new `search` token for download filename formatter to include current search
-- Android's Edge to Edge Mode is now enabled by default
-- Improve image loading speed for some sites
-- Minor bug fixes and UI adjustments
+# 3.19.0 (2024-06-22)
+- Added: [Gelbooru 0.2.5] Support for favorites, you will need to provide additional information in the profile for it to work
+- Changed: Experimental download support to specific SD card folders
+- Added: New option to change slideshow mode
+- Added: An option to mute video by default
+- Changed: Tag blacklisting is now case-insensitive
+- Changed: Various bug fixes and UI/UX enhancements
 
-# 3.17.0
-- Add Reduce Animations option in settings
-- Add Image Viewer settings
-- Minor bug fixes, UI adjustments and translation updates
+# 3.18.1 (2024-06-10)
+- Fixed: An issue where downloaded images won't show up
+- Added: Show file path when a download is completed
 
-# 3.16.0
-- Add slideshow
-- Allow users to remove all booru profiles
-- Add a context menu for various places that display tags
-- Various bug fixes and UI adjustments
+# 3.18.0 (2024-06-09)
+- Added: A Download manager where you can view and manage all your downloads for each session
+- Added: Enable download configuration for Szurubooru, Zerochan, shimmie2 and Philomena
+- Changed: Each profile now can have its own download location
+- Added: A new `search` token for download filename formatter to include current search
+- Changed: Android's Edge to Edge Mode is now enabled by default
+- Improved: Image loading speed for some sites
+- Changed: Minor bug fixes and UI adjustments
 
-# 3.15.2
-- Add a way to bypass Cloudflare's anti-bot protection so some sites can be accessed again
-- Attempt to fix blacklisted tags not working properly on some occasions
-- Fix an issue where download notifications got stuck with random progress
+# 3.17.0 (2024-06-01)
+- Added: Reduce Animations option in settings
+- Added: Image Viewer settings
+- Changed: Minor bug fixes, UI adjustments and translation updates
 
-# 3.15.1
-- Fix a bug on landscape tablets that prevents users from searching.
-- Fix a bug that causes autocomplete to not show up on some devices.
-- Fix an issue where download notifications won't show up as completed on some devices.
+# 3.16.0 (2024-05-17)
+- Added: Slideshow
+- Added: Allow users to remove all booru profiles
+- Added: A context menu for various places that display tags
+- Changed: Various bug fixes and UI adjustments
 
-# 3.15.0
-- Track download progress in notification
-- Add an option to blur explicit content when viewing posts
-- Allow playback speed adjustment for videos
-- Fix an issue where viewing video in landscape mode won't show the video controls
-- Minor bug fixes and UI adjustments
+# 3.15.2 (2024-05-10)
+- Added: A way to bypass Cloudflare's anti-bot protection so some sites can be accessed again
+- Changed: Attempt to fix blacklisted tags not working properly on some occasions
+- Fixed: An issue where download notifications got stuck with random progress
 
-# 3.14.1
-- Fix an issue where bulk download won't start on some sites
-- Minor bug fixes, UI adjustments and translation updates
+# 3.15.1 (2024-05-04)
+- Fixed: A bug on landscape tablets that prevents users from searching.
+- Fixed: A bug that causes autocomplete to not show up on some devices.
+- Fixed: An issue where download notifications won't show up as completed on some devices.
 
-# 3.14.0
-- Allow users to delete the current selected profile
-- Add a new accessibility page in settings
-- Add some new options for boorru profiles
-- Add a sort button for blacklisted tags page
-- Support zooming in on videos using double-tap and pinch-to-zoom gestures
-- Add a System theme
-- Fix an issue with biometric lock not working properly on some devices
-- Bug fixes, UI adjustments and translation updates
+# 3.15.0 (2024-04-28)
+- Changed: Track download progress in notification
+- Added: An option to blur explicit content when viewing posts
+- Added: Allow playback speed adjustment for videos
+- Fixed: An issue where viewing video in landscape mode won't show the video controls
+- Changed: Minor bug fixes and UI adjustments
 
-# 3.13.1
-- Fix some color issues with light theme
-- Attempt to fix an issue where the app fails to start up on some devices (again...)
+# 3.14.1 (2024-04-20)
+- Fixed: An issue where bulk download won't start on some sites
+- Changed: Minor bug fixes, UI adjustments and translation updates
 
-# 3.13.0
-- [Gelbooru] Support loading notes and child posts
-- [Zerochan] Initial support for tag coloring
-- [Danbooru] Fix grey screen issue when an API key is missing needed privileges
-- Fix an issue where tapping on a tag won't search automatically
-- Fix sharing image option disappearing on the first time it's used
-- Attempt to fix an issue where the app fails to start up on some devices (again)
+# 3.14.0 (2024-04-12)
+- Added: Allow users to delete the current selected profile
+- Added: A new accessibility page in settings
+- Added: Some new options for boorru profiles
+- Added: A sort button for blacklisted tags page
+- Added: Support zooming in on videos using double-tap and pinch-to-zoom gestures
+- Added: A System theme
+- Fixed: An issue with biometric lock not working properly on some devices
+- Changed: Bug fixes, UI adjustments and translation updates
 
-# 3.12.5
-- Fix data loading issue on some sites
-- Attempt to fix an issue where the app fails to start up on some devices
+# 3.13.1 (2024-04-08)
+- Fixed: Some color issues with light theme
+- Changed: Attempt to fix an issue where the app fails to start up on some devices (again...)
 
-# 3.12.4
-- Add translations for Thai and Norwegian Bokmål
-- Add a way for users to report issues and contact the developer
-- Fix an issue with importing/exporting bookmarks
+# 3.13.0 (2024-04-02)
+- Added: [Gelbooru] Support loading notes and child posts
+- Changed: [Zerochan] Initial support for tag coloring
+- Fixed: [Danbooru] Grey screen issue when an API key is missing needed privileges
+- Fixed: An issue where tapping on a tag won't search automatically
+- Fixed: Sharing image option disappearing on the first time it's used
+- Changed: Attempt to fix an issue where the app fails to start up on some devices (again)
 
-# 3.12.3
-- Add an error screen with information when the app fail to start up
-- Fix an issue in shimmie2 where images are downloaded without an file extension
-- Fix a bug that prevents grid's header from showing up in some sites
-- Sharing image will now include the image's extension properly
-- In paginated mode,refreshing the page will refresh the current page instead of going back to the first page
+# 3.12.5 (2024-03-28)
+- Fixed: Data loading issue on some sites
+- Changed: Attempt to fix an issue where the app fails to start up on some devices
 
-# 3.12.2
-- Add a new profile option to show artist name in the image grid
-- Included an option to adjust the image's aspect ratio for standard grid
-- Expanded the range of values for posts per page selection.
-- Bug fixes.
+# 3.12.4 (2024-03-23)
+- Added: Translations for Thai and Norwegian Bokmål
+- Added: A way for users to report issues and contact the developer
+- Fixed: An issue with importing/exporting bookmarks
 
-# 3.12.1
-- Remove redundant phone permission
-- Notification permission is now not required to download images
-- Allow user to remove custom download location.
-- Fix an issue where notifications stop showing after a while. Clear the app's data or reinstall the app are required.
-- Fix performance issues when the user has a lot of blacklisted tags
-- Minor bug fixes and UI adjustments
+# 3.12.3 (2024-03-16)
+- Added: An error screen with information when the app fail to start up
+- Fixed: An issue in shimmie2 where images are downloaded without an file extension
+- Fixed: A bug that prevents grid's header from showing up in some sites
+- Changed: Sharing image will now include the image's extension properly
+- Changed: In paginated mode,refreshing the page will refresh the current page instead of going back to the first page
 
-# 3.12.0
-- Support Szurubooru
-- Allow gestures and preview image's thumbnail button to be customized for each profile
-- Add options to adjust the image grid padding and image viewer's UI overlay
-- Improve the search page to make it more convenient to use
-- Bug fixes and performance improvements
+# 3.12.2 (2024-03-11)
+- Added: A new profile option to show artist name in the image grid
+- Changed: Included an option to adjust the image's aspect ratio for standard grid
+- Changed: Expanded the range of values for posts per page selection.
+- Changed: Bug fixes.
 
-# 3.11.0
-- Show original source for bookmarked posts and allow tapping on a tag to search for it
-- Add a custom option for advance rating filtering
-- Add a 'source' metatag for blacklisting posts with a specific source e.g. `source:*example.com* score:<0`
-- [Moebooru] Allow logged-in users to favorite posts and view their favorites
-- Improve the performance on certain sites
-- Bug fixes and UI adjustments
+# 3.12.1 (2024-03-09)
+- Removed: Redundant phone permission
+- Changed: Notification permission is now not required to download images
+- Added: Allow user to remove custom download location.
+- Fixed: An issue where notifications stop showing after a while. Clear the app's data or reinstall the app are required.
+- Fixed: Performance issues when the user has a lot of blacklisted tags
+- Changed: Minor bug fixes and UI adjustments
+
+# 3.12.0 (2024-03-01)
+- Added: Support Szurubooru
+- Added: Allow gestures and preview image's thumbnail button to be customized for each profile
+- Added: Options to adjust the image grid padding and image viewer's UI overlay
+- Improved: The search page to make it more convenient to use
+- Changed: Bug fixes and performance improvements
+
+# 3.11.0 (2024-02-18)
+- Added: Show original source for bookmarked posts and allow tapping on a tag to search for it
+- Added: A custom option for advance rating filtering
+- Added: A 'source' metatag for blacklisting posts with a specific source e.g. `source:*example.com* score:<0`
+- Added: [Moebooru] Allow logged-in users to favorite posts and view their favorites
+- Improved: The performance on certain sites
+- Changed: Bug fixes and UI adjustments
 
 # 3.10.1
-- Add a toggle for changing page indicator postition
-- Performance improvements and bug fixes
+- Added: A toggle for changing page indicator postition
+- Changed: Performance improvements and bug fixes
 
-# 3.10.0
-- Introduce swipe gesture for paginated mode.
-- Enhance user experience for favorite tags with improved UI and additional options.
-- Integrate Weblate for translation.
-- Address issue where sound won't play on WebM files.
-- Overall UI/UX improvements.
+# 3.10.0 (2024-01-31)
+- Added: Introduce swipe gesture for paginated mode.
+- Improved: Enhance user experience for favorite tags with improved UI and additional options.
+- Changed: Integrate Weblate for translation.
+- Changed: Address issue where sound won't play on WebM files.
+- Changed: Overall UI/UX improvements.
 
 # 3.9.2
-- Fix an issue where webm files cannot be played.
-- Fix tag highlighting not working on some sites.
+- Fixed: An issue where webm files cannot be played.
+- Fixed: Tag highlighting not working on some sites.
 
 # 3.9.1
-- Add an option to hide bookmarked posts from search results.
-- Bug fixes and UI/UX improvements.
+- Added: An option to hide bookmarked posts from search results.
+- Changed: Bug fixes and UI/UX improvements.
 
-# 3.9.0
-- Support exporting/importing booru profiles and settings.
-- Centralize all export/import options into a new section in settings.
-- Display more information in file details.
-- Add an 'uploaderid' metatag to filter posts by uploader ID.
-- Enable swipe-from-edge gesture to navigate back on most pages.
-- Address several issues with the video player.
+# 3.9.0 (2023-12-22)
+- Added: Support exporting/importing booru profiles and settings.
+- Changed: Centralize all export/import options into a new section in settings.
+- Changed: Display more information in file details.
+- Added: An 'uploaderid' metatag to filter posts by uploader ID.
+- Added: Enable swipe-from-edge gesture to navigate back on most pages.
+- Changed: Address several issues with the video player.
 
 # 3.8.1
-- Fix an issue where the download won't start in bookmark details.
-- Add a button to display some statistics for the current query.
-- Fix the crash issue on some devices using Android 8 and below.
+- Fixed: An issue where the download won't start in bookmark details.
+- Added: A button to display some statistics for the current query.
+- Fixed: The crash issue on some devices using Android 8 and below.
 
-# 3.8.0
-- Migrate to Material 3, support dynamic theme color for Android 12+
-- Show more information in bookmark details
-- Add more privacy focus features like incognito keyboard, biometric lock
-- Add an option to duplicate a profile
-- Add an option to clear image cache on startup
-- [Danbooru] Add a button to show a post version history
-- [Gelbooru] Add a favorite tab
-- A lot of bug fixes and UI adjustments
+# 3.8.0 (2023-12-02)
+- Changed: Migrate to Material 3, support dynamic theme color for Android 12+
+- Added: Show more information in bookmark details
+- Added: More privacy focus features like incognito keyboard, biometric lock
+- Added: An option to duplicate a profile
+- Added: An option to clear image cache on startup
+- Added: [Danbooru] A button to show a post version history
+- Added: [Gelbooru] A favorite tab
+- Changed: A lot of bug fixes and UI adjustments
 
-# 3.7.1
-- Add a mute button for videos
-- Add an option in profile settings to change default image resolution
-- Minor bug fixes
+# 3.7.1 (2023-11-14)
+- Added: A mute button for videos
+- Added: An option in profile settings to change default image resolution
+- Changed: Minor bug fixes
 
-# 3.7.0
-- Introduce custom filename formatting for downloaded files, which you can find in profile settings.
-- Improve bookmark management, you can now filter and sort bookmarks.
-- Allow the import/export of bookmarks as a file.
-- Make search suggestions more responsive.
-- [Danbooru] Add artist search page.
-- Performance improvements and bug fixes.
+# 3.7.0 (2023-11-05)
+- Added: Introduce custom filename formatting for downloaded files, which you can find in profile settings.
+- Improved: Bookmark management, you can now filter and sort bookmarks.
+- Added: Allow the import/export of bookmarks as a file.
+- Changed: Make search suggestions more responsive.
+- Added: [Danbooru] Artist search page.
+- Changed: Performance improvements and bug fixes.
 
-# 3.6.0
-- Add tag highlighing for various sites
-- [Danbooru] Add support tag editting
-- Fix an issue where downloading a video would result in an image file for some sites.
-- Performance improvement and bug fixes
+# 3.6.0 (2023-10-26)
+- Added: Tag highlighing for various sites
+- Added: [Danbooru] Support tag editting
+- Fixed: An issue where downloading a video would result in an image file for some sites.
+- Changed: Performance improvement and bug fixes
 
-# 3.5.3
-- Add Data and Storage settings
-- [Gelbooru V2] Add tag highlighting in post details
-- Resolve an issue with certain sites not functioning on Android 7 and below
-- Address several minor bug fixes
+# 3.5.3 (2023-10-10)
+- Added: Data and Storage settings
+- Added: [Gelbooru V2] Tag highlighting in post details
+- Fixed: Resolve an issue with certain sites not functioning on Android 7 and below
+- Changed: Address several minor bug fixes
 
-# 3.5.2
-- Fix reordering profiles not working again
-- Fix filter won't be applied properly
-- Add a default new when creating a new profile
-- Update Spanish translation
+# 3.5.2 (2023-10-07)
+- Fixed: Reordering profiles not working again
+- Fixed: Filter won't be applied properly
+- Added: A default new when creating a new profile
+- Changed: Update Spanish translation
 
-# 3.5.1
-- Minor bug fixes
+# 3.5.1 (2023-10-05)
+- Changed: Minor bug fixes
 
-# 3.5.0
-- Add support for Gelbooru V1, Sankaku, Philomena, Shimmie2
-- Support export bookmarks as file (Will add import feature in the future)
-- [Zerochan] Allow bulk download
-- [Danbooru] Add basic Dmail support
-- Add a button to move to search page from favorites page
-- Fix bulk download not working on some devices
-- Fix image failing to load on some sites
-- Fix reordering profiles not working properly
-- Various bug fixes and UI adjustments
+# 3.5.0 (2023-10-04)
+- Added: Support for Gelbooru V1, Sankaku, Philomena, Shimmie2
+- Added: Support export bookmarks as file (Will add import feature in the future)
+- Added: [Zerochan] Allow bulk download
+- Added: [Danbooru] Basic Dmail support
+- Added: A button to move to search page from favorites page
+- Fixed: Bulk download not working on some devices
+- Fixed: Image failing to load on some sites
+- Fixed: Reordering profiles not working properly
+- Changed: Various bug fixes and UI adjustments
 
-# 3.4.1
-- Fix an issue where some buttons are not tappable
-- Fix a bug that causes images to not load properly when switching between tabs
+# 3.4.1 (2023-09-24)
+- Fixed: An issue where some buttons are not tappable
+- Fixed: A bug that causes images to not load properly when switching between tabs
 
-# 3.4.0
-- [Danbooru] Add Profile page
-- [Moebooru] Show parent/child posts in post details
-- Add an option to import/export blacklisted tags as text
-- Add support for all Gelbooru v0.2 sites (hopefully)
-- Add support for Zerochan
-- Only auto-blacklists censored tags on Danbooru, not other Danbooru-based sites
-- Fix an issue where video don't display duration on some sites
+# 3.4.0 (2023-09-19)
+- Added: [Danbooru] Profile page
+- Added: [Moebooru] Show parent/child posts in post details
+- Added: An option to import/export blacklisted tags as text
+- Added: Support for all Gelbooru v0.2 sites (hopefully)
+- Added: Support for Zerochan
+- Changed: Only auto-blacklists censored tags on Danbooru, not other Danbooru-based sites
+- Fixed: An issue where video don't display duration on some sites
 
-# 3.3.5
-- Fix an issue from the previous update that causes some sites to not load properly
-- Minor bug fixes
+# 3.3.5 (2023-09-01)
+- Fixed: An issue from the previous update that causes some sites to not load properly
+- Changed: Minor bug fixes
 
 # 3.3.4
-- Fix an error that causes a certain site to not load properly
-- [Danbooru] Add censored tags to the default blacklist if the user doesn't have the privilege to view them.
-- Minor bug fixes.
+- Fixed: An error that causes a certain site to not load properly
+- Added: [Danbooru] Censored tags to the default blacklist if the user doesn't have the privilege to view them.
+- Changed: Minor bug fixes.
 
-# 3.3.3
-- Autoplay MP4 videos.
-- Add a button to retry a failed/canceled download in bulk download page
-- Introduce a `downvotes` metatag to the global blacklist for filtering posts with more than a specified number of downvotes (e.g. `downvotes:>5`).
-- Enhance loading speed in specific scenarios.
-- [Danbooru] Enable users to share any links and redirect them to the upload page.
-- Resolve an issue causing the app to crash when consecutively opening multiple videos.
+# 3.3.3 (2023-08-27)
+- Changed: Autoplay MP4 videos.
+- Added: A button to retry a failed/canceled download in bulk download page
+- Added: Introduce a `downvotes` metatag to the global blacklist for filtering posts with more than a specified number of downvotes (e.g. `downvotes:>5`).
+- Improved: Enhance loading speed in specific scenarios.
+- Added: [Danbooru] Enable users to share any links and redirect them to the upload page.
+- Fixed: Resolve an issue causing the app to crash when consecutively opening multiple videos.
 
 # 3.3.2
-- Include some text to make configuring sites less confusing
-- Reintroduce video handle for skipping forward and backward.
-- Show download toast when a download starts
+- Changed: Include some text to make configuring sites less confusing
+- Changed: Reintroduce video handle for skipping forward and backward.
+- Added: Show download toast when a download starts
 
 # 3.3.1
-- Fix an issue where a certain site does not parse data correctly.
-- [Danbooru] Show artists' URLs on the artist page.
-- Minor UI adjustments.
+- Fixed: An issue where a certain site does not parse data correctly.
+- Added: [Danbooru] Show artists' URLs on the artist page.
+- Changed: Minor UI adjustments.
 
 # 3.3.0
-- Groundwork for desktop version
-- Move all items in the bottom navigation bar to the side drawer
-- Update overall UI, UX for creating/editing/selecting sites
-- Blacklisted tags are now can be turned on/off in image list
-- Global blacklisted tags are now using Danbooru's blacklist syntax. Also support filter using rating and score
-- [Danbooru] Add related tags and tag cloud 
-- Minor bug fixes and UI adjustments
+- Changed: Groundwork for desktop version
+- Changed: Move all items in the bottom navigation bar to the side drawer
+- Changed: Update overall UI, UX for creating/editing/selecting sites
+- Changed: Blacklisted tags are now can be turned on/off in image list
+- Changed: Global blacklisted tags are now using Danbooru's blacklist syntax. Also support filter using rating and score
+- Added: [Danbooru] Related tags and tag cloud 
+- Changed: Minor bug fixes and UI adjustments
 
 # 3.2.1
-- Fix an issue that causes users to be unable to select a download folder if the app is installed in a different user space
-- Minor updates to Chinese (Simplified) translation
+- Fixed: An issue that causes users to be unable to select a download folder if the app is installed in a different user space
+- Changed: Minor updates to Chinese (Simplified) translation
 
-# 3.2.0
-- Initial forum support for Danbooru
-- Add comment support for Gelbooru
-- Revamp the details page for Moebooru to match the other sites
-- Add a recently popular tab for Moebooru
-- Streamline the booru site selection process
-- Revamp the UI for tag list
-- Fix an issue where changing the booru site won't register until the app is restarted
-- Fix an bug where blacklisted tags are not properly applied
-- Add Chinese (Traditional) translation and update Spanish translation
-- Minor UI adjustments and bug fixes
+# 3.2.0 (2023-07-03)
+- Changed: Initial forum support for Danbooru
+- Added: Comment support for Gelbooru
+- Changed: Revamp the details page for Moebooru to match the other sites
+- Added: A recently popular tab for Moebooru
+- Changed: Streamline the booru site selection process
+- Changed: Revamp the UI for tag list
+- Fixed: An issue where changing the booru site won't register until the app is restarted
+- Fixed: An bug where blacklisted tags are not properly applied
+- Added: Chinese (Traditional) translation and update Spanish translation
+- Changed: Minor UI adjustments and bug fixes
 
-# 3.1.0
-- Add support for e621/e926
-- Add some translations for Turkish and Ukrainian
-- Add and update translations for French and Chinese (Simplified)
+# 3.1.0 (2023-06-21)
+- Added: Support for e621/e926
+- Added: Some translations for Turkish and Ukrainian
+- Added: And update translations for French and Chinese (Simplified)
 
-# 3.0.3
-- Adjust the sensitivity of the swipe to dismiss gesture
-- Fix an issue where you can't tap on the translation notes
-- Add a highest quality option for choosing image quality
-- Update translations for German and Portuguese (BR)
-- Fix a few UI glitches
+# 3.0.3 (2023-06-18)
+- Changed: Adjust the sensitivity of the swipe to dismiss gesture
+- Fixed: An issue where you can't tap on the translation notes
+- Added: A highest quality option for choosing image quality
+- Changed: Update translations for German and Portuguese (BR)
+- Fixed: A few UI glitches
 
-# 3.0.2
-- Fix a bug where '-' and '~' search operators don't work
-- Add a quick action context menu for adding tags to global blacklist in post details
-- Add a page input field when using pagination
-- Add translation for Portuguese (BR)
-- A few minor UI adjustments and bug fixes
+# 3.0.2 (2023-06-14)
+- Fixed: A bug where '-' and '~' search operators don't work
+- Added: A quick action context menu for adding tags to global blacklist in post details
+- Added: A page input field when using pagination
+- Added: Translation for Portuguese (BR)
+- Changed: A few minor UI adjustments and bug fixes
 
-# 3.0.1
-- Fix display issues on tablets
-- Various bug fixes
+# 3.0.1 (2023-06-11)
+- Fixed: Display issues on tablets
+- Changed: Various bug fixes
 
-# 3.0.0
-- Support other boorus sites
-- Redesign details page
-- Improve performance when loading images
-- Bulk download is now out of beta, no need to stay in the screen to keep the download going
-- Add a translation project for the app
+# 3.0.0 (2023-06-10)
+- Added: Support other boorus sites
+- Changed: Redesign details page
+- Improved: Performance when loading images
+- Changed: Bulk download is now out of beta, no need to stay in the screen to keep the download going
+- Added: A translation project for the app
 
 # 2.11.2
-- Fixed broken thumbnails
+- Fixed: Broken thumbnails
 
 # 2.11.1
-- Fixed issue with bulk download permissions not being granted correctly
-- Resolved issue with bulk downloads not showing any progress
-- Temporarily disabled related tags in the search page 
-- Fixed some network security issue
+- Fixed: Issue with bulk download permissions not being granted correctly
+- Changed: Resolved issue with bulk downloads not showing any progress
+- Changed: Temporarily disabled related tags in the search page 
+- Fixed: Some network security issue
 
-# 2.11.0
-- Add a user details page
-- Add a new settings for performance
-- You can long press a tag to quickly add it to blacklist in post details
-- Add a view comments button in context menu
-- Add compatibility support for Android 13
-- Use higher quality images for animated posts' thumbnails
+# 2.11.0 (2023-03-05)
+- Added: A user details page
+- Added: A new settings for performance
+- Changed: You can long press a tag to quickly add it to blacklist in post details
+- Added: A view comments button in context menu
+- Added: Compatibility support for Android 13
+- Changed: Use higher quality images for animated posts' thumbnails
 
-# 2.10.0
-- Add support for favorite groups
-- Add a search bar in search history page
-- Reduce memory usage when loading images
-- Fix a bug where pick a previous item with multiple tags in history will be meshed into 1 tag
-- Fix the API access denied issue
+# 2.10.0 (2023-02-17)
+- Added: Support for favorite groups
+- Added: A search bar in search history page
+- Improved: Reduce memory usage when loading images
+- Fixed: A bug where pick a previous item with multiple tags in history will be meshed into 1 tag
+- Fixed: The API access denied issue
 
-# 2.9.0
-- Replace preview menu with context menu when long press an image  
-- Add a mode where you can select multiple images at once to perform actions on them. You can find it in the context menu  
-- Open search page will now auto focus the search bar. You can turn it off in search settings  
-- Add a rotate button in full image view  
-- Partially support Japanese language  
-- Show more useful error messages
-- Fix an issue where download failed to start when using experimental download method  
-- Fix a bug that caused pages to be skipped when browsing character/artist posts  
+# 2.9.0 (2023-01-22)
+- Changed: Replace preview menu with context menu when long press an image  
+- Added: A mode where you can select multiple images at once to perform actions on them. You can find it in the context menu  
+- Changed: Open search page will now auto focus the search bar. You can turn it off in search settings  
+- Added: A rotate button in full image view  
+- Changed: Partially support Japanese language  
+- Added: Show more useful error messages
+- Fixed: An issue where download failed to start when using experimental download method  
+- Fixed: A bug that caused pages to be skipped when browsing character/artist posts  
 
-# 2.8.4
-- Remove Curated section
-- Posts with Flash format are hidden because the app can't play Flash files at all
-- Minor compatibility fixes with animated posts
+# 2.8.4 (2023-01-13)
+- Removed: Curated section
+- Changed: Posts with Flash format are hidden because the app can't play Flash files at all
+- Changed: Minor compatibility fixes with animated posts
 
-# 2.8.3
-- Images in pools are now sorted in decreasing order, which means newer images are showed first
-- Slightly increase pool loading speed
-- Tapping on favorites count now will show a list of users that favorites a post correctly
-- Fix an issue where pool cover images cannot be showed
-- Fix a bug where the app failed to search for any tag combination that has fewer than 60 items 
+# 2.8.3 (2022-12-31)
+- Changed: Images in pools are now sorted in decreasing order, which means newer images are showed first
+- Changed: Slightly increase pool loading speed
+- Changed: Tapping on favorites count now will show a list of users that favorites a post correctly
+- Fixed: An issue where pool cover images cannot be showed
+- Fixed: A bug where the app failed to search for any tag combination that has fewer than 60 items 
 
-# 2.8.2
-- Fix an issue where images failed to load
+# 2.8.2 (2022-12-29)
+- Fixed: An issue where images failed to load
 
-# 2.8.1
-- Fix an issue where search history cannot be cleared
-- Fix various internal errors
+# 2.8.1 (2022-12-27)
+- Fixed: An issue where search history cannot be cleared
+- Fixed: Various internal errors
 
-# 2.8.0
-- Improve overall performance when loading images
-- Persist date selector at bottom in explore page
-- Support pagination for search page
-- Make search bar in search page scrollable
-- Prevent adding duplicate tag in search page
-- Show total results when searching for images
-- Add a new screen to manage history tags
-- Minor UI adjustment
-- Fix an issue where user can't move cursor in search bar
-- Fix an issue where only 20 translation notes can be loaded
+# 2.8.0 (2022-11-27)
+- Improved: Overall performance when loading images
+- Changed: Persist date selector at bottom in explore page
+- Added: Support pagination for search page
+- Changed: Make search bar in search page scrollable
+- Changed: Prevent adding duplicate tag in search page
+- Added: Show total results when searching for images
+- Added: A new screen to manage history tags
+- Changed: Minor UI adjustment
+- Fixed: An issue where user can't move cursor in search bar
+- Fixed: An issue where only 20 translation notes can be loaded
 
-# 2.7.0
-- Add saved search. 
-- Revamp post details, show more information by default.
-- Add a button to switch to a gallery mode that focus only on image.
-- Add a quick favorite button in image list.
-- Add a button to view post in browser
-- Add favorite tags. Now you can save your frequently used tag at ease. Support import/export tag string as text.
+# 2.7.0 (2022-11-15)
+- Added: Saved search. 
+- Changed: Revamp post details, show more information by default.
+- Added: A button to switch to a gallery mode that focus only on image.
+- Added: A quick favorite button in image list.
+- Added: A button to view post in browser
+- Added: Favorite tags. Now you can save your frequently used tag at ease. Support import/export tag string as text.
 
 # 2.6.1
-- Fix a bug where a download will fail if copyright tags are not present.
+- Fixed: A bug where a download will fail if copyright tags are not present.
 
-# 2.6.0
-- Introduce bulk download images (BETA).
-- The app now use masonry layout to display images.
-- Allow deleting individual history tags
-- Add a button to open up quick action menu for selected tags in search page.
-- Buttons in character/artist page will stay in place when the body is scrolling up
-- Increase animation speed when swiping between posts
-- Add a "Changelog" section in Settings.
-- Remove grid preview in Settings because it's a pain to maintain :(
-- Fix an issue where zooming the image will also zoom all the buttons
-- Fix a bug where favoriting a post that has a parent will cause blank screen
+# 2.6.0 (2022-10-30)
+- Added: Introduce bulk download images (BETA).
+- Changed: The app now use masonry layout to display images.
+- Added: Allow deleting individual history tags
+- Added: A button to open up quick action menu for selected tags in search page.
+- Changed: Buttons in character/artist page will stay in place when the body is scrolling up
+- Changed: Increase animation speed when swiping between posts
+- Added: A "Changelog" section in Settings.
+- Removed: Grid preview in Settings because it's a pain to maintain :(
+- Fixed: An issue where zooming the image will also zoom all the buttons
+- Fixed: A bug where favoriting a post that has a parent will cause blank screen
 
 # 2.5.2
-- Fix a weird issue where opening up a keyboard on the search page will make things slower to load.
-- Fix an issue on the detail page where swiping left and right will cause the pools text to disappear and reappear 
-- Fix a bug that causes the search timeout to be very slow to appear
-- Fix a bug on the detail page that will make the screen appear blank when tapping on one of the preview images.
-- Make the favorite button and vote buttons more responsive to input.
+- Fixed: A weird issue where opening up a keyboard on the search page will make things slower to load.
+- Fixed: An issue on the detail page where swiping left and right will cause the pools text to disappear and reappear 
+- Fixed: A bug that causes the search timeout to be very slow to appear
+- Fixed: A bug on the detail page that will make the screen appear blank when tapping on one of the preview images.
+- Changed: Make the favorite button and vote buttons more responsive to input.
 
 # 2.5.1
-- Fix a huge bug that prevents logged-out users to see anything
-- Fix an issue where the quick filters on top of the home page and search page don't work
-- Fix an issue with typing quickly and press submit in the search bar won't display the result properly
-- Fix the circular scrolling bug in Explore/Most Viewed page
-- Minor UI adjustment.
-- Add Belarusian translation.
+- Fixed: A huge bug that prevents logged-out users to see anything
+- Fixed: An issue where the quick filters on top of the home page and search page don't work
+- Fixed: An issue with typing quickly and press submit in the search bar won't display the result properly
+- Fixed: The circular scrolling bug in Explore/Most Viewed page
+- Changed: Minor UI adjustment.
+- Added: Belarusian translation.
 
-# 2.5.0
-- Add post voting for logged in user
-- Add a "Hot" section on Explore page
-- Add an option to switch to an alternative download method
-- Make metatags easier to access on the search page, also list today's most trending tags.
-- Show more stuff on the detail page.
-- Tap on vote count and favorite count to see who favorites/votes for that post. 
-- Add Russian translation.
+# 2.5.0 (2022-10-10)
+- Added: Post voting for logged in user
+- Added: A "Hot" section on Explore page
+- Added: An option to switch to an alternative download method
+- Changed: Make metatags easier to access on the search page, also list today's most trending tags.
+- Added: Show more stuff on the detail page.
+- Changed: Tap on vote count and favorite count to see who favorites/votes for that post. 
+- Added: Russian translation.
 
-# 2.4.0
-- Highlight search terms in suggestions
-- Add a favorite button in the image context menu
-- Fix an issue where suggested tags on the search page aren't displaying properly
-- Minor UI adjustments
+# 2.4.0 (2022-09-23)
+- Changed: Highlight search terms in suggestions
+- Added: A favorite button in the image context menu
+- Fixed: An issue where suggested tags on the search page aren't displaying properly
+- Changed: Minor UI adjustments
 
-# 2.3.0
-- Support landscape mode, recommend for tablet users
-- Improve tag search speed
-- Show past searches in the suggestion
-- Minor UI, UX adjustment
-- Bug fixes and optimization
+# 2.3.0 (2022-08-04)
+- Added: Support landscape mode, recommend for tablet users
+- Improved: Tag search speed
+- Added: Show past searches in the suggestion
+- Changed: Minor UI, UX adjustment
+- Changed: Bug fixes and optimization
 
-# 2.2.0
-- Add a quick action to add a tag to the blacklist
-- Add an option to edit a blacklisted tag entry
-- Whitespace is automatically converted to underscore in the search bar so you don't have to manually type it.
-- Add a home button to make it easier to get back to the home screen
-- Add an option in settings to use original quality as default when viewing the image in full view
-- Fix an issue where the parent-child UI won't display properly
+# 2.2.0 (2022-07-23)
+- Added: A quick action to add a tag to the blacklist
+- Added: An option to edit a blacklisted tag entry
+- Changed: Whitespace is automatically converted to underscore in the search bar so you don't have to manually type it.
+- Added: A home button to make it easier to get back to the home screen
+- Added: An option in settings to use original quality as default when viewing the image in full view
+- Fixed: An issue where the parent-child UI won't display properly

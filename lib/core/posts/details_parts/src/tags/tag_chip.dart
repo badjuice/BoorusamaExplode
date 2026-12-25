@@ -8,6 +8,7 @@ import 'package:kurumi/material.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../tags/categories/providers.dart';
+import '../../../../tags/favorites/providers.dart';
 import '../../../../themes/colors/providers.dart';
 import 'raw_tag_chip.dart';
 
@@ -24,9 +25,14 @@ class TagChip extends ConsumerWidget {
     this.colorOverride,
     this.transformText = false,
     this.showPostCount = true,
+    this.rawName,
   });
 
   final String text;
+
+  /// The tag as stored, used to look it up in the favorite tags. Defaults to
+  /// [text].
+  final String? rawName;
   final String? category;
   final int? postCount;
   final BooruConfigAuth auth;
@@ -46,6 +52,10 @@ class TagChip extends ConsumerWidget {
     final loginDetails = ref.watch(booruLoginDetailsProvider(auth));
 
     final subtitle = _buildSubtitle(loginDetails);
+    final name = rawName ?? text;
+    final favorite = ref.watch(
+      favoriteTagsProvider.select((tags) => tags.any((t) => t.name == name)),
+    );
 
     return RawTagChip(
       text: displayText,
@@ -55,6 +65,7 @@ class TagChip extends ConsumerWidget {
       backgroundColor: colors?.backgroundColor,
       foregroundColor: colors?.foregroundColor,
       borderColor: colors?.borderColor,
+      favorite: favorite,
     );
   }
 

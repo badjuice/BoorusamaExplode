@@ -371,6 +371,16 @@
       "hide_bookmarked_posts_from_search_results": "Hide bookmarked posts from search results"
     },
     "information": "Information",
+    "about": {
+      "made_by": "Made by $author",
+      "made_by_subtitle": "Creator and maintainer of this fork",
+      "source_code": "Source code",
+      "report_problem": "Report a problem",
+      "based_on": "Based on Boorusama",
+      "based_on_subtitle": "By $author, the original app this fork builds on",
+      "licenses": "Licenses",
+      "close": "Close"
+    },
     "changelog": "Changelog",
     "infinite_scroll_warning": "Might crash the app if you scroll for a long time",
     "result_layout": {

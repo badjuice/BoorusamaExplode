@@ -2,7 +2,6 @@
 import 'dart:math' as math;
 
 // Package imports:
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
@@ -14,6 +13,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../premiums/providers.dart';
 import '../premiums/routes.dart';
 import '../premiums/types.dart';
+import 'entries.dart';
 import 'providers.dart';
 import 'types.dart';
 
@@ -170,8 +170,11 @@ class _Content extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: MarkdownBody(
-                    data: data.content,
+                  child: ChangeEntryList(
+                    entries: [
+                      for (final line in data.content.split('\n'))
+                        if (line.trim().isNotEmpty) ChangeEntry.parse(line),
+                    ],
                   ),
                 ),
               ],

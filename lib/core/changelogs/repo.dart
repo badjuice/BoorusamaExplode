@@ -6,6 +6,7 @@ import 'package:foundation/foundation.dart';
 
 // Project imports:
 import '../cache/persistent_cache_store.dart';
+import 'entries.dart';
 import 'types.dart';
 
 const _assetUrl = 'CHANGELOG.md';
@@ -22,7 +23,7 @@ class ChangelogRepositoryImpl implements ChangelogRepository {
     // parse the md file until encountering the first empty line
     final lines = text.split('\n');
     final buffer = StringBuffer();
-    final versionText = lines[0].substring(2).trim().toLowerCase();
+    final versionText = changelogHeaderVersion(lines[0])?.toLowerCase();
 
     for (var i = 1; i < lines.length; i++) {
       final line = lines[i];

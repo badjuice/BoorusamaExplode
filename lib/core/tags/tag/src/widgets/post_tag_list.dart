@@ -102,6 +102,7 @@ class PostTagListChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return TagChip(
       text: tag.displayName,
+      rawName: tag.rawName,
       auth: auth,
       category: tag.category.name,
       postCount: tag.postCount,
