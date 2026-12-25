@@ -16,7 +16,11 @@ class ButtonData extends KurumiButtonData {
     super.onTap,
     super.required = false,
     super.placement = ButtonPlacement.flexible,
+    this.icon,
   });
+
+  /// Shown next to the title when the button moves into a menu.
+  final IconData? icon;
 }
 
 class SimpleButtonData extends ButtonData {
@@ -28,6 +32,7 @@ class SimpleButtonData extends ButtonData {
     super.required,
     super.placement,
   }) : super(
+         icon: icon,
          widget: IconButton(
            icon: Icon(icon),
            onPressed: onPressed,

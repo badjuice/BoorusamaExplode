@@ -3,6 +3,7 @@ import 'dart:async';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:i18n/i18n.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:kurumi/kurumi.dart';
@@ -61,6 +62,7 @@ class _BulkDownloadCompletedPageState
           KurumiPopupMenuButton(
             items: [
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.delete_sweep),
                 title: Text(context.t.bulk_downloads.completed.clear_all),
                 onTap: () {
                   notifier.deleteAllCompletedSessions();

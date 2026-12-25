@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
@@ -102,6 +103,7 @@ class _DanbooruMyUploadsPageState
                 data: (state) => KurumiPopupMenuButton(
                   items: [
                     KurumiPopupMenuItem(
+                      icon: const Icon(Symbols.visibility),
                       title: Text(
                         state.showHiddenUploads
                             ? 'Hide hidden'.hc

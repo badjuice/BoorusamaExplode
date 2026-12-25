@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
 import 'package:intl/intl.dart';
@@ -39,6 +40,7 @@ class EshuushuuUserDetailsPage extends ConsumerWidget {
         KurumiPopupMenuButton(
           items: [
             KurumiPopupMenuItem(
+              icon: const Icon(Symbols.content_copy),
               title: Text(context.t.profile.copy_user_id),
               onTap: () => AppClipboard.copy(userId.toString()),
             ),

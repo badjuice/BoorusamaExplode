@@ -47,12 +47,14 @@ class BookmarkAppBar extends ConsumerWidget {
                 ? KurumiPopupMenuButton(
                     items: [
                       KurumiPopupMenuItem(
+                        icon: const Icon(Symbols.edit),
                         title: Text(context.t.generic.action.edit),
                         onTap: () {
                           ref.read(bookmarkEditProvider.notifier).state = true;
                         },
                       ),
                       KurumiPopupMenuItem(
+                        icon: const Icon(Symbols.download),
                         title: Text('Download ${posts.length} bookmarks'.hc),
                         onTap: () {
                           ref.bookmarks.downloadBookmarks(

@@ -157,12 +157,14 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
               KurumiPopupMenuButton(
                 items: [
                   KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.checklist),
                     title: Text(context.t.generic.action.select),
                     onTap: () {
                       _selectionModeController.enable();
                     },
                   ),
                   KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.refresh),
                     title: Text(context.t.download.retry_all_failed),
                     onTap: () => retryDownloadTasks(
                       ref,
@@ -176,6 +178,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                     ),
                   ),
                   KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.done_all),
                     title: Text(context.t.download.clear_completed),
                     onTap: () => _clearWhere(
                       group,
@@ -185,6 +188,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                     ),
                   ),
                   KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.error),
                     title: Text(context.t.download.clear_failed),
                     onTap: () => _clearWhere(
                       group,
@@ -192,6 +196,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                     ),
                   ),
                   KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.delete_sweep),
                     title: Text(context.t.generic.action.clear),
                     onTap: () {
                       // clear default group only

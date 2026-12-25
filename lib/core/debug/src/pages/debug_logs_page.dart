@@ -80,6 +80,7 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
             semanticLabel: 'Log options'.hc,
             items: [
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.info),
                 title: Text(
                   ref.watch(settingsProvider.select((s) => s.showErrorDetails))
                       ? context.t.generic.errors.hide_details
@@ -97,6 +98,7 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
                 },
               ),
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.save),
                 title: Text(
                   context.t.settings.debug_logs.saved_logs(
                     size: _limitLabel(
@@ -110,6 +112,7 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
                 onTap: () => _showStorageLimitPicker(context, ref),
               ),
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.delete),
                 title: Text(
                   context.t.settings.debug_logs.clear,
                   style: TextStyle(
@@ -119,6 +122,7 @@ class _DebugLogsPageState extends ConsumerState<DebugLogsPage> {
                 onTap: () => _confirmClear(context, ref),
               ),
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.visibility_off),
                 title: Text(
                   redactSensitiveDetails
                       ? 'Include sensitive details'.hc

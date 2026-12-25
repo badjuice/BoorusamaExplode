@@ -6,6 +6,7 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../configs/config/types.dart';
 import '../../post/types.dart';
+import '../../../widgets/adaptive_button_row.dart';
 import 'common_post_buttons.dart';
 
 class CommonPostPopupMenu extends ConsumerWidget {
@@ -37,6 +38,10 @@ class CommonPostPopupMenu extends ConsumerWidget {
           items: [
             for (final button in buttons)
               KurumiPopupMenuItem(
+                icon: switch (button) {
+                  ButtonData(:final icon?) => Icon(icon),
+                  _ => null,
+                },
                 title: Text(button.title),
                 onTap: () => button.onTap?.call(),
               ),

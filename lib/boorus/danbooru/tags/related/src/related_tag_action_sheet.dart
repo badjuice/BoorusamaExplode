@@ -64,6 +64,7 @@ class _RelatedTagActionSheetState extends ConsumerState<RelatedTagActionSheet> {
           trailing: KurumiPopupMenuButton(
             items: [
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.add),
                 title: Text(context.t.tag.related.add_to_current_search),
                 onTap: () {
                   Navigator.of(context).pop();
@@ -71,6 +72,7 @@ class _RelatedTagActionSheetState extends ConsumerState<RelatedTagActionSheet> {
                 },
               ),
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.remove),
                 title: Text(context.t.tag.related.negate_from_current_search),
                 onTap: () {
                   Navigator.of(context).pop();
@@ -78,6 +80,7 @@ class _RelatedTagActionSheetState extends ConsumerState<RelatedTagActionSheet> {
                 },
               ),
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.menu_book),
                 title: Text(context.t.tag.related.open_wiki),
                 onTap: () {
                   Navigator.of(context).pop();

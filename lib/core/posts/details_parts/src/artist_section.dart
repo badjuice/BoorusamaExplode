@@ -161,10 +161,12 @@ class _Link extends StatelessWidget {
               items: [
                 switch (display) {
                   TranlationState.original => KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.translate),
                     title: Text(context.t.post.detail.show_translated),
                     onTap: () => onChanged(TranlationState.translated),
                   ),
                   TranlationState.translated => KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.translate),
                     title: Text(context.t.post.detail.show_original),
                     onTap: () => onChanged(TranlationState.original),
                   ),

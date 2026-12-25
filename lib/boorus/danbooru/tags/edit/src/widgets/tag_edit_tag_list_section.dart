@@ -306,6 +306,7 @@ class TagEditFilterHeader extends ConsumerWidget {
             KurumiPopupMenuButton(
               items: [
                 KurumiPopupMenuItem(
+                  icon: const Icon(Symbols.category),
                   title: const Text('Fetch tag category'),
                   onTap: () => _fetch(ref),
                 ),

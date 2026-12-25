@@ -60,6 +60,7 @@ class CommonPostButtonsBuilder extends ConsumerWidget {
               configViewer: configViewer,
             ),
             title: 'Copy'.hc,
+            icon: Icons.content_copy,
             onTap: () => showPostCopySheet(
               context,
               post: post,

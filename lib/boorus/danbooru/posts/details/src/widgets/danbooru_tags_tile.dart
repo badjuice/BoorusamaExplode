@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
@@ -103,6 +104,7 @@ class DanbooruTagsTileTitle extends ConsumerWidget {
       menuItems: loginDetails.hasLogin()
           ? [
               KurumiPopupMenuItem(
+                icon: const Icon(Symbols.edit),
                 title: Text(context.t.generic.action.edit),
                 onTap: () => ref.danbooruEdit(post),
               ),

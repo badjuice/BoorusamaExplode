@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:i18n/i18n.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 
@@ -65,16 +66,19 @@ class CommentListView<T> extends StatelessWidget {
                     items: [
                       if (canEdit && onEdit != null)
                         KurumiPopupMenuItem(
+                          icon: const Icon(Symbols.edit),
                           title: Text(context.t.comment.list.edit),
                           onTap: () => onEdit?.call(comment),
                         ),
                       if (canReply)
                         KurumiPopupMenuItem(
+                          icon: const Icon(Symbols.reply),
                           title: Text(context.t.comment.list.reply),
                           onTap: () => onReply?.call(comment),
                         ),
                       if (canDelete && onDelete != null)
                         KurumiPopupMenuItem(
+                          icon: const Icon(Symbols.delete),
                           title: Text(context.t.comment.list.delete),
                           onTap: () => onDelete?.call(comment),
                         ),
