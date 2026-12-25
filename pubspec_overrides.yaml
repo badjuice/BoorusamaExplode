@@ -24,9 +24,7 @@ dependency_overrides:
       ref: c32f6280eff5e9f0fe7c72a51fd74e7bb25d0bb5
       path: packages/video_player/video_player_web
   background_downloader:
-    git:
-      url: https://github.com/khoadng/background_downloader.git
-      ref: 3aed772d993117d4f9a1cab3cb7acff982ea453b
+    path: packages/background_downloader
   cronet_http: ^1.7.0
   flutter_riverpod:
     git:
