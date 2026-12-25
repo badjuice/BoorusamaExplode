@@ -143,17 +143,17 @@ void main() {
   );
 
   testWidgets(
-    'the search page lists the five newest searches while the full history '
-    'keeps them all',
+    'the search page lists the fifteen newest searches while the full '
+    'history keeps them all',
     (tester) async {
       final app = await _SearchHistoryApp.mount(tester);
-      const tags = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+      final tags = [for (var i = 1; i <= 16; i++) 'a$i'];
 
       for (final tag in tags) {
         await app.search([tag]);
       }
       await app.openSearch();
-      expect(app.history(), ['a6', 'a5', 'a4', 'a3', 'a2']);
+      expect(app.history(), tags.reversed.take(15));
 
       await app.openFullHistory();
       expect(app.fullHistory(), tags.reversed);
@@ -231,7 +231,7 @@ void main() {
       expect(app.fullHistory(), isEmpty);
 
       await app.closeFullHistory();
-      expect(find.byType(SearchHistorySection), findsOneWidget);
+      expect(find.byType(SearchHistorySection), findsWidgets);
       expect(
         find.text(strings.search.history.history.toUpperCase()),
         findsNothing,

@@ -29,6 +29,7 @@ final downloadFilteredProvider = Provider.family<List<TaskUpdate>, String?>(
   dependencies: [
     downloadGroupProvider,
     downloadTasksByFilterProvider,
+    settingsProvider,
   ],
 );
 
@@ -54,6 +55,7 @@ final downloadTasksByFilterProvider =
       },
       dependencies: [
         downloadGroupProvider,
+        settingsProvider,
       ],
     );
 
