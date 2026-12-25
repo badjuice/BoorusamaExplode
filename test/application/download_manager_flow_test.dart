@@ -382,6 +382,9 @@ final class _DownloadFlow {
   /// The toast has a fixed five-second lifetime that ignores the test toast
   /// duration, so it must expire before the next step and before teardown.
   Future<void> failTask(bg.DownloadTask task) async {
+    // Failures are only announced when seen live, not when loaded at launch.
+    events.status(task, bg.TaskStatus.running);
+    await harness.settle(tester);
     events.status(task, bg.TaskStatus.failed);
     final toast = find.text('Download failed: ${task.filename}');
     await harness.pumpUntilFound(tester, toast);

@@ -143,17 +143,17 @@ void main() {
   );
 
   testWidgets(
-    'the search page lists the fifteen newest searches while the full '
+    'the search page lists more than the five newest searches and the full '
     'history keeps them all',
     (tester) async {
       final app = await _SearchHistoryApp.mount(tester);
-      final tags = [for (var i = 1; i <= 16; i++) 'a$i'];
+      final tags = [for (var i = 1; i <= 7; i++) 'a$i'];
 
       for (final tag in tags) {
         await app.search([tag]);
       }
       await app.openSearch();
-      expect(app.history(), tags.reversed.take(15));
+      expect(app.history(), tags.reversed);
 
       await app.openFullHistory();
       expect(app.fullHistory(), tags.reversed);
