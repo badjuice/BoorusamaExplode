@@ -1,4 +1,4 @@
-# 0.3.1 (unreleased)
+# 0.3.1 (2026-12-25)
 - Fixed: Downloads stop with "Not enough storage" when less than 100 MB would be left on the phone, instead of freezing at a fixed percentage
 - Fixed: Downloads cut off by a full disk or a closed app show up as failed, with a Retry button, the next time the app starts; their frozen notifications are removed
 - Fixed: The download manager keeps showing the progress bar of running downloads; late status updates no longer replace it, and it survives a restart
