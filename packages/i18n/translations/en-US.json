@@ -820,6 +820,8 @@
     "no_active_sessions": "No active download sessions",
     "nothing_to_show": "Nothing to show, download updates are empty",
     "file_missing": "This file was moved or deleted",
+    "sort_newest_first": "Newest first",
+    "sort_oldest_first": "Oldest first",
     "location": {
       "title": "Where should downloads go?",
       "default_description": "Files are saved to {path}. Gallery apps show it as an album, and no storage permission is needed.",
@@ -846,7 +848,8 @@
       "failed": "Failed",
       "canceled": "Canceled",
       "unknown": "Unknown",
-      "waiting_for_wifi": "Waiting for Wi-Fi"
+      "waiting_for_wifi": "Waiting for Wi-Fi",
+      "preparing": "Queued, getting the file link"
     },
     "network_prompt": {
       "title": "Download using mobile data?",

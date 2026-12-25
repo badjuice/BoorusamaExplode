@@ -16,6 +16,8 @@ import '../../../../configs/config/types.dart';
 import '../../../../configs/network/providers.dart';
 import '../../../../ddos/handler/providers.dart';
 import '../../../../download_activity/activity.dart';
+import '../../../../download_manager/providers.dart';
+import '../../../../download_manager/types.dart';
 import '../../../../http/client/types.dart';
 import '../../../../posts/post/providers.dart';
 import '../../../../posts/post/types.dart';
@@ -28,6 +30,8 @@ import '../../../history/types.dart';
 import '../../../organization/providers.dart';
 import '../../../organization/types.dart';
 import '../../../sidecar/types.dart';
+import '../../../background/types.dart'
+    show FileDownloader, TaskStatus, TaskStatusUpdate;
 import '../../../urls/types.dart';
 import '../types/download.dart';
 import '../types/download_network_policy.dart';
@@ -164,21 +168,59 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
       total: newPosts.length,
     );
 
+    // Every post shows up in the manager now; each placeholder is swapped
+    // for the real download once its file url is resolved.
+    final updates = ref.read(downloadTaskUpdatesProvider.notifier);
+    final taskGroup = group ?? FileDownloader.defaultGroup;
+    final placeholders = [
+      for (final post in newPosts)
+        preparingDownloadTask(
+          siteUrl: arg.auth.url,
+          postId: post.id,
+          group: taskGroup,
+          pageUrl: post.thumbnailImageUrl,
+          metaData: DownloaderMetadata(
+            thumbnailUrl: post.thumbnailImageUrl,
+            fileSize: post.fileSize,
+            siteUrl: arg.auth.url,
+            profileIconUrl: arg.profileIconUrl,
+            group: group,
+            isVideo: post.isVideo,
+            postId: post.id,
+          ).toJsonString(),
+        ),
+    ];
+    for (final task in placeholders) {
+      updates.addOrUpdate(TaskStatusUpdate(task, TaskStatus.enqueued));
+    }
+
     for (var i = 0; i < newPosts.length; i++) {
       final post = newPosts[i];
-      await _download(
-        ref,
-        post,
-        params: arg,
-        permission: perm,
-        group: group,
-        downloadPath: location.isEmpty ? null : location,
-        bulkMetadata: {
-          'total': newPosts.length.toString(),
-          'index': i.toString(),
-        },
-        networkConstraint: networkConstraint,
-      );
+      final placeholder = placeholders[i];
+      // Canceled or cleared from the manager while waiting.
+      final wanted = ref
+          .read(downloadTaskUpdatesProvider)
+          .all(taskGroup)
+          .any((u) => u.task == placeholder);
+      if (!wanted) continue;
+
+      try {
+        await _download(
+          ref,
+          post,
+          params: arg,
+          permission: perm,
+          group: group,
+          downloadPath: location.isEmpty ? null : location,
+          bulkMetadata: {
+            'total': newPosts.length.toString(),
+            'index': i.toString(),
+          },
+          networkConstraint: networkConstraint,
+        );
+      } finally {
+        updates.removeWhere(taskGroup, (u) => u.task == placeholder);
+      }
     }
   }
 

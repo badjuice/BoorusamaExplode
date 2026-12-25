@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../downloads/background/types.dart';
+import '../../../settings/providers.dart';
 import '../types/download_filter.dart';
 import '../types/download_task_update.dart';
 import 'download_task_updates_notifier.dart';
@@ -36,8 +37,11 @@ final downloadTasksByFilterProvider =
       (ref, filter) {
         final group = ref.watch(downloadGroupProvider);
         final state = ref.watch(downloadTaskUpdatesProvider);
+        final newestFirst = ref.watch(
+          settingsProvider.select((s) => s.downloadsNewestFirst),
+        );
 
-        return switch (filter) {
+        final tasks = switch (filter) {
           DownloadFilter.pending => state.pending(group),
           DownloadFilter.paused => state.paused(group),
           DownloadFilter.inProgress => state.inProgress(group),
@@ -45,8 +49,24 @@ final downloadTasksByFilterProvider =
           DownloadFilter.failed => state.failed(group),
           DownloadFilter.canceled => state.canceled(group),
         };
+
+        return sortTaskUpdatesByDate(tasks, newestFirst: newestFirst);
       },
       dependencies: [
         downloadGroupProvider,
       ],
     );
+
+List<TaskUpdate> sortTaskUpdatesByDate(
+  List<TaskUpdate> tasks, {
+  required bool newestFirst,
+}) {
+  // Ties keep their current order, so a bulk download stays in post order.
+  final indexed = tasks.indexed.toList()
+    ..sort((a, b) {
+      final byTime = a.$2.task.creationTime.compareTo(b.$2.task.creationTime);
+      final order = byTime != 0 ? byTime : a.$1.compareTo(b.$1);
+      return newestFirst ? -order : order;
+    });
+  return [for (final (_, t) in indexed) t];
+}

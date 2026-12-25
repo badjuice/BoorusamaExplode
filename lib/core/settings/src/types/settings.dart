@@ -63,6 +63,7 @@ class Settings extends Equatable {
     required this.downloadPathPrompted,
     required this.showErrorDetails,
     required this.maxConcurrentDownloads,
+    required this.downloadsNewestFirst,
     required this.downloadNotificationsEnabled,
     required this.downloadNetworkPolicy,
     this.downloadSidecarFormat = SidecarFormat.off,
@@ -149,6 +150,7 @@ class Settings extends Equatable {
         final int n when n >= 1 && n <= kMaxConcurrentDownloadsLimit => n,
         _ => kDefaultMaxConcurrentDownloads,
       },
+      downloadsNewestFirst = json['downloadsNewestFirst'] ?? false,
       swipeAreaToOpenSidebarPercentage =
           json['swipeAreaToOpenSidebarPercentage'] ?? 5,
       autoBackup = AutoBackupSettings.parse(json['autoBackup']),
@@ -219,6 +221,7 @@ class Settings extends Equatable {
     downloadPathPrompted: false,
     showErrorDetails: false,
     maxConcurrentDownloads: kDefaultMaxConcurrentDownloads,
+    downloadsNewestFirst: false,
     downloadNotificationsEnabled: true,
     downloadNetworkPolicy: DownloadNetworkPolicy.defaultValue,
     volumeKeyViewerNavigation: false,
@@ -292,6 +295,9 @@ class Settings extends Equatable {
   /// How many files download at the same time.
   final int maxConcurrentDownloads;
 
+  /// Order of the download manager lists.
+  final bool downloadsNewestFirst;
+
   final bool downloadNotificationsEnabled;
   final SidecarFormat downloadSidecarFormat;
 
@@ -343,6 +349,7 @@ class Settings extends Equatable {
     bool? downloadPathPrompted,
     bool? showErrorDetails,
     int? maxConcurrentDownloads,
+    bool? downloadsNewestFirst,
     bool? downloadNotificationsEnabled,
     DownloadNetworkPolicy? downloadNetworkPolicy,
     SidecarFormat? downloadSidecarFormat,
@@ -402,6 +409,7 @@ class Settings extends Equatable {
     showErrorDetails: showErrorDetails ?? this.showErrorDetails,
     maxConcurrentDownloads:
         maxConcurrentDownloads ?? this.maxConcurrentDownloads,
+    downloadsNewestFirst: downloadsNewestFirst ?? this.downloadsNewestFirst,
     downloadNotificationsEnabled:
         downloadNotificationsEnabled ?? this.downloadNotificationsEnabled,
     downloadNetworkPolicy: downloadNetworkPolicy ?? this.downloadNetworkPolicy,
@@ -455,6 +463,7 @@ class Settings extends Equatable {
       'downloadPathPrompted': downloadPathPrompted,
       'showErrorDetails': showErrorDetails,
       'maxConcurrentDownloads': maxConcurrentDownloads,
+      'downloadsNewestFirst': downloadsNewestFirst,
       'downloadNotificationsEnabled': downloadNotificationsEnabled,
       'downloadNetworkPolicy': downloadNetworkPolicy.toData(),
       'downloadSidecarFormat': downloadSidecarFormat.name,
@@ -502,6 +511,7 @@ class Settings extends Equatable {
     downloadPathPrompted,
     showErrorDetails,
     maxConcurrentDownloads,
+    downloadsNewestFirst,
     downloadNotificationsEnabled,
     downloadNetworkPolicy,
     downloadSidecarFormat,

@@ -16,6 +16,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../downloads/background/types.dart';
+import '../../../settings/providers.dart';
 import '../../../settings/routes.dart';
 import '../../../widgets/default_selection_bar.dart';
 import '../../../widgets/widgets.dart';
@@ -147,6 +148,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
               context.t.download.downloads,
             ),
             actions: [
+              const _SortOrderButton(),
               if (isDefaultGroup)
                 IconButton(
                   icon: const Icon(Icons.settings),
@@ -346,56 +348,67 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     BooruConfig config,
     ScrollController? scrollController,
   ) {
-    return ListView.builder(
+    return Scrollbar(
       controller: scrollController,
-      itemCount: tasks.length,
-      itemBuilder: (context, index) {
-        final task = tasks[index];
-        return DownloadSelectableItem(
-          index: index,
-          item: SimpleDownloadTile(
-            task: task,
-            onTap: () {
-              if (_selectionModeController.isActive) {
-                _selectionModeController.toggleItem(index);
-              } else if (task case TaskStatusUpdate(
-                status: TaskStatus.complete,
-              )) {
-                unawaited(_openCompleted(tasks, task));
-              }
-            },
-            onResume: () {
-              final dt = castOrNull<DownloadTask>(task.task);
+      thumbVisibility: true,
+      interactive: true,
+      child: ListView.builder(
+        controller: scrollController,
+        itemCount: tasks.length,
+        itemBuilder: (context, index) {
+          final task = tasks[index];
+          return DownloadSelectableItem(
+            index: index,
+            item: SimpleDownloadTile(
+              task: task,
+              onTap: () {
+                if (_selectionModeController.isActive) {
+                  _selectionModeController.toggleItem(index);
+                } else if (task case TaskStatusUpdate(
+                  status: TaskStatus.complete,
+                )) {
+                  unawaited(_openCompleted(tasks, task));
+                }
+              },
+              onResume: () {
+                final dt = castOrNull<DownloadTask>(task.task);
 
-              if (dt == null) return;
+                if (dt == null) return;
 
-              ref.read(downloadTaskClientProvider).resume(dt);
-            },
-            onPause: () {
-              final dt = castOrNull<DownloadTask>(task.task);
+                ref.read(downloadTaskClientProvider).resume(dt);
+              },
+              onPause: () {
+                final dt = castOrNull<DownloadTask>(task.task);
 
-              if (dt == null) return;
+                if (dt == null) return;
 
-              ref.read(downloadTaskClientProvider).pause(dt);
-            },
-            onResumeFailed: () {
-              final dt = castOrNull<DownloadTask>(task.task);
+                ref.read(downloadTaskClientProvider).pause(dt);
+              },
+              onResumeFailed: () {
+                final dt = castOrNull<DownloadTask>(task.task);
 
-              if (dt == null) return;
+                if (dt == null) return;
 
-              ref.read(downloadTaskClientProvider).resume(dt);
-            },
-            onRestart: () => retryDownloadTasks(
-              ref,
-              [task.task],
-              auth: config.auth,
+                ref.read(downloadTaskClientProvider).resume(dt);
+              },
+              onRestart: () => retryDownloadTasks(
+                ref,
+                [task.task],
+                auth: config.auth,
+              ),
+              onCancel: () {
+                if (isPreparingTask(task.task)) {
+                  ref
+                      .read(downloadTaskUpdatesProvider.notifier)
+                      .removeWhere(task.task.group, (u) => u.task == task.task);
+                  return;
+                }
+                ref.read(downloadTaskClientProvider).cancel(task.task.taskId);
+              },
             ),
-            onCancel: () {
-              ref.read(downloadTaskClientProvider).cancel(task.task.taskId);
-            },
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -475,3 +488,29 @@ bool _isUnsuccessful(TaskStatus status) => switch (status) {
   TaskStatus.failed || TaskStatus.notFound || TaskStatus.canceled => true,
   _ => false,
 };
+
+class _SortOrderButton extends ConsumerWidget {
+  const _SortOrderButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final newestFirst = ref.watch(
+      settingsProvider.select((s) => s.downloadsNewestFirst),
+    );
+
+    return IconButton(
+      icon: Icon(newestFirst ? Symbols.arrow_downward : Symbols.arrow_upward),
+      tooltip: newestFirst
+          ? context.t.download.sort_newest_first
+          : context.t.download.sort_oldest_first,
+      onPressed: () {
+        final settings = ref.read(settingsProvider);
+        ref
+            .read(settingsNotifierProvider.notifier)
+            .updateSettings(
+              settings.copyWith(downloadsNewestFirst: !newestFirst),
+            );
+      },
+    );
+  }
+}

@@ -3,6 +3,7 @@ import 'package:coreutils/coreutils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
+import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -171,9 +172,11 @@ class RawDownloadTile extends StatelessWidget {
     super.key,
     this.strikeThrough = false,
     this.color,
+    this.date,
   });
 
   final String fileName;
+  final DateTime? date;
   final Widget subtitle;
   final String url;
   final Widget trailing;
@@ -189,10 +192,26 @@ class RawDownloadTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Title(
-                data: fileName,
-                strikeThrough: strikeThrough,
-                color: color,
+              Row(
+                children: [
+                  Expanded(
+                    child: _Title(
+                      data: fileName,
+                      strikeThrough: strikeThrough,
+                      color: color,
+                    ),
+                  ),
+                  if (date case final d?) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      DateFormat.MMMd().add_Hm().format(d.toLocal()),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Kurumi.themeOf(context).colorScheme.hintColor,
+                      ),
+                    ),
+                  ],
+                ],
               ),
               subtitle,
             ],

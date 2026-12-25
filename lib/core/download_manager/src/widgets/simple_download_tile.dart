@@ -17,6 +17,7 @@ import '../../../downloads/configs/widgets.dart';
 import '../../../downloads/downloader/types.dart';
 import '../data/file_downloader_task_client.dart';
 import '../providers/task_update_ex.dart';
+import '../types/preparing_task.dart';
 
 final _checkResumableProvider = FutureProvider.autoDispose.family<bool, Task>((
   ref,
@@ -77,6 +78,7 @@ class SimpleDownloadTile extends ConsumerWidget {
       onCancel: task.canCancel ? onCancel : null,
       builder: (_) => RawDownloadTile(
         fileName: task.task.filename,
+        date: task.task.creationTime,
         strikeThrough: task.isCanceled,
         color: task.isCanceled
             ? Kurumi.themeOf(context).colorScheme.hintColor
@@ -201,7 +203,9 @@ class _TaskSubtitle extends ConsumerWidget {
 
     return ReadMoreText(
       exception == null
-          ? waitingForWifi
+          ? isPreparingTask(task.task)
+                ? context.t.download.status.preparing
+                : waitingForWifi
                 ? context.t.download.status.waiting_for_wifi
                 : switch (status) {
                     TaskStatus.complete =>
