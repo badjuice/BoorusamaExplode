@@ -279,7 +279,9 @@ class DownloadNotifications {
   Future<void> cancelNativeTaskNotification(String taskId) async {
     if (platform == AppPlatform.windows) return;
     await _ensureInitialized();
-    await _flutterLocalNotificationsPlugin?.cancel(id: javaStringHashCode(taskId));
+    await _flutterLocalNotificationsPlugin?.cancel(
+      id: javaStringHashCode(taskId),
+    );
   }
 
   void dispose() {

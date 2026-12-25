@@ -1020,7 +1020,9 @@ abstract base class BaseDownloader {
         callback(task);
         return;
       }
-      await Future.delayed(Duration(milliseconds: 100 * pow(2, retries).round()));
+      await Future.delayed(
+        Duration(milliseconds: 100 * pow(2, retries).round()),
+      );
     }
   }
 

@@ -295,10 +295,12 @@ class _BackgroundDownloadRuntimeState
         for (final r in records)
           if (r.status.isFinalState || r.status == TaskStatus.paused)
             TaskStatusUpdate(r.task, r.status, r.exception)
+          else if (active.contains(r.task) &&
+              r.status == TaskStatus.running &&
+              r.progress >= 0)
+            TaskProgressUpdate(r.task, r.progress, r.expectedFileSize)
           else if (active.contains(r.task))
-            r.status == TaskStatus.running && r.progress >= 0
-                ? TaskProgressUpdate(r.task, r.progress, r.expectedFileSize)
-                : TaskStatusUpdate(r.task, TaskStatus.enqueued),
+            TaskStatusUpdate(r.task, TaskStatus.enqueued),
         for (final r in interrupted)
           TaskStatusUpdate(r.task, r.status, r.exception),
       ]);

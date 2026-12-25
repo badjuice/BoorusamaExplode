@@ -407,7 +407,8 @@ class Settings extends Equatable {
         downloadGalleryEnabled ?? this.downloadGalleryEnabled,
     downloadPathPrompted: downloadPathPrompted ?? this.downloadPathPrompted,
     showErrorDetails: showErrorDetails ?? this.showErrorDetails,
-    maxConcurrentDownloads: maxConcurrentDownloads ?? this.maxConcurrentDownloads,
+    maxConcurrentDownloads:
+        maxConcurrentDownloads ?? this.maxConcurrentDownloads,
     downloadNotificationsEnabled:
         downloadNotificationsEnabled ?? this.downloadNotificationsEnabled,
     downloadNetworkPolicy: downloadNetworkPolicy ?? this.downloadNetworkPolicy,
