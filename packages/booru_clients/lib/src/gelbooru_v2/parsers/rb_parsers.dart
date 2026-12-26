@@ -169,7 +169,8 @@ PostV2Dto? parseRbPostHtml(
   Response response,
   Map<String, dynamic> context,
 ) {
-  final html = response.data as String;
+  final html = response.data;
+  if (html is! String) return null;
   final baseUrl = context['baseUrl'] as String? ?? '';
   final document = parse(html);
 

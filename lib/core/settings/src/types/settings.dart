@@ -26,8 +26,8 @@ import '../../../themes/configs/types.dart';
 import '../../../videos/engines/types.dart';
 import '../../../videos/player/types.dart';
 
-const kDefaultMaxConcurrentDownloads = 5;
-const kMaxConcurrentDownloadsLimit = 10;
+const kDefaultMaxConcurrentDownloads = 3;
+const kMaxConcurrentDownloadsLimit = 5;
 
 class Settings extends Equatable {
   const Settings({
@@ -147,7 +147,8 @@ class Settings extends Equatable {
       downloadPathPrompted = json['downloadPathPrompted'] ?? false,
       showErrorDetails = json['showErrorDetails'] ?? false,
       maxConcurrentDownloads = switch (json['maxConcurrentDownloads']) {
-        final int n when n >= 1 && n <= kMaxConcurrentDownloadsLimit => n,
+        // A saved value above the limit becomes the limit.
+        final int n when n >= 1 => n.clamp(1, kMaxConcurrentDownloadsLimit),
         _ => kDefaultMaxConcurrentDownloads,
       },
       downloadsNewestFirst = json['downloadsNewestFirst'] ?? false,

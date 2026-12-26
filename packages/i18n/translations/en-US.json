@@ -676,6 +676,12 @@
       "export_failed": "Failed to export {source}: {error}",
       "import_success": "{source} imported successfully",
       "import_failed": "Failed to import {source}: {error}",
+      "import_profiles": {
+        "title": "Importing {count} profiles",
+        "description": "Add them next to your current profiles, or replace all your profiles with them. Profiles for a site you already have are skipped when adding.",
+        "add": "Add to my profiles",
+        "replace": "Replace all my profiles"
+      },
       "transfer_data": "Transfer data",
       "send": "Send",
       "receive": "Receive",

@@ -634,7 +634,7 @@ class SettingsPageOtherSection extends ConsumerWidget {
         _SettingsSection(
           label: context.t.settings.other_settings,
         ),
-        if (ref.watch(hasPremiumProvider))
+        if (ref.watch(hasPremiumProvider) && !kForcePremium)
           ref
               .watch(premiumManagementURLProvider)
               .maybeWhen(

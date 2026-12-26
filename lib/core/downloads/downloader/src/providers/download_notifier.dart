@@ -40,6 +40,9 @@ import '../types/observer.dart';
 import 'download_location.dart';
 import 'download_network_policy_provider.dart';
 
+/// Posts whose file link is looked up at the same time in a bulk download.
+const kBulkPreparationWorkers = 2;
+
 final downloadNotifierProvider =
     NotifierProvider.family<DownloadNotifier, void, DownloadNotifierParams>(
       DownloadNotifier.new,
@@ -194,7 +197,7 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
       updates.addOrUpdate(TaskStatusUpdate(task, TaskStatus.enqueued));
     }
 
-    for (var i = 0; i < newPosts.length; i++) {
+    Future<void> prepare(int i) async {
       final post = newPosts[i];
       final placeholder = placeholders[i];
       // Canceled or cleared from the manager while waiting.
@@ -202,7 +205,7 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
           .read(downloadTaskUpdatesProvider)
           .all(taskGroup)
           .any((u) => u.task == placeholder);
-      if (!wanted) continue;
+      if (!wanted) return;
 
       try {
         await _download(
@@ -222,6 +225,19 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
         updates.removeWhere(taskGroup, (u) => u.task == placeholder);
       }
     }
+
+    // Sites like realbooru need a post page per file link; a few workers
+    // overlap that wait without flooding the site with requests.
+    var next = 0;
+    Future<void> worker() async {
+      while (next < newPosts.length) {
+        await prepare(next++);
+      }
+    }
+
+    await Future.wait([
+      for (var w = 0; w < kBulkPreparationWorkers; w++) worker(),
+    ]);
   }
 
   Future<bool> _isAlreadyDownloaded(Post post) async {

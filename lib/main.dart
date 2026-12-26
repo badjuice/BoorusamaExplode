@@ -5,7 +5,6 @@ import 'package:kurumi/material.dart';
 import 'core/bootstrap/bootstrap_host.dart';
 import 'core/bootstrap/production_boorusama_bootstrap.dart';
 import 'core/debug/data.dart';
-import 'foundation/app_rating/src/rate_my_app_service.dart';
 import 'foundation/app_update/providers.dart';
 import 'foundation/filesystem.dart';
 import 'foundation/iap/iap.dart';
@@ -20,7 +19,6 @@ void main() {
     const BoorusamaBootstrapHost(
       bootstrap: ProductionBoorusamaBootstrap(
         fileSystem: IoFileSystem(),
-        appRatingService: RateMyAppService(),
         iapFactory: _initIap,
         appUpdateChecker: createDefaultAppUpdateChecker,
         cronetAvailabilityLoader: _loadCronetAvailability,

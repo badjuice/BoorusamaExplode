@@ -83,7 +83,8 @@ class ChangelogDialog extends ConsumerWidget {
                 ),
               ),
             ),
-            if (data.isSignificantUpdate()) ...[
+            // Unlocked builds have no subscription to promote or thank for.
+            if (data.isSignificantUpdate() && !kForcePremium) ...[
               Builder(
                 builder: (context) {
                   final hasPrem =

@@ -23,7 +23,8 @@ class ImportBooruConfigsAlertDialog extends StatelessWidget {
         children: [
           const SizedBox(height: 20),
           Text(
-            'Importing ${data.data.length} profiles'.hc,
+            context.t.settings.backup_and_restore.import_profiles.title
+                .replaceAll('{count}', '${data.data.length}'),
             style: const TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w700,
@@ -31,10 +32,7 @@ class ImportBooruConfigsAlertDialog extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'Add them next to your current profiles, or replace all your '
-                    'profiles with them. Profiles for a site you already have '
-                    'are skipped when adding.'
-                .hc,
+            context.t.settings.backup_and_restore.import_profiles.description,
             style: const TextStyle(
               fontWeight: FontWeight.w400,
               fontSize: 14,
@@ -47,7 +45,7 @@ class ImportBooruConfigsAlertDialog extends StatelessWidget {
             label: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(
-                'Add to my profiles'.hc,
+                context.t.settings.backup_and_restore.import_profiles.add,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
@@ -70,7 +68,7 @@ class ImportBooruConfigsAlertDialog extends StatelessWidget {
             label: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(
-                'Replace all my profiles'.hc,
+                context.t.settings.backup_and_restore.import_profiles.replace,
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
