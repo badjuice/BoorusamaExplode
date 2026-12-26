@@ -138,6 +138,34 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
         var holdingQueue: HoldingQueue? = null
 
         /**
+         * Re-queues a failed [task] from its notification's Retry button, with
+         * its automatic retries restored, and reports it as enqueued.
+         */
+        suspend fun retryFailedTask(
+            context: Context,
+            task: Task,
+            notificationConfigJsonString: String?
+        ) {
+            val fresh = task.copyWith(retriesRemaining = task.retries)
+            val queue = holdingQueue
+            val accepted = if (queue == null) {
+                doEnqueue(context, fresh, notificationConfigJsonString, null)
+            } else {
+                queue.add(EnqueueItem(context, fresh, notificationConfigJsonString))
+                true
+            }
+            Log.i(TAG, "Retry from notification for ${task.taskId}: accepted=$accepted")
+            if (accepted) {
+                processStatusUpdate(
+                    fresh,
+                    TaskStatus.enqueued,
+                    PreferenceManager.getDefaultSharedPreferences(context),
+                    context = context
+                )
+            }
+        }
+
+        /**
          * Enqueue a WorkManager task based on the provided parameters
          */
         suspend fun doEnqueue(

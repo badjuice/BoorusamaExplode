@@ -11,6 +11,9 @@
                 <action android:name="com.bbflight.background_downloader.pause" />
             </intent-filter>
             <intent-filter>
+                <action android:name="com.bbflight.background_downloader.retryFailed" />
+            </intent-filter>
+            <intent-filter>
                 <action android:name="com.bbflight.background_downloader.resume" />
             </intent-filter>
         </receiver>

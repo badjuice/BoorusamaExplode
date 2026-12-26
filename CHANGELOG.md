@@ -1,4 +1,5 @@
 # 0.3.3 (2026-12-26)
+- Fixed: Retry on a failed download's notification re-queues the download in the background, with its automatic retries restored, and closes the notification. Before, it opened the app on the download manager and the retry only happened if the app caught the request
 - Fixed: A likely cause of downloads stuck in Pending: the download manager could stop receiving download events while the notifications kept moving and new downloads never appeared. The downloader's event stream accepted one listener for the app's lifetime; it now accepts a new one when the download runtime is rebuilt, and is no longer reset when the old one closes
 - Added: Download lifecycle in the logs: queued, started (with time spent in the queue), first progress, 25/50/75% with size and speed, paused, retries with the reason, and completion with size and duration
 - Added: Uncaught errors and crashes are written to the logs with the first lines of the stack trace, under "Error"

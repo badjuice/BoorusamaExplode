@@ -175,6 +175,7 @@ class NotificationReceiver : BroadcastReceiver() {
         const val actionPause = "com.bbflight.background_downloader.pause"
         const val actionResume = "com.bbflight.background_downloader.resume"
         const val actionTap = "com.bbflight.background_downloader.tap"
+        const val actionRetry = "com.bbflight.background_downloader.retryFailed"
         const val keyBundle = "com.bbflight.background_downloader.bundle"
         const val keyTaskId = "com.bbflight.background_downloader.taskId"
         const val keyTask = "com.bbflight.background_downloader.task" // as JSON string
@@ -253,6 +254,18 @@ class NotificationReceiver : BroadcastReceiver() {
 
             actionPause -> {
                 BDPlugin.pauseTaskWithId(taskId)
+            }
+
+            actionRetry -> {
+                val taskJsonString = bundle.getString(keyTask) ?: return
+                val task = bdJson.decodeFromString<Task>(taskJsonString)
+                val notificationId = bundle.getInt(keyNotificationId, 0)
+                if (notificationId != 0) {
+                    NotificationManagerCompat.from(context).cancel(notificationId)
+                }
+                BDPlugin.retryFailedTask(
+                    context, task, bundle.getString(keyNotificationConfig)
+                )
             }
 
             actionResume -> {
@@ -831,30 +844,31 @@ object NotificationService {
     }
 
     /**
-     * Retry button for failed tasks. It opens the app, which re-enqueues the task
-     * with fresh request headers.
+     * Retry button for failed tasks. It re-queues the task in the background,
+     * so the app does not open and the retry does not depend on it running.
      */
     private fun addRetryAction(
         taskWorker: TaskJobContext,
         taskJsonString: String,
         builder: Builder
     ) {
-        val retryIntent = taskWorker.appContext.packageManager.getLaunchIntentForPackage(
-            taskWorker.appContext.packageName
-        ) ?: return
-        retryIntent.apply {
-            setPackage(null)
-            action = NotificationReceiver.actionTap
-            addCategory(Intent.CATEGORY_LAUNCHER)
-            addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra(NotificationReceiver.keyTask, taskJsonString)
-            putExtra(NotificationReceiver.keyNotificationType, NotificationType.error.ordinal)
-            putExtra(NotificationReceiver.keyNotificationId, taskWorker.notificationId)
-            putExtra(NotificationReceiver.keyRetry, true)
+        val retryBundle = Bundle().apply {
+            putString(NotificationReceiver.keyTaskId, taskWorker.task.taskId)
+            putString(NotificationReceiver.keyTask, taskJsonString)
+            putInt(NotificationReceiver.keyNotificationId, taskWorker.notificationId)
+            putString(
+                NotificationReceiver.keyNotificationConfig,
+                taskWorker.notificationConfigJsonString
+            )
         }
-        val retryPendingIntent: PendingIntent = PendingIntent.getActivity(
+        val retryIntent =
+            Intent(taskWorker.appContext, NotificationReceiver::class.java).apply {
+                action = NotificationReceiver.actionRetry
+                putExtra(NotificationReceiver.keyBundle, retryBundle)
+            }
+        val retryPendingIntent: PendingIntent = PendingIntent.getBroadcast(
             taskWorker.appContext,
-            taskWorker.notificationId xor 0x5245,
+            taskWorker.notificationId,
             retryIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
