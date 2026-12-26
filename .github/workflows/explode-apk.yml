@@ -1,0 +1,82 @@
+name: Explode APK
+
+# Builds unsigned-for-release APKs (Gradle falls back to the debug key);
+# they are re-signed with the release key on the maintainer's machine.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit, tag or branch to build"
+        required: true
+        default: master
+
+permissions:
+  contents: read
+
+env:
+  BOORUSAMA_USE_FVM: "false"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - run: sudo apt-get update && sudo apt-get install -y meson ninja-build nasm
+      - run: ./init.sh
+      - run: ./gen.sh
+      - run: flutter analyze lib test
+      - run: flutter test
+
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+      - name: Install Android SDK packages
+        working-directory: packages/boorusama_cli
+        run: dart run boorusama_cli:boorusama setup android-sdk --ci
+      - run: sudo apt-get update && sudo apt-get install -y meson ninja-build nasm
+      - run: ./init.sh
+      - run: ./gen.sh
+      - name: Build
+        shell: bash
+        run: |
+          set -euo pipefail
+          defines=(--dart-define-from-file=env/prod.json
+            --dart-define=GIT_COMMIT=$(git rev-parse --short HEAD)
+            --dart-define=GIT_BRANCH=master
+            --dart-define=BUILD_TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ))
+          out=apks
+          mkdir -p $out
+          a=build/app/outputs/flutter-apk
+          flutter build apk --flavor prod --release --split-per-abi \
+            --target-platform android-arm64,android-arm,android-x64 "${defines[@]}"
+          cp $a/app-arm64-v8a-prod-release.apk $out/arm64.apk
+          cp $a/app-armeabi-v7a-prod-release.apk $out/arm32.apk
+          cp $a/app-x86_64-prod-release.apk $out/x86_64.apk
+          flutter build apk --flavor prod --release \
+            --target-platform android-arm64,android-arm,android-x64 "${defines[@]}"
+          cp $a/app-prod-release.apk $out/universal.apk
+          ls -la $out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apks
+          path: apks/*.apk
+          if-no-files-found: error
+          retention-days: 7
