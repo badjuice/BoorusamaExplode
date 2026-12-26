@@ -31,40 +31,53 @@ class ImportBooruConfigsAlertDialog extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'This will override ALL your current profiles, are you sure?'.hc,
+            'Add them next to your current profiles, or replace all your '
+                    'profiles with them. Profiles for a site you already have '
+                    'are skipped when adding.'
+                .hc,
             style: const TextStyle(
               fontWeight: FontWeight.w400,
               fontSize: 14,
             ),
           ),
           const SizedBox(height: 20),
-          FilledButton(
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).pop(ProfileImportMode.add),
+            icon: const Icon(Icons.playlist_add),
+            label: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text(
+                'Add to my profiles'.hc,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
             style: FilledButton.styleFrom(
               backgroundColor: Kurumi.themeOf(
                 context,
               ).colorScheme.errorContainer,
+              foregroundColor: Kurumi.themeOf(
+                context,
+              ).colorScheme.onErrorContainer,
               shadowColor: Colors.transparent,
               elevation: 0,
             ),
-            onPressed: () {
-              Navigator.of(context).pop(true);
-            },
-            child: Padding(
+            onPressed: () =>
+                Navigator.of(context).pop(ProfileImportMode.replace),
+            icon: const Icon(Icons.delete_sweep),
+            label: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(
-                'Sure'.hc,
-                style: TextStyle(
-                  color: Kurumi.themeOf(context).colorScheme.onErrorContainer,
-                  fontWeight: FontWeight.w600,
-                ),
+                'Replace all my profiles'.hc,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
           ),
           const SizedBox(height: 8),
           ElevatedButton(
-            onPressed: () {
-              Navigator.of(context).pop(false);
-            },
+            onPressed: () => Navigator.of(context).pop(),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(

@@ -18,6 +18,9 @@ import '../utils/json_handler.dart';
 import '../widgets/backup_restore_tile.dart';
 import '../widgets/import_booru_configs_alert_dialog.dart';
 import 'json_source.dart';
+import 'profile_import_merge.dart';
+
+export 'profile_import_merge.dart' show ProfileImportMode;
 
 class BooruConfigExportData {
   BooruConfigExportData({
@@ -32,11 +35,11 @@ class BooruConfigExportData {
   final ExportDataPayload exportData;
 }
 
-Future<bool?> showImportBooruConfigsAlertDialog(
+Future<ProfileImportMode?> showImportBooruConfigsAlertDialog(
   BuildContext context, {
   required BooruConfigExportData data,
 }) {
-  return showDialog<bool>(
+  return showDialog<ProfileImportMode>(
     context: context,
     routeSettings: const RouteSettings(name: 'booru_import_overwrite_alert'),
     builder: (context) => ImportBooruConfigsAlertDialog(data: data),
@@ -46,7 +49,10 @@ Future<bool?> showImportBooruConfigsAlertDialog(
 const kBooruConfigsExporterImporterVersion = 1;
 
 class BooruConfigsBackupSource extends JsonBackupSource<List<BooruConfig>> {
-  BooruConfigsBackupSource(Ref ref)
+  factory BooruConfigsBackupSource(Ref ref) =>
+      BooruConfigsBackupSource._(ref, _ImportChoice());
+
+  BooruConfigsBackupSource._(Ref ref, _ImportChoice choice)
     : super(
         id: 'profiles',
         priority: 99999, // Lowest priority - show last
@@ -54,20 +60,31 @@ class BooruConfigsBackupSource extends JsonBackupSource<List<BooruConfig>> {
         appVersion: ref.read(appVersionProvider),
         dataGetter: () async => ref.read(booruConfigProvider),
         executor: (configs, uiContext) async {
+          final mode = choice.take();
           final configRepo = ref.read(booruConfigRepoProvider);
-          await configRepo.clear();
-          final newConfigs = await configRepo.addAll(configs);
+          final settings = ref.read(settingsProvider);
 
-          final firstConfig = newConfigs.firstOrNull;
+          final List<BooruConfig> all;
+          final BooruConfig? current;
+          if (mode == ProfileImportMode.add) {
+            final existing = ref.read(booruConfigProvider);
+            await configRepo.addAll(profilesToAdd(existing, configs));
+            all = await configRepo.getAll();
+            current =
+                all
+                    .where((c) => c.id == settings.currentBooruConfigId)
+                    .firstOrNull ??
+                all.firstOrNull;
+          } else {
+            await configRepo.clear();
+            all = await configRepo.addAll(configs);
+            current = all.firstOrNull;
+          }
 
-          if (uiContext != null && uiContext.mounted && firstConfig != null) {
+          if (uiContext != null && uiContext.mounted && current != null) {
             Reboot.start(
               uiContext,
-              RebootData(
-                config: firstConfig,
-                configs: newConfigs,
-                settings: ref.read(settingsProvider),
-              ),
+              RebootData(config: current, configs: all, settings: settings),
             );
           }
         },
@@ -77,7 +94,7 @@ class BooruConfigsBackupSource extends JsonBackupSource<List<BooruConfig>> {
         ),
         extraSteps: [
           _BooruConfigValidationStep(),
-          _BooruConfigConfirmationStep(ref),
+          _BooruConfigConfirmationStep(ref, choice),
         ],
         ref: ref,
       );
@@ -159,10 +176,24 @@ class _BooruConfigValidationStep extends PreparationStep<List<BooruConfig>> {
 }
 
 // Custom confirmation step for booru configs
+class _ImportChoice {
+  var _mode = ProfileImportMode.replace;
+
+  void choose(ProfileImportMode mode) => _mode = mode;
+
+  /// The chosen mode, reset to replace for the next import.
+  ProfileImportMode take() {
+    final mode = _mode;
+    _mode = ProfileImportMode.replace;
+    return mode;
+  }
+}
+
 class _BooruConfigConfirmationStep extends PreparationStep<List<BooruConfig>> {
-  const _BooruConfigConfirmationStep(this.ref);
+  const _BooruConfigConfirmationStep(this.ref, this.choice);
 
   final Ref ref;
+  final _ImportChoice choice;
 
   @override
   Future<PreparationContext<List<BooruConfig>>> execute(
@@ -170,7 +201,7 @@ class _BooruConfigConfirmationStep extends PreparationStep<List<BooruConfig>> {
     BuildContext? uiContext,
   ) async {
     // Skip confirmation if no UI context (headless operation)
-    if (uiContext?.mounted != true) return context;
+    if (uiContext == null || !uiContext.mounted) return context;
 
     final existingConfigs = ref.read(booruConfigProvider);
 
@@ -182,10 +213,12 @@ class _BooruConfigConfirmationStep extends PreparationStep<List<BooruConfig>> {
       exportData: context.metadata,
     );
 
-    await requireUIConfirmation(
+    final mode = await showImportBooruConfigsAlertDialog(
       uiContext,
-      (context) => showImportBooruConfigsAlertDialog(context, data: exportData),
+      data: exportData,
     );
+    if (mode == null) throw const ImportCancelledException();
+    choice.choose(mode);
 
     return context;
   }
