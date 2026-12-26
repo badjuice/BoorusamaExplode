@@ -7,3 +7,4 @@ export 'src/logging/uncaught_error_logging.dart';
 export 'src/logging/logger_factory.dart';
 export 'src/logging/log_redaction.dart';
 export 'src/logging/log_formatter.dart';
+export 'src/logging/downloader_log_forwarding.dart';

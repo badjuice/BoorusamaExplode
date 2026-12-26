@@ -6,9 +6,14 @@ import 'dart:collection';
 /// [J] is the type of the job data.
 /// [R] is the type of the result returned by the processor.
 class SerialJobQueue<J, R> {
-  SerialJobQueue(this._processor);
+  SerialJobQueue(this._processor, {this.jobTimeout, this.onTimeout});
 
   final Future<R> Function(J) _processor;
+
+  /// A job that takes longer is abandoned with a [TimeoutException], so one
+  /// job that never completes can't hold up every job queued after it.
+  final Duration? jobTimeout;
+  final void Function(J data)? onTimeout;
   final Queue<_Job<J, R>> _queue = Queue();
   bool _isProcessing = false;
 
@@ -34,7 +39,17 @@ class SerialJobQueue<J, R> {
       final job = _queue.removeFirst();
       try {
         // Await the processing to ensure order
-        final result = await _processor(job.data);
+        final pending = _processor(job.data);
+        final result = switch (jobTimeout) {
+          null => await pending,
+          final limit => await pending.timeout(
+            limit,
+            onTimeout: () {
+              onTimeout?.call(job.data);
+              throw TimeoutException('Job took longer than $limit', limit);
+            },
+          ),
+        };
         job.completer.complete(result);
       } catch (e, stack) {
         job.completer.completeError(e, stack);

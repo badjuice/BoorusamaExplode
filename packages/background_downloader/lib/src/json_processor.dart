@@ -205,7 +205,13 @@ void _isolateMain(SendPort mainSendPort) {
         final result = await _executeCommand(message);
         replyPort!.send(_JsonResponse(message.id, result, null));
       } catch (e) {
-        replyPort!.send(_JsonResponse(message.id, null, e));
+        // The error itself may not be sendable; its text always is, and the
+        // caller is waiting for some reply.
+        try {
+          replyPort!.send(_JsonResponse(message.id, null, e));
+        } catch (_) {
+          replyPort!.send(_JsonResponse(message.id, null, e.toString()));
+        }
       }
     }
   });

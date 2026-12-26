@@ -234,6 +234,7 @@ final class ProductionBoorusamaBootstrap implements BoorusamaBootstrap {
               '${_deviceText(deviceInfo)})',
         );
       logUncaughtErrors(appLogger);
+      forwardDownloaderLogs(appLogger);
       // Saves buffered entries before Android can kill the app in background.
       AppLifecycleListener(
         onStateChange: (state) => appLogger.info('App', 'State: ${state.name}'),

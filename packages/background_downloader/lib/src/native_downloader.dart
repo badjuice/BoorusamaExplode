@@ -39,7 +39,14 @@ abstract base class NativeDownloader extends BaseDownloader {
     // or progress.
     // The job queue ensures that messages are processed in order, even though
     // the processing itself is asynchronous (using [compute])
-    _jobQueue = SerialJobQueue(_handleBackgroundMessage);
+    _jobQueue = SerialJobQueue(
+      _handleBackgroundMessage,
+      jobTimeout: const Duration(seconds: 20),
+      onTimeout: (call) => log.warning(
+        'Background message ${call.method} took over 20s; skipped so later '
+        'updates keep flowing',
+      ),
+    );
     _backgroundChannel.setMethodCallHandler(_jobQueue.add);
   }
 
@@ -52,8 +59,11 @@ abstract base class NativeDownloader extends BaseDownloader {
   Future<dynamic> _handleBackgroundMessage(MethodCall call) async {
     final args = call.arguments as List<dynamic>;
     final taskJsonString = args.first as String;
+    // Decoded here rather than in the JSON isolate: a reply from that
+    // isolate that never arrived stalled every later update, so the app
+    // stopped seeing downloads while the notifications kept moving.
     final task = taskJsonString.isNotEmpty
-        ? await JsonProcessor().decodeTask(taskJsonString)
+        ? Task.createFromJson(jsonDecode(taskJsonString))
         : DownloadTask(url: 'url');
     final message = (
       call.method,
@@ -222,7 +232,7 @@ abstract base class NativeDownloader extends BaseDownloader {
 
       // from ParallelDownloadTask
       case ('enqueueChild', final String childTaskJsonString):
-        final childTask = await JsonProcessor().decodeTask(childTaskJsonString);
+        final childTask = Task.createFromJson(jsonDecode(childTaskJsonString));
         Future.delayed(const Duration(milliseconds: 100))
             .then((_) => FileDownloader().enqueue(childTask));
 
