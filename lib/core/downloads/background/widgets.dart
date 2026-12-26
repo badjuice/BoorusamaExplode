@@ -280,22 +280,28 @@ class _BackgroundDownloadRuntimeState
 
     unawaited(_restoreHistory());
     // After the app was killed, posts still waiting for a file link are gone
-    // from the queue; look them up again once startup settles.
-    Future<void>.delayed(const Duration(seconds: 5), () async {
-      if (!mounted) return;
+    // from the queue; look them up again once the first frame is up.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => unawaited(_resumePendingLookups()),
+    );
+  }
+
+  Future<void> _resumePendingLookups() async {
+    if (!mounted) return;
+    try {
       final result = await ref
           .read(postLinkQueueProvider.notifier)
           .resumeSaved();
       if (result case final r?) {
-        ref
-            .read(loggerProvider)
-            .info(
-              'Download',
-              'Requeued ${r.queued} posts left waiting for a file link '
-                  '(${r.missing} not found, ${r.noProfile} without a profile)',
-            );
+        _logger.info(
+          'Download',
+          'Requeued ${r.queued} posts left waiting for a file link '
+              '(${r.missing} not found, ${r.noProfile} without a profile)',
+        );
       }
-    });
+    } catch (e) {
+      _logger.warn('Download', 'Could not requeue saved posts: $e');
+    }
   }
 
   Future<void> _restoreHistory() async {
