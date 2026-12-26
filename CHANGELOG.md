@@ -1,4 +1,4 @@
-# 0.3.2 (unreleased)
+# 0.3.2 (2026-12-26)
 - Fixed: Bulk downloads show every selected post in the download manager right away, as "Queued, getting the file link", instead of one at a time while each realbooru post page is fetched
 - Fixed: An old failed download no longer shows its error in a popup every time the app starts, and errors read as one line (for example "The site is busy (HTTP 503)") instead of the server's raw HTML page
 - Changed: Downloads retry 3 times on their own instead of once, which gets past most "site is busy" errors
