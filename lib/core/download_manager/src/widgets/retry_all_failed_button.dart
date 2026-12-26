@@ -66,13 +66,24 @@ void retryDownloadTasks(
         final bypassHeaders = await ref.read(
           bypassDdosHeadersProvider(dt.url).future,
         );
-        await ref
+        final queued = await ref
             .read(downloadTaskClientProvider)
             .retry(
               dt,
               headers: headers,
               bypassHeaders: bypassHeaders,
             );
+        if (!queued) return;
+
+        // A task waiting in the holding queue gets no event until a slot
+        // frees up, so it would stay under Failed. Show it as pending now and
+        // store that, so a crash before it starts keeps it pending.
+        ref
+            .read(downloadTaskUpdatesProvider.notifier)
+            .addOrUpdate(TaskStatusUpdate(dt, TaskStatus.enqueued));
+        await FileDownloader().database.updateRecord(
+          TaskRecord(dt, TaskStatus.enqueued, 0, -1),
+        );
       },
     );
   }

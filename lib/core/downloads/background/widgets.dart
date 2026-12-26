@@ -388,12 +388,18 @@ const kInterruptedDownloadMessage =
 /// filling the storage.
 const kDownloadFreeSpaceMarginMb = 100;
 
+/// Files above this size, in MB, download as a foreground service. Realbooru
+/// sends about 100 kB/s per connection, so a large video outlasts the
+/// 10 minutes Android gives a background job and would be cut and resumed.
+const kForegroundDownloadMinMb = 10;
+
 void configureDownloader({required int maxConcurrent}) {
   unawaited(
     FileDownloader().configure(
       globalConfig: [
         (Config.holdingQueue, (maxConcurrent, null, null)),
         (Config.checkAvailableSpace, kDownloadFreeSpaceMarginMb),
+        (Config.runInForegroundIfFileLargerThan, kForegroundDownloadMinMb),
       ],
       androidConfig: (Config.useCronet, true),
     ),

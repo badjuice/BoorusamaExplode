@@ -8,6 +8,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 // Project imports:
 import '../../../foundation/platform.dart';
 
+const kDownloadsNotificationGroup = 'downloads';
+
 class DownloadNotifications {
   DownloadNotifications.uninitialized({required this.platform})
     : _flutterLocalNotificationsPlugin = null,
@@ -65,20 +67,31 @@ class DownloadNotifications {
     _isInitialized = true;
   }
 
+  /// One notification for all downloads, counting finished and failed ones,
+  /// instead of one per file.
   void configureNativeDownloads({required bool enabled}) {
     FileDownloader().configureNotificationForGroup(
       FileDownloader.defaultGroup,
       running: enabled
           ? const TaskNotification(
-              '{filename}',
-              '{bytesDone} / {bytesTotal} · {progress} · {networkSpeed}',
+              'Downloading',
+              '{numFinished} of {numTotal} done · {numFailed} failed',
             )
           : null,
       complete: enabled
-          ? const TaskNotification('{filename}', 'completed')
+          ? const TaskNotification(
+              'Downloads finished',
+              '{numFinished} of {numTotal} saved',
+            )
           : null,
-      error: enabled ? const TaskNotification('{filename}', 'failed') : null,
+      error: enabled
+          ? const TaskNotification(
+              'Downloads finished with errors',
+              '{numFailed} of {numTotal} failed. Open the app to retry them',
+            )
+          : null,
       progressBar: enabled,
+      groupNotificationId: kDownloadsNotificationGroup,
     );
   }
 
