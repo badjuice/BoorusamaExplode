@@ -228,9 +228,15 @@ final class ProductionBoorusamaBootstrap implements BoorusamaBootstrap {
             limitBytes: logOptions.storageLimitBytes,
           ),
         )
-        ..info('App', 'Session started (${packageInfo.version})');
+        ..info(
+          'App',
+          'Session started (${packageInfo.version}+${packageInfo.buildNumber}'
+              '${_deviceText(deviceInfo)})',
+        );
+      logUncaughtErrors(appLogger);
       // Saves buffered entries before Android can kill the app in background.
       AppLifecycleListener(
+        onStateChange: (state) => appLogger.info('App', 'State: ${state.name}'),
         onPause: appLogger.flushStore,
         onDetach: appLogger.flushStore,
       );
@@ -323,3 +329,10 @@ final class ProductionBoorusamaBootstrap implements BoorusamaBootstrap {
     return await cronetAvailabilityLoader?.call() ?? false;
   }
 }
+
+String _deviceText(DeviceInfo info) => switch (info.androidDeviceInfo) {
+  final a? =>
+    ', ${a.manufacturer} ${a.model}, Android ${a.version.release} '
+        '(SDK ${a.version.sdkInt})',
+  null => '',
+};

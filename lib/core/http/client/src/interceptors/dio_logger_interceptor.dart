@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import '../../../../../foundation/loggers.dart';
 import '../../../../debug/data.dart';
 import '../types/http_utils.dart';
+import '../types/network_log_text.dart';
 
 const _kImageExtensions = {
   '.jpg',
@@ -52,11 +53,18 @@ class LoggingInterceptor extends Interceptor {
     final serverRuntime = response.headers.value('x-runtime');
     final serverRuntimeText = _parseServerRuntime(serverRuntime);
 
-    logger.info(
+    final status = response.statusCodeOrZero;
+    final size = sizeLogText(responseSizeBytes(response));
+    final cached = status == 304 ? ' (not modified, cached copy used)' : '';
+    final method = response.requestOptions.method;
+    final details = '$status$size$durationText$serverRuntimeText$cached';
+
+    logger.log(
       'Network',
-      'Completed ${response.requestOptions.method} to ${redactLogUri(response.requestOptions.uri)} with status: ${response.statusCodeOrZero}$durationText$serverRuntimeText',
+      'Completed $method to ${redactLogUri(response.requestOptions.uri)} with status: $details',
+      level: status >= 400 ? LogLevel.warning : LogLevel.info,
       sensitiveMessage:
-          'Completed ${response.requestOptions.method} to ${response.requestOptions.uri} with status: ${response.statusCodeOrZero}$durationText$serverRuntimeText',
+          'Completed $method to ${response.requestOptions.uri} with status: $details',
     );
     super.onResponse(response, handler);
   }
@@ -70,21 +78,23 @@ class LoggingInterceptor extends Interceptor {
       return;
     }
 
-    final duration = getRequestDuration(response?.requestOptions);
+    final duration = getRequestDuration(err.requestOptions);
     final durationText = _parseRequestDuration(duration);
 
     if (response != null) {
-      logger.info(
+      logger.warn(
         'Network',
-        'Completed ${response.requestOptions.method} to ${redactLogUri(response.requestOptions.uri)} with status: ${response.statusCodeOrZero}, body [OMITTED]$durationText',
+        'Completed ${response.requestOptions.method} to ${redactLogUri(response.requestOptions.uri)} with status: ${response.statusCodeOrZero}${sizeLogText(responseSizeBytes(response))}, body [OMITTED]$durationText',
         sensitiveMessage:
             'Completed ${response.requestOptions.method} to ${response.requestOptions.uri} with status: ${response.statusCodeOrZero}, body ${response.data}$durationText',
       );
     } else {
       logger.error(
         'Network',
-        'Request to ${redactLogUri(err.requestOptions.uri)} failed: ${err.type.name}',
-        sensitiveMessage: 'Completed with error: ${err.message}',
+        'Request to ${redactLogUri(err.requestOptions.uri)} failed: '
+            '${networkFailureReason(err)}$durationText',
+        sensitiveMessage:
+            'Request to ${err.requestOptions.uri} failed: ${err.message} ${err.error ?? ''}',
       );
     }
     super.onError(err, handler);

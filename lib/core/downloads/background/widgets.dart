@@ -22,6 +22,7 @@ import '../history/providers.dart';
 import '../history/types.dart';
 import '../sidecar/data.dart';
 import '../sidecar/providers.dart';
+import 'download_event_log.dart';
 import 'providers.dart';
 import 'types.dart';
 
@@ -42,11 +43,21 @@ class _BackgroundDownloadRuntimeState
   final _attempts = <String, ProtectionAttempt>{};
   final _extensionRetries = <String, int>{};
 
+  final _eventLog = DownloadEventLog();
+  late final Logger _logger = ref.read(loggerProvider);
   late StreamSubscription<TaskUpdate> downloadUpdates;
 
   Future<void> _update(TaskUpdate update) async {
+    final logger = ref.read(loggerProvider);
+    for (final line in _eventLog.describe(update)) {
+      logger.log(
+        'Download',
+        line.message,
+        level: line.level,
+        sensitiveMessage: line.sensitiveMessage,
+      );
+    }
     if (update case final TaskStatusUpdate status) {
-      _logStatus(status);
       try {
         // A retry replaces this update with the ones of the retried task.
         if (await _handleStatus(status)) return;
@@ -65,40 +76,6 @@ class _BackgroundDownloadRuntimeState
 
     if (update case TaskStatusUpdate(:final task, :final status)) {
       unawaited(_recordHistory(task, status));
-    }
-  }
-
-  void _logStatus(TaskStatusUpdate update) {
-    final logger = ref.read(loggerProvider);
-    final name = update.task.filename;
-    final host = Uri.tryParse(update.task.url)?.host ?? '?';
-
-    switch (update) {
-      case TaskStatusUpdate(status: TaskStatus.failed, :final exception):
-        final http = switch (exception) {
-          final TaskHttpException e when e.httpResponseCode > 0 =>
-            ' HTTP ${e.httpResponseCode}',
-          _ => '',
-        };
-        logger.error(
-          'Download',
-          'Failed $name from $host: '
-              '${exception?.exceptionType ?? 'unknown'}$http '
-              '${exception?.description ?? ''}',
-          sensitiveMessage:
-              'Failed $name: ${update.task.url} '
-              '${exception?.description ?? ''}$http',
-        );
-      case TaskStatusUpdate(status: TaskStatus.notFound):
-        logger.warn('Download', 'Not found (HTTP 404) $name from $host');
-      case TaskStatusUpdate(status: TaskStatus.complete):
-        logger.info('Download', 'Completed $name from $host');
-      case TaskStatusUpdate(status: TaskStatus.canceled):
-        logger.info('Download', 'Canceled $name');
-      case TaskStatusUpdate(status: TaskStatus.waitingToRetry):
-        logger.warn('Download', 'Waiting to retry $name from $host');
-      case TaskStatusUpdate():
-        break;
     }
   }
 
@@ -289,9 +266,17 @@ class _BackgroundDownloadRuntimeState
       ),
     );
 
-    downloadUpdates = FileDownloader().updates.listen((update) {
-      unawaited(_update(update));
-    });
+    downloadUpdates = FileDownloader().updates.listen(
+      (update) => unawaited(_update(update)),
+      onError: (Object error) => ref
+          .read(loggerProvider)
+          .error(
+            'Download',
+            'Update stream error: ${error.runtimeType}',
+            sensitiveMessage: error.toString(),
+          ),
+    );
+    _logger.info('Download', 'Listening for download updates');
 
     unawaited(_restoreHistory());
   }
@@ -352,10 +337,15 @@ class _BackgroundDownloadRuntimeState
 
   @override
   void dispose() {
-    super.dispose();
-    downloadUpdates.cancel();
+    // The stream is shared: resetting it here would cut off a runtime that
+    // replaced this one and already subscribed.
+    unawaited(downloadUpdates.cancel());
     _attempts.clear();
-    FileDownloader().resetUpdates();
+    _logger.info(
+      'Download',
+      'Stopped listening for download updates after ${_eventLog.events} events',
+    );
+    super.dispose();
   }
 
   @override

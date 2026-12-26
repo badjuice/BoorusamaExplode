@@ -92,7 +92,9 @@ abstract base class BaseDownloader {
   final notificationConfigs = <TaskNotificationConfig>{};
 
   /// StreamController for [TaskUpdate] updates
-  var updates = StreamController<TaskUpdate>();
+  // Broadcast so a rebuilt listener can subscribe again; a single-subscription
+  // controller throws on the second listen and leaves updates undelivered.
+  var updates = StreamController<TaskUpdate>.broadcast();
 
   /// Groups tracked in persistent database
   final trackedGroups = <String?>{};
@@ -879,10 +881,10 @@ abstract base class BaseDownloader {
   /// Closes the [updates] stream and re-initializes the [StreamController]
   /// such that the stream can be listened to again
   Future<void> resetUpdatesStreamController() async {
-    if (updates.hasListener && !updates.isPaused) {
+    if (updates.hasListener) {
       await updates.close();
     }
-    updates = StreamController();
+    updates = StreamController.broadcast();
   }
 
   /// Process status update coming from Downloader and emit to listener

@@ -2,6 +2,7 @@ export 'src/data/client.dart';
 export 'src/types/dio_options.dart';
 export 'src/types/http_adapter_config.dart';
 export 'src/types/http_utils.dart';
+export 'src/types/network_log_text.dart';
 export 'src/types/network_protocol_info.dart';
 export 'src/types/request_deduplicator_mixin.dart';
 export 'src/interceptors/auth_error_response_interceptor.dart';

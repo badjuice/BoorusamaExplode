@@ -7,7 +7,9 @@ import '../boorus/danbooru/router.dart';
 import '../boorus/eshuushuu/router.dart';
 import '../boorus/shimmie2/router.dart';
 import '../boorus/szurubooru/router.dart';
+import '../foundation/loggers.dart';
 import 'analytics/analytics_observer.dart';
+import 'debug/data.dart';
 import 'navigation/app_navigation.dart';
 import 'routers/routers.dart';
 
@@ -24,6 +26,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     observers: [
       AnalyticsObserver(() => ref),
       navigation.routeObserver,
+      NavigationLogObserver(ref.read(loggerProvider)),
     ],
     routes: [
       Routes.home(ref),
