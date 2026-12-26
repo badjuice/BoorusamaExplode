@@ -1,3 +1,11 @@
+# 0.3.3 (2026-12-26)
+- Fixed: A likely cause of downloads stuck in Pending: the download manager could stop receiving download events while the notifications kept moving and new downloads never appeared. The downloader's event stream accepted one listener for the app's lifetime; it now accepts a new one when the download runtime is rebuilt, and is no longer reset when the old one closes
+- Added: Download lifecycle in the logs: queued, started (with time spent in the queue), first progress, 25/50/75% with size and speed, paused, retries with the reason, and completion with size and duration
+- Added: Uncaught errors and crashes are written to the logs with the first lines of the stack trace, under "Error"
+- Added: Screens and popups opened and closed, under "Navigation", and when the app goes to the background or comes back
+- Added: The session start line names the app build, phone model and Android version
+- Improved: Network lines show the response size, mark 304 "not modified" answers, log HTTP errors as warnings, and give a plain reason when a request gets no answer (DNS lookup failed, connection reset, timed out, TLS handshake failed) instead of "unknown"
+
 # 0.3.2 (2026-12-26)
 - Fixed: Bulk downloads show every selected post in the download manager right away, as "Queued, getting the file link", instead of one at a time while each realbooru post page is fetched
 - Fixed: An old failed download no longer shows its error in a popup every time the app starts, and errors read as one line (for example "The site is busy (HTTP 503)") instead of the server's raw HTML page
