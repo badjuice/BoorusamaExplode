@@ -1,3 +1,11 @@
+# 0.3.4 (2026-12-26)
+- Added: Importing profiles asks whether to add them next to your current ones or replace them all; when adding, a site you already have is skipped. Before, an import always deleted every existing profile
+- Changed: Every feature is unlocked. The build no longer runs upstream's free tier, which allowed one bulk download at a time and one saved task, blocked pausing and resuming bulk downloads, and locked the custom home screen and theme colors behind a subscription this app can't sell
+- Changed: Up to 5 simultaneous downloads (was 10), 3 by default (was 5). A saved value above 5 becomes 5
+- Improved: Bulk downloads look up file links for two posts at a time instead of one, so realbooru batches queue faster while the site never gets more than two page requests at once
+- Removed: The "rate this app" popup, which would have opened a Play Store page that doesn't exist for this app
+- Fixed: [Realbooru] A post page that comes back empty or not as text shows as not loaded instead of throwing an error
+
 # 0.3.3 (2026-12-26)
 - Fixed: Retry on a failed download's notification re-queues the download in the background, with its automatic retries restored, and closes the notification. Before, it opened the app on the download manager and the retry only happened if the app caught the request
 - Fixed: A likely cause of downloads stuck in Pending: the download manager could stop receiving download events while the notifications kept moving and new downloads never appeared. The downloader's event stream accepted one listener for the app's lifetime; it now accepts a new one when the download runtime is rebuilt, and is no longer reset when the old one closes
