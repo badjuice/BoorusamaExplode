@@ -40,6 +40,7 @@ import '../types/metadata.dart';
 import '../types/observer.dart';
 import 'download_location.dart';
 import 'download_network_policy_provider.dart';
+import 'pending_lookups.dart';
 
 /// Posts whose file link is looked up at the same time in a bulk download.
 
@@ -196,16 +197,24 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
     for (final task in placeholders) {
       updates.addOrUpdate(TaskStatusUpdate(task, TaskStatus.enqueued));
     }
+    final pending = ref.read(pendingLookupsProvider.notifier)
+      ..addAll([
+        for (final post in newPosts) (siteUrl: arg.auth.url, postId: post.id),
+      ]);
 
     Future<void> prepare(int i) async {
       final post = newPosts[i];
       final placeholder = placeholders[i];
       // Canceled or cleared from the manager while waiting.
+      final lookup = (siteUrl: arg.auth.url, postId: post.id);
       final wanted = ref
           .read(downloadTaskUpdatesProvider)
           .all(taskGroup)
           .any((u) => u.task == placeholder);
-      if (!wanted) return;
+      if (!wanted) {
+        pending.remove(lookup);
+        return;
+      }
 
       try {
         await _download(
@@ -223,6 +232,7 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
         );
       } finally {
         updates.removeWhere(taskGroup, (u) => u.task == placeholder);
+        pending.remove(lookup);
       }
     }
 

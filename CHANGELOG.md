@@ -5,6 +5,10 @@
 - Fixed: "Retry all" moves failed downloads to Pending right away, and stores that, so a crash before they start keeps them pending
 - Fixed: Saving the debug logs failed with a PathAccessException: Android only accepts images and videos in Pictures. Logs now go to Download/BoorusamaExplode
 - Added: The downloader's own warnings and errors appear in the debug logs under Download
+- Added: Export and import post links in the download manager (menu, top right). Export saves a .txt to Download/BoorusamaExplode with one post link per line, from the current tab or from all tabs; import takes pasted links or a .txt, separated by commas, spaces or new lines, looks each post up under the profile for its site and queues it
+- Fixed: Posts of a bulk download still waiting for their file link were lost when Android closed the app, because only the app held them. They are now saved and queued again when the app next starts
+- Added: Download settings for request pacing: downloads per site, how many post pages a bulk download looks up at once (1 to 3, default 2), and a pause after each lookup (off to 5 s, default 0.5 s), to stay under a site's rate limits
+- Changed: The tab counts in the download manager show the full number instead of stopping at 999+
 - Improved: Videos are saved to the video cache in 1 MB pieces as they play, so jumping back plays from the phone instead of downloading again. Only the parts you watch are fetched, one request per jump, and once every piece is in, the video plays from the cache next time. Pieces count toward the video cache limit
 - Added: A heart on the search results row saves the current tag search; it shows under Saved searches on the search page. Saved searches in the history list use the same heart instead of a star
 - Added: The favorite star shows on tags in the search bar and in the suggestions while typing

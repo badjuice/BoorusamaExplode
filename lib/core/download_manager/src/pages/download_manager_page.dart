@@ -17,9 +17,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
-import '../../../downloads/downloader/providers.dart';
 import '../../../posts/post/providers.dart';
-import '../../../posts/post/types.dart';
 import '../../../../foundation/filesystem.dart';
 import '../../../../foundation/platform.dart';
 import '../../../downloads/background/types.dart';
@@ -34,6 +32,7 @@ import '../data/link_import.dart';
 import '../data/task_link_export.dart';
 import '../providers/download_task_updates_notifier.dart';
 import '../providers/internal_providers.dart';
+import '../providers/post_link_queue.dart';
 import '../widgets/download_selectable_item.dart';
 import '../widgets/import_links_dialog.dart';
 import '../widgets/retry_all_failed_button.dart';
@@ -417,63 +416,20 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     final strings = context.t.download;
     final messenger = ScaffoldMessenger.of(context);
     final links = parsePostLinks(text);
-    final configs = ref.read(booruConfigProvider);
-    final pause = Duration(
-      milliseconds: ref.read(settingsProvider).bulkLookupDelayMs,
-    );
-
-    final byConfig = <BooruConfig, List<int>>{};
-    var noProfile = 0;
-    for (final link in links) {
-      final config = configs
-          .where((c) => Uri.tryParse(c.url)?.host.toLowerCase() == link.host)
-          .firstOrNull;
-      if (config == null) {
-        noProfile++;
-      } else {
-        (byConfig[config] ??= []).add(link.postId);
-      }
-    }
 
     messenger.showSnackBar(
       SnackBar(content: Text(strings.import_links_started(n: links.length))),
     );
 
-    var queued = 0;
-    var notFound = 0;
-    for (final MapEntry(key: config, value: ids) in byConfig.entries) {
-      final repo = ref.read(postRepoProvider(config.search));
-      final posts = <Post>[];
-      for (final id in ids) {
-        final result = await repo.getPost(NumericPostId(id)).run();
-        switch (result.toNullable()) {
-          case final post?:
-            posts.add(post);
-          case null:
-            notFound++;
-        }
-        if (pause > Duration.zero) await Future<void>.delayed(pause);
-      }
-      if (posts.isEmpty) continue;
-
-      final params = ref.read(
-        downloadNotifierParamsProvider((config.auth, config.download)),
-      );
-      await ref
-          .read(downloadNotifierProvider(params).notifier)
-          .bulkDownload(
-            posts,
-          );
-      queued += posts.length;
-    }
+    final result = await ref.read(postLinkQueueProvider.notifier).queue(links);
 
     messenger.showSnackBar(
       SnackBar(
         content: Text(
           strings.import_links_done(
-            queued: queued,
-            missing: notFound,
-            noProfile: noProfile,
+            queued: result.queued,
+            missing: result.missing,
+            noProfile: result.noProfile,
           ),
         ),
       ),
