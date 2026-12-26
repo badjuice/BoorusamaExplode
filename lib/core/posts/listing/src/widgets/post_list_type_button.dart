@@ -53,7 +53,6 @@ class _PostListTypeSheet extends ConsumerWidget {
     final current = ref.watch(
       imageListingSettingsProvider.select((v) => v.imageListType),
     );
-    final theme = Kurumi.themeOf(context);
 
     void select(ImageListType type) {
       ref
@@ -64,50 +63,75 @@ class _PostListTypeSheet extends ConsumerWidget {
       Navigator.of(context).pop();
     }
 
-    Widget section(String title, Iterable<ImageListType> types) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Text(
-            title,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        ),
-        for (final type in types)
-          ListTile(
-            leading: Icon(
-              type.icon,
-              fill: type == current ? 1 : 0,
-              color: type == current ? theme.colorScheme.primary : null,
-            ),
-            title: Text(type.localize(context)),
-            trailing: type == current
-                ? Icon(Symbols.check, color: theme.colorScheme.primary)
-                : null,
-            selected: type == current,
-            onTap: () => select(type),
-          ),
-      ],
-    );
-
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          section(
-            context.t.settings.image_list.cards,
-            ImageListType.values.where((t) => !t.isList),
-          ),
-          section(
-            context.t.settings.image_list.lists,
-            ImageListType.values.where((t) => t.isList),
-          ),
-          const SizedBox(height: 8),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final type in ImageListType.values)
+              _LayoutRow(
+                type: type,
+                selected: type == current,
+                onTap: () => select(type),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LayoutRow extends StatelessWidget {
+  const _LayoutRow({
+    required this.type,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ImageListType type;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Kurumi.themeOf(context);
+    final color = selected ? theme.colorScheme.primary : null;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        child: Row(
+          children: [
+            SizedBox.square(
+              dimension: 24,
+              child: Icon(
+                type.icon,
+                size: 24,
+                fill: selected ? 1 : 0,
+                color: color,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                type.localize(context),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: color,
+                  fontWeight: selected ? FontWeight.w600 : null,
+                ),
+              ),
+            ),
+            SizedBox.square(
+              dimension: 24,
+              child: selected ? Icon(Symbols.check, color: color) : null,
+            ),
+          ],
+        ),
       ),
     );
   }
