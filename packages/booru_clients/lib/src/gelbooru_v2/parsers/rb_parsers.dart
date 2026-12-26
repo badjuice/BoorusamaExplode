@@ -20,9 +20,24 @@ List<TagDto> parseRbTagsHtml(Response response, Map<String, dynamic> context) {
     '.all-tag-container-view li[class^="tag-type-"]',
   );
   if (sidebarTags.isNotEmpty) {
-    return [
+    final tags = [
       for (final li in sidebarTags) ?_parseRbSidebarTag(li),
     ];
+
+    // The sidebar stops after about 60 tags. The result thumbnail's title
+    // still has all of them, without types or counts.
+    final listed = {for (final t in tags) t.name};
+    final title = document
+        .querySelector('a[id^="p"] img[title]')
+        ?.attributes['title'];
+    for (final name in rbTitleTags(title)) {
+      if (name.startsWith('score:') || name.startsWith('rating:')) continue;
+      if (!listed.add(name)) continue;
+      tags.add(
+        TagDto(id: null, name: name, count: null, type: 0, ambiguous: null),
+      );
+    }
+    return tags;
   }
 
   final tagLink = document.getElementById('tagLink');
@@ -368,17 +383,7 @@ GelbooruV2Posts parseRbPostsHtml(
           thumbPath.lastIndexOf('.'),
         );
 
-        // Titles are "tag one, tag two"; older pages used space separated tags.
-        final tagList = switch (tags) {
-          final String t when t.contains(',') =>
-            t
-                .split(',')
-                .map((e) => e.trim().replaceAll(' ', '_'))
-                .where((e) => e.isNotEmpty)
-                .toList(),
-          final String t => t.split(' ').where((e) => e.isNotEmpty).toList(),
-          null => <String>[],
-        };
+        final tagList = rbTitleTags(tags);
 
         // The real extension is only on the post page. Pick one that matches the
         // media type so the grid can tell videos and gifs apart; downloads
@@ -443,6 +448,32 @@ GelbooruV2Posts parseRbPostsHtml(
     posts: posts,
     count: estimatedCount ?? posts.length,
   );
+}
+
+/// Tags from a thumbnail title. Titles are "tag one, tag two"; older pages
+/// used space separated tags. Quotes arrive as entities such as `&#039;`.
+List<String> rbTitleTags(String? title) {
+  final text = switch (title) {
+    null => '',
+    final t =>
+      t
+          .replaceAllMapped(
+            RegExp(r'&#(\d+);'),
+            (m) => String.fromCharCode(int.parse(m.group(1)!)),
+          )
+          .replaceAll('&quot;', '"')
+          .replaceAll('&lt;', '<')
+          .replaceAll('&gt;', '>')
+          .replaceAll('&amp;', '&'),
+  };
+
+  return text.contains(',')
+      ? text
+            .split(',')
+            .map((e) => e.trim().replaceAll(' ', '_'))
+            .where((e) => e.isNotEmpty)
+            .toList()
+      : text.split(' ').where((e) => e.isNotEmpty).toList();
 }
 
 const _rbVideoTags = {'webm', 'mp4', 'video', 'sound', 'has_audio'};

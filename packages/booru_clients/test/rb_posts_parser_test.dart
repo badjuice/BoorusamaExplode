@@ -72,6 +72,30 @@ void main() {
     });
   }
 
+  test('adds tags the sidebar cut off from the result thumbnail', () {
+    final html =
+        '<ul id="tag-sidebar">'
+        '${desktopTag('metadata', 'webm', 'webm', 900)}'
+        '${desktopTag('general', 'redhead', 'redhead', 3998)}'
+        '</ul>'
+        '${_thumb(7, 'aabb0000000000000000000000000007', 'redhead, saying don&amp;#039;t stop, webm, long hair')}';
+
+    final tags = parseRbTagsHtml(
+      Response(data: html, requestOptions: RequestOptions()),
+      {},
+    );
+
+    expect(
+      tags.map((t) => (t.name, t.type, t.count)),
+      [
+        ('webm', 5, 900),
+        ('redhead', 0, 3998),
+        ("saying_don't_stop", 0, null),
+        ('long_hair', 0, null),
+      ],
+    );
+  });
+
   for (final c in cases) {
     test('post ${c.id} gets a ${c.ext} file url and underscored tags', () {
       final post = posts.firstWhere((p) => p.id == c.id);
