@@ -1,3 +1,18 @@
+# 0.3.5 (2026-12-26)
+- Fixed: The download manager stopped updating while the notifications kept moving. Download events go through a one-at-a-time queue inside the downloader, and one event that never finished blocked every later one for the rest of the session: the manager, the logs and the saved download state all froze after the first event. A stuck event is now dropped after 20 seconds and logged, and events no longer wait on a helper isolate
+- Fixed: Large videos no longer get cut every 10 minutes. Realbooru sends about 100 kB/s per connection, so a 70 MB video takes 15 to 20 minutes, longer than Android lets a background job run; files over 10 MB now download as a foreground service
+- Changed: One notification for all downloads, with how many are done and failed, instead of one per file
+- Fixed: "Retry all" moves failed downloads to Pending right away, and stores that, so a crash before they start keeps them pending
+- Fixed: Saving the debug logs failed with a PathAccessException: Android only accepts images and videos in Pictures. Logs now go to Download/BoorusamaExplode
+- Added: The downloader's own warnings and errors appear in the debug logs under Download
+- Improved: Videos are saved to the video cache in 1 MB pieces as they play, so jumping back plays from the phone instead of downloading again. Only the parts you watch are fetched, one request per jump, and once every piece is in, the video plays from the cache next time. Pieces count toward the video cache limit
+- Added: A heart on the search results row saves the current tag search; it shows under Saved searches on the search page. Saved searches in the history list use the same heart instead of a star
+- Added: The favorite star shows on tags in the search bar and in the suggestions while typing
+- Fixed: [Realbooru] Posts with more than about 60 tags list all of them. The site's search sidebar, where the app reads tag types and counts, stops after about 60; the rest now come from the result itself, without a count
+- Fixed: [Realbooru] Tags with an apostrophe, such as saying_don't_stop, show the apostrophe instead of "&#039;"
+- Fixed: The What's New popup keeps its title and the holiday banner at the top while the list scrolls, with a visible scrollbar
+- Fixed: The layout picker shows all layouts in one list, with icons and names no longer overlapping
+
 # 0.3.4 (2026-12-26)
 - Added: Importing profiles asks whether to add them next to your current ones or replace them all; when adding, a site you already have is skipped. Before, an import always deleted every existing profile
 - Changed: Every feature is unlocked. The build no longer runs upstream's free tier, which allowed one bulk download at a time and one saved task, blocked pausing and resuming bulk downloads, and locked the custom home screen and theme colors behind a subscription this app can't sell
