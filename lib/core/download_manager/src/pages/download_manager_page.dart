@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
+import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -15,6 +16,12 @@ import 'package:share_plus/share_plus.dart';
 // Project imports:
 import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
+import '../../../configs/manage/providers.dart';
+import '../../../downloads/downloader/providers.dart';
+import '../../../posts/post/providers.dart';
+import '../../../posts/post/types.dart';
+import '../../../../foundation/filesystem.dart';
+import '../../../../foundation/platform.dart';
 import '../../../downloads/background/types.dart';
 import '../../../settings/providers.dart';
 import '../../../settings/routes.dart';
@@ -23,9 +30,12 @@ import '../../../widgets/widgets.dart';
 import '../../types.dart';
 import '../l10n.dart';
 import '../data/file_downloader_task_client.dart';
+import '../data/link_import.dart';
+import '../data/task_link_export.dart';
 import '../providers/download_task_updates_notifier.dart';
 import '../providers/internal_providers.dart';
 import '../widgets/download_selectable_item.dart';
+import '../widgets/import_links_dialog.dart';
 import '../widgets/retry_all_failed_button.dart';
 import '../widgets/simple_download_tile.dart';
 import 'downloaded_file_viewer.dart';
@@ -178,6 +188,21 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                     ),
                   ),
                   KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.ios_share),
+                    title: Text(context.t.download.export_tab_links),
+                    onTap: () => _exportLinks(context, [currentFilter]),
+                  ),
+                  KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.file_export),
+                    title: Text(context.t.download.export_all_links),
+                    onTap: () => _exportLinks(context, kFilterOptions),
+                  ),
+                  KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.file_open),
+                    title: Text(context.t.download.import_links),
+                    onTap: () => _importLinks(context),
+                  ),
+                  KurumiPopupMenuItem(
                     icon: const Icon(Symbols.done_all),
                     title: Text(context.t.download.clear_completed),
                     onTap: () => _clearWhere(
@@ -304,6 +329,151 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                 },
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _exportLinks(
+    BuildContext context,
+    List<DownloadFilter> filters,
+  ) async {
+    final strings = context.t.download;
+    final shareLabel = context.t.generic.action.share;
+    final sections = [
+      for (final f in filters)
+        (f, f.localize(context), ref.read(downloadTasksByFilterProvider(f))),
+    ];
+    final configs = ref.read(booruConfigProvider);
+
+    String? postLink(String siteUrl, int postId) {
+      final host = Uri.tryParse(siteUrl)?.host;
+      final config = configs
+          .where((c) => Uri.tryParse(c.url)?.host == host)
+          .firstOrNull;
+      if (config == null) return null;
+      return postLinkFromGenerator(
+        ref.read(postLinkGeneratorProvider(config.auth)),
+        postId,
+      );
+    }
+
+    final text = formatTaskLinks(sections, postLink);
+    final messenger = ScaffoldMessenger.of(context);
+    if (text.isEmpty) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings.nothing_to_export)),
+      );
+      return;
+    }
+
+    final fs = ref.read(appFileSystemProvider);
+    final stamp = DateTime.now()
+        .toIso8601String()
+        .replaceAll(RegExp('[^0-9]'), '')
+        .substring(0, 14);
+    final name = 'download_links_$stamp.txt';
+    final dirs = [
+      if (isAndroid()) '/storage/emulated/0/Download/BoorusamaExplode',
+      ?await fs.getDownloadPath(),
+      ?await fs.getTemporaryPath(),
+    ];
+
+    for (final dir in dirs) {
+      try {
+        if (!fs.directoryExistsSync(dir)) {
+          await fs.createDirectory(dir, recursive: true);
+        }
+        final path = '$dir/$name';
+        await fs.writeString(path, '$text\n');
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(strings.links_exported(path: path)),
+            action: SnackBarAction(
+              label: shareLabel,
+              onPressed: () => SharePlus.instance.share(
+                ShareParams(files: [XFile(path)]),
+              ),
+            ),
+          ),
+        );
+        return;
+      } catch (_) {
+        continue;
+      }
+    }
+
+    messenger.showSnackBar(SnackBar(content: Text(strings.export_failed)));
+  }
+
+  Future<void> _importLinks(BuildContext context) async {
+    final text = await showDialog<String>(
+      context: context,
+      builder: (_) => const ImportLinksDialog(),
+    );
+    if (text == null || !context.mounted) return;
+
+    final strings = context.t.download;
+    final messenger = ScaffoldMessenger.of(context);
+    final links = parsePostLinks(text);
+    final configs = ref.read(booruConfigProvider);
+    final pause = Duration(
+      milliseconds: ref.read(settingsProvider).bulkLookupDelayMs,
+    );
+
+    final byConfig = <BooruConfig, List<int>>{};
+    var noProfile = 0;
+    for (final link in links) {
+      final config = configs
+          .where((c) => Uri.tryParse(c.url)?.host.toLowerCase() == link.host)
+          .firstOrNull;
+      if (config == null) {
+        noProfile++;
+      } else {
+        (byConfig[config] ??= []).add(link.postId);
+      }
+    }
+
+    messenger.showSnackBar(
+      SnackBar(content: Text(strings.import_links_started(n: links.length))),
+    );
+
+    var queued = 0;
+    var notFound = 0;
+    for (final MapEntry(key: config, value: ids) in byConfig.entries) {
+      final repo = ref.read(postRepoProvider(config.search));
+      final posts = <Post>[];
+      for (final id in ids) {
+        final result = await repo.getPost(NumericPostId(id)).run();
+        switch (result.toNullable()) {
+          case final post?:
+            posts.add(post);
+          case null:
+            notFound++;
+        }
+        if (pause > Duration.zero) await Future<void>.delayed(pause);
+      }
+      if (posts.isEmpty) continue;
+
+      final params = ref.read(
+        downloadNotifierParamsProvider((config.auth, config.download)),
+      );
+      await ref
+          .read(downloadNotifierProvider(params).notifier)
+          .bulkDownload(
+            posts,
+          );
+      queued += posts.length;
+    }
+
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          strings.import_links_done(
+            queued: queued,
+            missing: notFound,
+            noProfile: noProfile,
           ),
         ),
       ),
@@ -474,7 +644,7 @@ class _CountPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        count > 999 ? '999+' : '$count',
+        NumberFormat.decimalPattern().format(count),
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 11,
