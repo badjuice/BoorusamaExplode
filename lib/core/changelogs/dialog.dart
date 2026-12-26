@@ -66,21 +66,16 @@ class ChangelogDialog extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Title and holiday banner stay pinned; only the entries scroll.
+            _Header(version: data.version),
+            const Divider(
+              thickness: 1,
+              height: 0,
+            ),
+            if (_isHolidaySeason()) const _HolidayBanner(),
             Flexible(
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Header(version: data.version),
-                    const Divider(
-                      thickness: 1,
-                      height: 0,
-                    ),
-                    if (_isHolidaySeason()) const _HolidayBanner(),
-                    _Content(data: data),
-                  ],
-                ),
+              child: _ScrollArea(
+                child: _Content(data: data),
               ),
             ),
             // Unlocked builds have no subscription to promote or thank for.
@@ -98,6 +93,38 @@ class ChangelogDialog extends ConsumerWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ScrollArea extends StatefulWidget {
+  const _ScrollArea({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ScrollArea> createState() => _ScrollAreaState();
+}
+
+class _ScrollAreaState extends State<_ScrollArea> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scrollbar(
+      controller: _controller,
+      thumbVisibility: true,
+      child: SingleChildScrollView(
+        controller: _controller,
+        padding: const EdgeInsets.only(right: 8),
+        child: widget.child,
       ),
     );
   }
@@ -167,19 +194,11 @@ class _Content extends StatelessWidget {
             ),
             _ => const SizedBox.shrink(),
           },
-          SingleChildScrollView(
-            child: Row(
-              children: [
-                Expanded(
-                  child: ChangeEntryList(
-                    entries: [
-                      for (final line in data.content.split('\n'))
-                        if (line.trim().isNotEmpty) ChangeEntry.parse(line),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          ChangeEntryList(
+            entries: [
+              for (final line in data.content.split('\n'))
+                if (line.trim().isNotEmpty) ChangeEntry.parse(line),
+            ],
           ),
         ],
       ),
