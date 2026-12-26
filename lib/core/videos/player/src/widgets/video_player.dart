@@ -17,6 +17,7 @@ import '../../../../../foundation/loggers.dart';
 import '../../../../../foundation/platform.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../images/booru_image.dart';
+import '../../../cache/providers.dart';
 import '../../../engines/providers.dart';
 import '../../../engines/types.dart';
 import '../providers/audio_interruption_provider.dart';
@@ -96,6 +97,7 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
   var _isPreparingSource = false;
   Timer? _cacheDelayTimer;
   String? _cachingUrl;
+  var _servedByProxy = false;
 
   VideoPlayerEngine get _resolvedEngine => VideoPlayerState.resolveVideoEngine(
     engine: widget.videoPlayerEngine,
@@ -425,20 +427,37 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
 
   /// Creates a VideoSource, preferring a valid cached file
   Future<VideoSource> _createVideoSource() async {
+    _servedByProxy = false;
     final cacheManager = widget.cacheManager;
     if (cacheManager == null) {
       return StreamingVideoSource(widget.url);
     }
 
     final cachedPath = await _getCachedVideoPath(cacheManager, widget.url);
+    if (cachedPath != null) {
+      return CachedVideoSource(filePath: cachedPath, originalUrl: widget.url);
+    }
 
-    return switch (cachedPath) {
-      null => StreamingVideoSource(widget.url),
-      final path => CachedVideoSource(
-        filePath: path,
-        originalUrl: widget.url,
-      ),
-    };
+    return await _proxiedSource() ?? StreamingVideoSource(widget.url);
+  }
+
+  /// Plays through the local proxy, which saves each piece the player reads
+  /// so seeking back doesn't download it again.
+  Future<VideoSource?> _proxiedSource() async {
+    final proxy = ref.read(videoRangeProxyProvider);
+    if (proxy == null) return null;
+
+    try {
+      final url = await proxy.register(widget.url, widget.headers);
+      _servedByProxy = true;
+      return StreamingVideoSource(url);
+    } catch (e) {
+      _log(
+        widget.logger?.warn,
+        'Playing without the piece cache: $e',
+      );
+      return null;
+    }
   }
 
   Future<String?> _getCachedVideoPath(
@@ -457,6 +476,9 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
   void _scheduleDelayedCaching() {
     final cacheManager = widget.cacheManager;
     if (cacheManager == null || _cachingUrl == widget.url) return;
+    // The proxy already saves what plays; a second full download would only
+    // add requests to the site.
+    if (_servedByProxy) return;
 
     _cacheDelayTimer?.cancel();
     _cachingUrl = widget.url;

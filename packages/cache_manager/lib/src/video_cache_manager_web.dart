@@ -124,6 +124,8 @@ class VideoCacheManager implements ImageCacheManager {
     await clearCache(cacheKey);
   }
 
+  Future<void> reserveSpace(int bytes) async {}
+
   @override
   Future<void> dispose() async {
     _memoryCache.clear();

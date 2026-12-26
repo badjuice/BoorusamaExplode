@@ -319,6 +319,10 @@ class VideoCacheManager implements ImageCacheManager {
     }
   }
 
+  /// Evicts the least recently used files until [bytes] more fit under the
+  /// cache limit.
+  Future<void> reserveSpace(int bytes) => _ensureSpaceAvailable(bytes);
+
   Future<void> _ensureSpaceAvailable(int spaceNeeded) async {
     if (maxTotalCacheSize == -1) {
       return;

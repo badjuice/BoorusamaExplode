@@ -5,9 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
 import '../../../foundation/filesystem.dart';
+import '../../../foundation/loggers.dart';
 import '../../../foundation/platform.dart';
 import '../../http/client/providers.dart';
 import '../../settings/providers.dart';
+import 'src/video_range_proxy.dart';
+
+export 'src/video_range_proxy.dart' show VideoRangeProxy;
 
 final videoCacheManagerProvider = Provider<VideoCacheManager?>(
   (ref) {
@@ -46,3 +50,16 @@ final videoCacheManagerProvider = Provider<VideoCacheManager?>(
     return manager;
   },
 );
+
+final videoRangeProxyProvider = Provider<VideoRangeProxy?>((ref) {
+  final cacheManager = ref.watch(videoCacheManagerProvider);
+  if (cacheManager == null) return null;
+
+  final proxy = VideoRangeProxy(
+    cacheManager: cacheManager,
+    logger: ref.watch(loggerProvider),
+  );
+  ref.onDispose(proxy.close);
+
+  return proxy;
+});
