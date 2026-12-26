@@ -298,7 +298,9 @@
       "opened": "Opened tags",
       "save": "Save search",
       "unsave": "Remove from saved searches",
-      "remove": "Remove from history"
+      "remove": "Remove from history",
+      "saved_toast": "Search saved. Find it under Saved searches on the search page",
+      "unsaved": "Removed from saved searches"
     },
     "trending": "Trending",
     "remove_all_selected": "Remove all selected tags",

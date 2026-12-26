@@ -115,9 +115,9 @@ extension on SearchHistorySection {
             visualDensity: VisualDensity.compact,
             tooltip: item.saved ? strings.unsave : strings.save,
             icon: Icon(
-              Symbols.star,
+              Symbols.favorite,
               fill: item.saved ? 1 : 0,
-              color: item.saved ? Colors.amber : null,
+              color: item.saved ? Colors.red : null,
             ),
             onPressed: () => toggle(item),
           ),

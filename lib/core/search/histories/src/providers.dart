@@ -16,6 +16,22 @@ final searchHistoryProvider =
       SearchHistoryNotifier.new,
     );
 
+/// The stored form of the search in [controller]: raw text when any tag is
+/// raw, otherwise a JSON list of tags.
+({String query, QueryType type})? historyQueryOf(
+  SelectedTagController controller,
+) {
+  if (controller.tags.any((e) => e.isRaw)) {
+    final raw = controller.rawTagsString;
+    return raw.trim().isEmpty ? null : (query: raw, type: QueryType.simple);
+  }
+
+  final queries = controller.tags.map((e) => e.originalTag).toList();
+  if (queries.isEmpty) return null;
+
+  return (query: jsonEncode(queries), type: QueryType.list);
+}
+
 class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
   @override
   Future<SearchHistoryState> build() async {
@@ -41,20 +57,27 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
     SelectedTagController controller, {
     HistorySource source = HistorySource.search,
   }) async {
-    final anyRaw = controller.tags.any((e) => e.isRaw);
+    if (historyQueryOf(controller) case (:final query, :final type)) {
+      await addHistory(query, queryType: type, source: source);
+    }
+  }
 
-    if (anyRaw) {
-      await addHistory(controller.rawTagsString, source: source);
-      return;
+  /// Saves the search in [controller], or unsaves it when it already is.
+  Future<void> toggleSavedFromController(
+    SelectedTagController controller,
+  ) async {
+    final key = historyQueryOf(controller);
+    if (key == null) return;
+
+    var current = await future;
+    if (current.find(key.query, key.type) == null) {
+      await addHistory(key.query, queryType: key.type);
+      current = await future;
     }
 
-    final queries = controller.tags.map((e) => e.originalTag).toList();
-
-    if (queries.isEmpty) return;
-
-    final json = jsonEncode(queries);
-
-    await addHistory(json, queryType: QueryType.list, source: source);
+    if (current.find(key.query, key.type) case final history?) {
+      await setSaved(history, !history.saved);
+    }
   }
 
   Future<void> addHistory(
@@ -155,6 +178,10 @@ class SearchHistoryState {
   final List<SearchHistory> histories;
   final List<SearchHistory> filteredHistories;
   final String currentQuery;
+
+  SearchHistory? find(String query, QueryType type) => histories
+      .where((h) => h.query == query && h.queryType == type)
+      .firstOrNull;
 
   SearchHistoryState copyWith({
     List<SearchHistory>? histories,
