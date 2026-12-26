@@ -29,6 +29,14 @@ import '../../../videos/player/types.dart';
 const kDefaultMaxConcurrentDownloads = 3;
 const kMaxConcurrentDownloadsLimit = 5;
 
+/// Post pages looked up at once while a bulk download prepares file links.
+const kDefaultBulkLookupWorkers = 2;
+const kMaxBulkLookupWorkers = 3;
+
+/// Wait after each post page lookup, in milliseconds.
+const kDefaultBulkLookupDelayMs = 500;
+const kBulkLookupDelayOptionsMs = [0, 500, 1000, 2000, 5000];
+
 class Settings extends Equatable {
   const Settings({
     required this.listing,
@@ -64,6 +72,9 @@ class Settings extends Equatable {
     required this.showErrorDetails,
     required this.maxConcurrentDownloads,
     required this.downloadsNewestFirst,
+    required this.maxDownloadsPerSite,
+    required this.bulkLookupWorkers,
+    required this.bulkLookupDelayMs,
     required this.downloadNotificationsEnabled,
     required this.downloadNetworkPolicy,
     this.downloadSidecarFormat = SidecarFormat.off,
@@ -152,6 +163,18 @@ class Settings extends Equatable {
         _ => kDefaultMaxConcurrentDownloads,
       },
       downloadsNewestFirst = json['downloadsNewestFirst'] ?? false,
+      maxDownloadsPerSite = switch (json['maxDownloadsPerSite']) {
+        final int n when n >= 1 => n.clamp(1, kMaxConcurrentDownloadsLimit),
+        _ => 0,
+      },
+      bulkLookupWorkers = switch (json['bulkLookupWorkers']) {
+        final int n when n >= 1 => n.clamp(1, kMaxBulkLookupWorkers),
+        _ => kDefaultBulkLookupWorkers,
+      },
+      bulkLookupDelayMs = switch (json['bulkLookupDelayMs']) {
+        final int n when kBulkLookupDelayOptionsMs.contains(n) => n,
+        _ => kDefaultBulkLookupDelayMs,
+      },
       swipeAreaToOpenSidebarPercentage =
           json['swipeAreaToOpenSidebarPercentage'] ?? 5,
       autoBackup = AutoBackupSettings.parse(json['autoBackup']),
@@ -223,6 +246,9 @@ class Settings extends Equatable {
     showErrorDetails: false,
     maxConcurrentDownloads: kDefaultMaxConcurrentDownloads,
     downloadsNewestFirst: false,
+    maxDownloadsPerSite: 0,
+    bulkLookupWorkers: kDefaultBulkLookupWorkers,
+    bulkLookupDelayMs: kDefaultBulkLookupDelayMs,
     downloadNotificationsEnabled: true,
     downloadNetworkPolicy: DownloadNetworkPolicy.defaultValue,
     volumeKeyViewerNavigation: false,
@@ -299,6 +325,16 @@ class Settings extends Equatable {
   /// Order of the download manager lists.
   final bool downloadsNewestFirst;
 
+  /// Files from one site downloading at the same time; 0 means only
+  /// [maxConcurrentDownloads] applies.
+  final int maxDownloadsPerSite;
+
+  /// Post pages looked up at once while preparing a bulk download.
+  final int bulkLookupWorkers;
+
+  /// Pause after each of those lookups, in milliseconds.
+  final int bulkLookupDelayMs;
+
   final bool downloadNotificationsEnabled;
   final SidecarFormat downloadSidecarFormat;
 
@@ -351,6 +387,9 @@ class Settings extends Equatable {
     bool? showErrorDetails,
     int? maxConcurrentDownloads,
     bool? downloadsNewestFirst,
+    int? maxDownloadsPerSite,
+    int? bulkLookupWorkers,
+    int? bulkLookupDelayMs,
     bool? downloadNotificationsEnabled,
     DownloadNetworkPolicy? downloadNetworkPolicy,
     SidecarFormat? downloadSidecarFormat,
@@ -411,6 +450,9 @@ class Settings extends Equatable {
     maxConcurrentDownloads:
         maxConcurrentDownloads ?? this.maxConcurrentDownloads,
     downloadsNewestFirst: downloadsNewestFirst ?? this.downloadsNewestFirst,
+    maxDownloadsPerSite: maxDownloadsPerSite ?? this.maxDownloadsPerSite,
+    bulkLookupWorkers: bulkLookupWorkers ?? this.bulkLookupWorkers,
+    bulkLookupDelayMs: bulkLookupDelayMs ?? this.bulkLookupDelayMs,
     downloadNotificationsEnabled:
         downloadNotificationsEnabled ?? this.downloadNotificationsEnabled,
     downloadNetworkPolicy: downloadNetworkPolicy ?? this.downloadNetworkPolicy,
@@ -465,6 +507,9 @@ class Settings extends Equatable {
       'showErrorDetails': showErrorDetails,
       'maxConcurrentDownloads': maxConcurrentDownloads,
       'downloadsNewestFirst': downloadsNewestFirst,
+      'maxDownloadsPerSite': maxDownloadsPerSite,
+      'bulkLookupWorkers': bulkLookupWorkers,
+      'bulkLookupDelayMs': bulkLookupDelayMs,
       'downloadNotificationsEnabled': downloadNotificationsEnabled,
       'downloadNetworkPolicy': downloadNetworkPolicy.toData(),
       'downloadSidecarFormat': downloadSidecarFormat.name,
@@ -513,6 +558,9 @@ class Settings extends Equatable {
     showErrorDetails,
     maxConcurrentDownloads,
     downloadsNewestFirst,
+    maxDownloadsPerSite,
+    bulkLookupWorkers,
+    bulkLookupDelayMs,
     downloadNotificationsEnabled,
     downloadNetworkPolicy,
     downloadSidecarFormat,

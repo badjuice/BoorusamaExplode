@@ -260,10 +260,10 @@ class _BackgroundDownloadRuntimeState
     ref
         .read(loggerProvider)
         .info('Download', 'backend configured androidCronet=true');
+    final settings = ref.read(settingsProvider);
     configureDownloader(
-      maxConcurrent: ref.read(
-        settingsProvider.select((s) => s.maxConcurrentDownloads),
-      ),
+      maxConcurrent: settings.maxConcurrentDownloads,
+      maxPerSite: settings.maxDownloadsPerSite,
     );
 
     downloadUpdates = FileDownloader().updates.listen(
@@ -351,8 +351,13 @@ class _BackgroundDownloadRuntimeState
   @override
   Widget build(BuildContext context) {
     ref.listen(
-      settingsProvider.select((s) => s.maxConcurrentDownloads),
-      (_, next) => configureDownloader(maxConcurrent: next),
+      settingsProvider.select(
+        (s) => (s.maxConcurrentDownloads, s.maxDownloadsPerSite),
+      ),
+      (_, next) => configureDownloader(
+        maxConcurrent: next.$1,
+        maxPerSite: next.$2,
+      ),
     );
     ref.listen(sidecarRecoveryProvider, (_, next) {
       if (next case AsyncError(:final error)) {
@@ -393,11 +398,14 @@ const kDownloadFreeSpaceMarginMb = 100;
 /// 10 minutes Android gives a background job and would be cut and resumed.
 const kForegroundDownloadMinMb = 10;
 
-void configureDownloader({required int maxConcurrent}) {
+void configureDownloader({required int maxConcurrent, int maxPerSite = 0}) {
   unawaited(
     FileDownloader().configure(
       globalConfig: [
-        (Config.holdingQueue, (maxConcurrent, null, null)),
+        (
+          Config.holdingQueue,
+          (maxConcurrent, maxPerSite > 0 ? maxPerSite : null, null),
+        ),
         (Config.checkAvailableSpace, kDownloadFreeSpaceMarginMb),
         (Config.runInForegroundIfFileLargerThan, kForegroundDownloadMinMb),
       ],

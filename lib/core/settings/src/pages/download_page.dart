@@ -39,6 +39,7 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
     final notifer = ref.watch(settingsNotifierProvider.notifier);
+    final strings = context.t.settings.download;
     final wifiDownloadConstraintSupported = ref.watch(
       wifiDownloadConstraintSupportedProvider,
     );
@@ -142,6 +143,42 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
             settings.copyWith(maxConcurrentDownloads: value),
           ),
           optionBuilder: (value) => Text('$value'),
+        ),
+        KurumiSettingsTile<int>(
+          title: Text(strings.max_per_site),
+          subtitle: Text(strings.max_per_site_description),
+          selectedOption: settings.maxDownloadsPerSite,
+          items: [
+            0,
+            for (var n = 1; n < settings.maxConcurrentDownloads; n++) n,
+          ],
+          onChanged: (value) => notifer.updateSettings(
+            settings.copyWith(maxDownloadsPerSite: value),
+          ),
+          optionBuilder: (value) =>
+              Text(value == 0 ? strings.same_as_total : '$value'),
+        ),
+        KurumiSettingsTile<int>(
+          title: Text(strings.lookup_workers),
+          subtitle: Text(strings.lookup_workers_description),
+          selectedOption: settings.bulkLookupWorkers,
+          items: [for (var n = 1; n <= kMaxBulkLookupWorkers; n++) n],
+          onChanged: (value) => notifer.updateSettings(
+            settings.copyWith(bulkLookupWorkers: value),
+          ),
+          optionBuilder: (value) => Text('$value'),
+        ),
+        KurumiSettingsTile<int>(
+          title: Text(strings.lookup_delay),
+          subtitle: Text(strings.lookup_delay_description),
+          selectedOption: settings.bulkLookupDelayMs,
+          items: kBulkLookupDelayOptionsMs,
+          onChanged: (value) => notifer.updateSettings(
+            settings.copyWith(bulkLookupDelayMs: value),
+          ),
+          optionBuilder: (value) => Text(
+            value == 0 ? strings.off : strings.seconds(n: value / 1000),
+          ),
         ),
         const SizedBox(height: 4),
         KurumiSwitchListTile(

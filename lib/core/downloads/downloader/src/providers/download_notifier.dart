@@ -23,6 +23,7 @@ import '../../../../posts/post/providers.dart';
 import '../../../../posts/post/types.dart';
 import '../../../../app.dart' show toastDurationProvider;
 import '../../../../router.dart';
+import '../../../../settings/providers.dart';
 import '../../../../settings/types.dart';
 import '../../../filename/types.dart';
 import '../../../history/providers.dart';
@@ -41,7 +42,6 @@ import 'download_location.dart';
 import 'download_network_policy_provider.dart';
 
 /// Posts whose file link is looked up at the same time in a bulk download.
-const kBulkPreparationWorkers = 2;
 
 final downloadNotifierProvider =
     NotifierProvider.family<DownloadNotifier, void, DownloadNotifierParams>(
@@ -228,15 +228,20 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
 
     // Sites like realbooru need a post page per file link; a few workers
     // overlap that wait without flooding the site with requests.
+    final settings = ref.read(settingsProvider);
+    final pause = Duration(milliseconds: settings.bulkLookupDelayMs);
     var next = 0;
     Future<void> worker() async {
       while (next < newPosts.length) {
         await prepare(next++);
+        if (pause > Duration.zero && next < newPosts.length) {
+          await Future<void>.delayed(pause);
+        }
       }
     }
 
     await Future.wait([
-      for (var w = 0; w < kBulkPreparationWorkers; w++) worker(),
+      for (var w = 0; w < settings.bulkLookupWorkers; w++) worker(),
     ]);
   }
 
