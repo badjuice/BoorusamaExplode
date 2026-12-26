@@ -1,16 +1,18 @@
 // Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/utils/flutter_utils.dart';
+import '../../../../tags/favorites/providers.dart';
 import '../../../../tags/tag/colors.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/types.dart';
 import '../pages/selected_tag_edit_dialog.dart';
 
-class SelectedTagChip extends StatelessWidget {
+class SelectedTagChip extends ConsumerWidget {
   const SelectedTagChip({
     required this.tagSearchItem,
     super.key,
@@ -23,10 +25,19 @@ class SelectedTagChip extends StatelessWidget {
   final void Function(String tag)? onUpdated;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final hasOperator = tagSearchItem.operator != FilterOperator.none;
     final hasMeta = tagSearchItem.metatag != null;
     final isRaw = tagSearchItem.isRaw;
+    final name = tagSearchItem.rawTag;
+    final favorite =
+        !isRaw &&
+        !hasMeta &&
+        ref.watch(
+          favoriteTagsProvider.select(
+            (tags) => tags.any((t) => t.name == name),
+          ),
+        );
 
     final colorScheme = Kurumi.themeOf(context).colorScheme;
     final tagColors = TagColors.fromBrightness(colorScheme.brightness);
@@ -89,6 +100,19 @@ class SelectedTagChip extends StatelessWidget {
                   },
                   style: TextStyle(
                     color: tagColors.copyright,
+                  ),
+                ),
+              if (favorite)
+                const WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: EdgeInsets.only(right: 3),
+                    child: Icon(
+                      Symbols.star,
+                      fill: 1,
+                      size: 14,
+                      color: Colors.amber,
+                    ),
                   ),
                 ),
               if (hasMeta)

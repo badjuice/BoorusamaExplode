@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../foundation/html.dart';
 import '../../configs/config/types.dart';
 import '../../tags/autocompletes/types.dart';
+import '../../tags/favorites/providers.dart';
 import '../../tags/metatag/providers.dart';
 import '../../tags/metatag/types.dart';
 import '../../tags/tag/providers.dart';
@@ -23,10 +25,12 @@ class TagSuggestionItem extends StatelessWidget {
     required this.showCount,
     required this.metatagExtractor,
     super.key,
+    this.favorite = false,
   });
 
   final ValueChanged<AutocompleteData> onItemTap;
   final AutocompleteData tag;
+  final bool favorite;
   final bool dense;
   final String currentQuery;
   final Color? textColor;
@@ -51,6 +55,16 @@ class TagSuggestionItem extends StatelessWidget {
         ),
         child: Row(
           children: [
+            if (favorite)
+              const Padding(
+                padding: EdgeInsets.only(right: 6),
+                child: Icon(
+                  Symbols.star,
+                  fill: 1,
+                  size: 16,
+                  color: Colors.amber,
+                ),
+              ),
             Expanded(
               child: _buildTitle(),
             ),
@@ -111,6 +125,11 @@ class DefaultTagSuggestionItem extends ConsumerWidget {
         ? ref.watch(tagColorProvider((config, category)))
         : null;
     final metatagExtractor = ref.watch(metatagExtractorProvider(config));
+    final favorite = ref.watch(
+      favoriteTagsProvider.select(
+        (tags) => tags.any((t) => t.name == tag.value),
+      ),
+    );
 
     return TagSuggestionItem(
       key: ValueKey(tag.value),
@@ -121,6 +140,7 @@ class DefaultTagSuggestionItem extends ConsumerWidget {
       currentQuery: currentQuery,
       textColor: color,
       metatagExtractor: metatagExtractor,
+      favorite: favorite,
     );
   }
 }
