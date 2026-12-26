@@ -339,7 +339,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     List<DownloadFilter> filters,
   ) async {
     final strings = context.t.download;
-    final shareLabel = context.t.generic.action.share;
+    final shareLabel = context.t.post.action.share;
     final sections = [
       for (final f in filters)
         (f, f.localize(context), ref.read(downloadTasksByFilterProvider(f))),
