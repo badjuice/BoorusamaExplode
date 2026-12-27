@@ -77,6 +77,32 @@ class _SearchSettingsPageState extends ConsumerState<SearchSettingsPage> {
             );
           },
         ),
+        KurumiSwitchListTile(
+          title: Text(
+            context
+                .t
+                .settings
+                .search
+                .search_bar
+                .scroll_behavior
+                .pin_results_bar,
+          ),
+          subtitle: Text(
+            context
+                .t
+                .settings
+                .search
+                .search_bar
+                .scroll_behavior
+                .pin_results_bar_description,
+          ),
+          value: settings.pinResultsBar,
+          onChanged: (value) {
+            notifer.updateSettings(
+              settings.copyWith(pinResultsBar: value),
+            );
+          },
+        ),
         KurumiSettingsTile(
           title: Text(
             context.t.settings.search.search_bar.position.search_bar_position,

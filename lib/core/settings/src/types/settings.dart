@@ -86,6 +86,7 @@ class Settings extends Equatable {
     required this.colors,
     required this.volumeKeyViewerNavigation,
     required this.searchBarScrollBehavior,
+    required this.pinResultsBar,
     required this.searchBarPosition,
     required this.hapticFeedbackLevel,
     required this.autoBackup,
@@ -151,6 +152,10 @@ class Settings extends Equatable {
       searchBarScrollBehavior = SearchBarScrollBehavior.parse(
         json['searchBarScrollBehavior'],
       ),
+      pinResultsBar = switch (json['pinResultsBar']) {
+        final bool value => value,
+        _ => true,
+      },
       searchBarPosition = SearchBarPosition.parse(
         json['searchBarPosition'],
       ),
@@ -260,6 +265,7 @@ class Settings extends Equatable {
     downloadNetworkPolicy: DownloadNetworkPolicy.defaultValue,
     volumeKeyViewerNavigation: false,
     searchBarScrollBehavior: SearchBarScrollBehavior.defaultValue,
+    pinResultsBar: true,
     searchBarPosition: SearchBarPosition.defaultValue,
     hapticFeedbackLevel: HapticFeedbackLevel.defaultValue,
     autoBackup: AutoBackupSettings.defaultValue,
@@ -360,6 +366,9 @@ class Settings extends Equatable {
 
   final SearchBarScrollBehavior searchBarScrollBehavior;
 
+  /// Whether the bar with the post count stays on screen while scrolling.
+  final bool pinResultsBar;
+
   final SearchBarPosition searchBarPosition;
 
   final HapticFeedbackLevel hapticFeedbackLevel;
@@ -414,6 +423,7 @@ class Settings extends Equatable {
     ColorSettings? colors,
     bool? volumeKeyViewerNavigation,
     SearchBarScrollBehavior? searchBarScrollBehavior,
+    bool? pinResultsBar,
     SearchBarPosition? searchBarPosition,
     HapticFeedbackLevel? hapticFeedbackLevel,
     AutoBackupSettings? autoBackup,
@@ -480,6 +490,7 @@ class Settings extends Equatable {
         volumeKeyViewerNavigation ?? this.volumeKeyViewerNavigation,
     searchBarScrollBehavior:
         searchBarScrollBehavior ?? this.searchBarScrollBehavior,
+    pinResultsBar: pinResultsBar ?? this.pinResultsBar,
     searchBarPosition: searchBarPosition ?? this.searchBarPosition,
     hapticFeedbackLevel: hapticFeedbackLevel ?? this.hapticFeedbackLevel,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -536,6 +547,7 @@ class Settings extends Equatable {
       'colors': colors?.toJson(),
       'volumeKeyViewerNavigation': volumeKeyViewerNavigation,
       'searchBarScrollBehavior': searchBarScrollBehavior.toData(),
+      'pinResultsBar': pinResultsBar,
       'searchBarPosition': searchBarPosition.toData(),
       'hapticFeedbackLevel': hapticFeedbackLevel.toData(),
       'autoBackup': autoBackup.toJson(),
@@ -589,6 +601,7 @@ class Settings extends Equatable {
     colors,
     volumeKeyViewerNavigation,
     searchBarScrollBehavior,
+    pinResultsBar,
     searchBarPosition,
     hapticFeedbackLevel,
     autoBackup,

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:anchor_ui/anchor_ui.dart';
 import 'package:auto_scrolling/auto_scrolling.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
@@ -20,6 +21,7 @@ import 'package:sliver_tools/sliver_tools.dart';
 import '../../../../../foundation/display.dart';
 import '../../../../../foundation/keyboard.dart';
 import '../../../../haptics/types.dart';
+import '../../../../settings/providers.dart';
 import '../../../../widgets/animated_footer.dart';
 import '../../../../widgets/default_selection_bar.dart';
 import '../../../../widgets/widgets.dart';
@@ -247,9 +249,14 @@ class _RawPostGridState<T extends Post> extends State<RawPostGrid<T>>
                               final multiSelect =
                                   _selectionModeController.isActive;
 
-                              return SliverOffstage(
-                                offstage: multiSelect,
-                                sliver: e,
+                              // Hidden but still taking its space, so the
+                              // posts don't move when selecting starts.
+                              return SliverIgnorePointer(
+                                ignoring: multiSelect,
+                                sliver: SliverOpacity(
+                                  opacity: multiSelect ? 0 : 1,
+                                  sliver: e,
+                                ),
                               );
                             },
                           ),
@@ -258,9 +265,7 @@ class _RawPostGridState<T extends Post> extends State<RawPostGrid<T>>
                         valueListenable: refreshing,
                         useFalseChildAsCache: true,
                         trueChild: const SliverSizedBox.shrink(),
-                        falseChild: SliverPinnedHeader(
-                          child: widget.gridHeader,
-                        ),
+                        falseChild: _GridHeader(child: widget.gridHeader),
                       ),
                       ConditionalValueListenableBuilder(
                         valueListenable: refreshing,
@@ -573,17 +578,20 @@ class _SelectionMode extends StatelessWidget {
       options: selectionOptions,
       scrollController: autoScrollController,
       child: Stack(
+        fit: StackFit.expand,
         children: [
-          Column(
-            children: [
-              if (header case final Widget header) header,
-              Expanded(
-                child: SelectionCanvas(
-                  child: child,
-                ),
-              ),
-            ],
+          SelectionCanvas(
+            child: child,
           ),
+          // Laid over the posts rather than above them, so showing it
+          // doesn't push the grid down.
+          if (header case final Widget header)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: header,
+            ),
           if (footer case final Widget footer)
             Positioned(
               left: 0,
@@ -652,6 +660,23 @@ class _CustomScrollViewState extends State<_CustomScrollView> {
         },
       ),
     );
+  }
+}
+
+class _GridHeader extends ConsumerWidget {
+  const _GridHeader({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pinned = ref.watch(
+      settingsProvider.select((value) => value.pinResultsBar),
+    );
+    return switch (pinned) {
+      true => SliverPinnedHeader(child: child),
+      false => SliverFloatingHeader(child: child),
+    };
   }
 }
 
