@@ -1,3 +1,16 @@
+# 0.3.10 (2026-12-27)
+- Fixed: Finished downloads stayed at "Enqueued" or "Pending" in the download manager and never showed up in Downloaded. When a stored download was still unfinished, the downloader's own bookkeeping took over the default group's updates, and none reached the download manager for the rest of the session. Updates now reach the manager as well
+- Fixed: Finished downloads could be put back to "Enqueued" by the 15-second check. It re-checks each download just before listing it, a late update can no longer undo a finish, and downloads the manager shows as unfinished are updated from the stored result
+- Fixed: Bulk downloads and link imports stuck at "getting the file link". A site answering "too many requests" stopped the lookups for the rest of the batch. All lookups for one site now share one queue, wait 15 s, 30 s, 1 min, up to 5 min when the site says it is busy, then try again. A post that still fails goes to Failed with the reason, and Retry looks it up again
+- Fixed: Files that were saved as a web page, such as a captcha page, instead of the image. Such a download now fails with "The site sent a web page instead of the file", the page is deleted, and Retry downloads it again
+- Changed: The verification screen waits 5 s before it shows, instead of 2 s, so checks that pass on their own stay hidden. Cloudflare's "server overloaded" page no longer counts as a captcha; the request waits and tries again instead
+- Changed: Every download runs as a foreground service with a progress notification, not only files over 10 MB, so phones that stop background apps don't cut them
+- Added: While posts wait for their file link, a "Getting file links" notification keeps the app running when you leave it
+- Added: Before an import or a bulk download of 10 or more posts, the app asks Android for unrestricted battery use, once per session. Settings > Download > Background shows whether it is on
+- Added: Files already in the download folder, named "<post number>_<hash>", are added to Downloaded at launch, so a lost download history no longer hides them or downloads them again. Settings > Download > Background > "Find downloaded files" runs it again
+- Fixed: A post whose file was deleted counts as not downloaded, so it can be downloaded again
+- Changed: The GitHub button at the bottom of Settings is larger
+
 # 0.3.9 (2026-12-27)
 - Fixed: Downloads that never started, or vanished from the download manager while their thumbnail still showed them as downloading. The manager only listed a download once the downloader's first update reached the app, so a lost update lost the download. Each download is now saved before it is handed to the downloader, and the 15-second check puts any saved download missing from the manager back in the list
 - Fixed: Importing a long links file queued only a few posts. Every post of a site was looked up one by one before any were queued. Sites are now looked up side by side, posts reach Pending in groups of 10 as they're found, and posts already downloaded are skipped without asking the site
