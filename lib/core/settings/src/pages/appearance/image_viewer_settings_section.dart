@@ -241,6 +241,38 @@ class ImageViewerSettingsSection extends ConsumerWidget {
           ),
         ),
         KurumiSettingsTile(
+          title: Text(context.t.settings.image_viewer.seek_bar_colors.title),
+          subtitle: Text(
+            context.t.settings.image_viewer.seek_bar_colors.description,
+          ),
+          selectedOption: viewer.seekBarColors,
+          items: SeekBarColors.values,
+          onChanged: (value) => onUpdate(
+            viewer.copyWith(seekBarColors: value),
+          ),
+          optionBuilder: (value) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ColorSwatch(color: value.loaded),
+              const SizedBox(width: 4),
+              _ColorSwatch(color: value.played),
+              const SizedBox(width: 8),
+              Text(switch (value) {
+                SeekBarColors.tealPurple =>
+                  context.t.settings.image_viewer.seek_bar_colors.teal_purple,
+                SeekBarColors.amberBlue =>
+                  context.t.settings.image_viewer.seek_bar_colors.amber_blue,
+                SeekBarColors.greyRed =>
+                  context.t.settings.image_viewer.seek_bar_colors.grey_red,
+                SeekBarColors.limeMagenta =>
+                  context.t.settings.image_viewer.seek_bar_colors.lime_magenta,
+                SeekBarColors.skyOrange =>
+                  context.t.settings.image_viewer.seek_bar_colors.sky_orange,
+              }),
+            ],
+          ),
+        ),
+        KurumiSettingsTile(
           title: Text(context.t.settings.image_viewer.resume_buffer),
           subtitle: Text(
             context.t.settings.image_viewer.resume_buffer_description,
@@ -337,3 +369,22 @@ List<int> getDoubleTapSeekDurationPossibleValues() => [
   30,
   60,
 ];
+
+class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 14,
+      height: 14,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(3),
+        border: Border.all(color: Colors.black26),
+      ),
+    );
+  }
+}

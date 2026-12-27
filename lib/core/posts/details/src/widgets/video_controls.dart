@@ -8,6 +8,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:video_player/video_player.dart' show DurationRange;
 
 // Project imports:
+import '../../../../settings/providers.dart';
 import '../../../../videos/cache/providers.dart';
 import '../../../../videos/player/providers.dart';
 import '../../../../videos/player/widgets.dart';
@@ -243,7 +244,9 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
         first: controller.currentPost,
         second: controller.videoProgress,
         builder: (context, post, progress) {
-          final colorScheme = Kurumi.themeOf(context).colorScheme;
+          final colors = ref.watch(
+            imageViewerSettingsProvider.select((s) => s.seekBarColors),
+          );
 
           return VideoProgressBar(
             duration: progress.duration,
@@ -268,9 +271,9 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
             handleHeight: 6,
             drawShadow: true,
             backgroundColor: Colors.white.withValues(alpha: 0.16),
-            playedColor: colorScheme.primary,
-            bufferedColor: Colors.white.withValues(alpha: 0.62),
-            handleColor: colorScheme.primary,
+            playedColor: colors.played,
+            bufferedColor: colors.loaded.withValues(alpha: 0.85),
+            handleColor: colors.played,
           );
         },
       ),

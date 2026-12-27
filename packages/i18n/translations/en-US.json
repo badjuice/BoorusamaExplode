@@ -493,7 +493,16 @@
       },
       "resume_buffer": "Wait before resuming a stalled video",
       "resume_buffer_description": "When a video runs out of data, keep it paused until this much more has loaded, so slow sites play in longer stretches",
-      "resume_buffer_off": "Off (player decides)"
+      "resume_buffer_off": "Off (player decides)",
+      "seek_bar_colors": {
+        "title": "Seek bar colours",
+        "description": "Colour of the loaded parts, then of the played line",
+        "teal_purple": "Teal and purple",
+        "amber_blue": "Amber and blue",
+        "grey_red": "Grey and red",
+        "lime_magenta": "Lime and magenta",
+        "sky_orange": "Sky blue and orange"
+      }
     },
     "language": {
       "language": "Language",

@@ -709,6 +709,7 @@ class ImageViewerSettings extends Equatable {
     required this.enableVideoCache,
     required this.doubleTapSeekDuration,
     this.resumeBufferSeconds = kDefaultResumeBufferSeconds,
+    this.seekBarColors = SeekBarColors.defaultValue,
   });
 
   ImageViewerSettings.fromJson(Map<String, dynamic> json)
@@ -738,7 +739,8 @@ class ImageViewerSettings extends Equatable {
       resumeBufferSeconds = switch (json['resumeBufferSeconds']) {
         final int v when kResumeBufferOptions.contains(v) => v,
         _ => kDefaultResumeBufferSeconds,
-      };
+      },
+      seekBarColors = SeekBarColors.parse(json['seekBarColors']);
 
   final PostDetailsSwipeMode swipeMode;
   final PostDetailsOverlayInitialState postDetailsOverlayInitialState;
@@ -755,6 +757,7 @@ class ImageViewerSettings extends Equatable {
   /// When a playing video runs out of data, it stays paused until this many
   /// seconds ahead have loaded. 0 leaves it to the player.
   final int resumeBufferSeconds;
+  final SeekBarColors seekBarColors;
 
   ImageViewerSettings copyWith({
     PostDetailsSwipeMode? swipeMode,
@@ -769,6 +772,7 @@ class ImageViewerSettings extends Equatable {
     bool? enableVideoCache,
     int? doubleTapSeekDuration,
     int? resumeBufferSeconds,
+    SeekBarColors? seekBarColors,
   }) {
     return ImageViewerSettings(
       swipeMode: swipeMode ?? this.swipeMode,
@@ -788,6 +792,7 @@ class ImageViewerSettings extends Equatable {
       doubleTapSeekDuration:
           doubleTapSeekDuration ?? this.doubleTapSeekDuration,
       resumeBufferSeconds: resumeBufferSeconds ?? this.resumeBufferSeconds,
+      seekBarColors: seekBarColors ?? this.seekBarColors,
     );
   }
 
@@ -804,6 +809,7 @@ class ImageViewerSettings extends Equatable {
     'enableVideoCache': enableVideoCache,
     'doubleTapSeekDuration': doubleTapSeekDuration,
     'resumeBufferSeconds': resumeBufferSeconds,
+    'seekBarColors': seekBarColors.toData(),
   };
 
   @override
@@ -820,6 +826,7 @@ class ImageViewerSettings extends Equatable {
     enableVideoCache,
     doubleTapSeekDuration,
     resumeBufferSeconds,
+    seekBarColors,
   ];
 }
 
