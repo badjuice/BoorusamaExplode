@@ -8,6 +8,7 @@ import 'package:kurumi/cupertino.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../../../foundation/filesystem.dart';
 import '../../../foundation/loggers.dart';
 import '../../../foundation/media_scanner.dart';
 import '../../../foundation/path.dart' as path;
@@ -23,6 +24,7 @@ import '../history/types.dart';
 import '../sidecar/data.dart';
 import '../sidecar/providers.dart';
 import 'download_event_log.dart';
+import 'download_reconciler.dart';
 import 'providers.dart';
 import 'types.dart';
 
@@ -44,6 +46,10 @@ class _BackgroundDownloadRuntimeState
   final _extensionRetries = <String, int>{};
 
   final _eventLog = DownloadEventLog();
+  final _reconciler = DownloadReconciler();
+  Timer? _reconcileTimer;
+  var _reconcileTicks = 0;
+  var _reconciling = false;
   late final Logger _logger = ref.read(loggerProvider);
   late StreamSubscription<TaskUpdate> downloadUpdates;
 
@@ -284,6 +290,55 @@ class _BackgroundDownloadRuntimeState
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => unawaited(_resumePendingLookups()),
     );
+    _reconcileTimer = Timer.periodic(
+      const Duration(seconds: 15),
+      (_) => unawaited(_reconcile()),
+    );
+  }
+
+  /// Downloads the app still shows as queued or running are checked against
+  /// the downloader and the disk, so a missed update can't leave them stuck.
+  Future<void> _reconcile() async {
+    if (_reconciling || !mounted) return;
+    if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    _reconciling = true;
+    try {
+      final records = await FileDownloader().database.allRecords();
+      final waiting = records.where(
+        (r) => !r.status.isFinalState && r.status != TaskStatus.paused,
+      );
+      if (waiting.isEmpty) return;
+
+      final active = await FileDownloader().allTasks(allGroups: true);
+      final fs = ref.read(appFileSystemProvider);
+      final settled = await _reconciler.settle(
+        records: waiting,
+        active: active,
+        fileExists: (task) async => fs.fileExistsSync(await task.filePath()),
+        interruptedMessage: kInterruptedDownloadMessage,
+      );
+      if (!mounted) return;
+
+      if (_reconcileTicks++ % 8 == 0 || settled.isNotEmpty) {
+        _logger.info(
+          'Download',
+          'Check: ${waiting.length} waiting, ${active.length} held by the '
+              'downloader, ${settled.length} settled. '
+              '${DownloaderDiagnostics.describe()}',
+        );
+      }
+      for (final r in settled) {
+        await FileDownloader().database.updateRecord(r);
+        if (!mounted) return;
+        await _update(TaskStatusUpdate(r.task, r.status, r.exception));
+      }
+    } catch (e) {
+      _logger.warn('Download', 'Download check failed: $e');
+    } finally {
+      _reconciling = false;
+    }
   }
 
   Future<void> _resumePendingLookups() async {
@@ -363,6 +418,7 @@ class _BackgroundDownloadRuntimeState
     // The stream is shared: resetting it here would cut off a runtime that
     // replaced this one and already subscribed.
     unawaited(downloadUpdates.cancel());
+    _reconcileTimer?.cancel();
     _attempts.clear();
     _logger.info(
       'Download',

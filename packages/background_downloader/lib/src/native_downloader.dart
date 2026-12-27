@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import 'base_downloader.dart';
 import 'chunk.dart';
+import 'diagnostics.dart';
 import 'exceptions.dart';
 import 'file_downloader.dart';
 import 'models.dart';
@@ -42,12 +43,36 @@ abstract base class NativeDownloader extends BaseDownloader {
     _jobQueue = SerialJobQueue(
       _handleBackgroundMessage,
       jobTimeout: const Duration(seconds: 20),
-      onTimeout: (call) => log.warning(
-        'Background message ${call.method} took over 20s; skipped so later '
-        'updates keep flowing',
-      ),
+      onTimeout: (call) {
+        DownloaderDiagnostics.nativeTimedOut++;
+        log.warning(
+          'Background message ${call.method} took over 20s; skipped so later '
+          'updates keep flowing',
+        );
+      },
     );
-    _backgroundChannel.setMethodCallHandler(_jobQueue.add);
+    _backgroundChannel.setMethodCallHandler(_receiveBackgroundMessage);
+    DownloaderDiagnostics.handlerAttached = true;
+  }
+
+  Future<dynamic> _receiveBackgroundMessage(MethodCall call) {
+    DownloaderDiagnostics
+      ..nativeReceived++
+      ..lastNativeMethod = call.method
+      ..lastNativeAt = DateTime.now()
+      ..queuedJobs = _jobQueue.length + 1;
+    return _jobQueue.add(call).then(
+      (result) {
+        DownloaderDiagnostics.nativeHandled++;
+        return result;
+      },
+      onError: (Object error, StackTrace stack) {
+        DownloaderDiagnostics
+          ..nativeFailed++
+          ..lastNativeError = '${call.method}: $error';
+        Error.throwWithStackTrace(error, stack);
+      },
+    );
   }
 
   /// Handles the background message

@@ -17,6 +17,9 @@ class SerialJobQueue<J, R> {
   final Queue<_Job<J, R>> _queue = Queue();
   bool _isProcessing = false;
 
+  /// Jobs waiting, not counting the one being processed.
+  int get length => _queue.length;
+
   /// Adds data to the queue and returns a Future that completes
   /// when this specific item has been processed.
   Future<R> add(J data) {

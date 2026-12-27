@@ -4,6 +4,7 @@
 library;
 
 export 'src/database.dart';
+export 'src/diagnostics.dart';
 export 'src/exceptions.dart';
 export 'src/file_downloader.dart';
 export 'src/models.dart';

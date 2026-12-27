@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Queue service that executes things on a queue, to ensure ordered execution
@@ -21,6 +22,24 @@ object QueueService {
     private const val minTaskIdDeletionDelay: Long = 2000L //ms
 
     private val backgroundPostQueue = Channel<BackgroundPost>(capacity = Channel.UNLIMITED)
+
+    // Counts for tracing where updates to Dart stop; logged every 25 posts.
+    private val posted = AtomicInteger()
+    private val replied = AtomicInteger()
+    private val rejected = AtomicInteger()
+    private val noChannel = AtomicInteger()
+
+    private fun logCounts(method: String, channel: Any?) {
+        val n = posted.get()
+        if (n <= 3 || n % 25 == 0) {
+            Log.i(
+                TaskRunner.TAG,
+                "bgPost #$n $method channel=${channel?.let { System.identityHashCode(it) }} " +
+                    "first=${channel != null && channel === BDPlugin.firstBackgroundChannel} " +
+                    "replied=${replied.get()} rejected=${rejected.get()} noChannel=${noChannel.get()}"
+            )
+        }
+    }
 
 
     /**
@@ -64,10 +83,17 @@ object QueueService {
                         }
                         val bgChannel = BDPlugin.backgroundChannel(taskId = bgPost.task.taskId)
                         if (bgChannel != null) {
+                            posted.incrementAndGet()
+                            logCounts(bgPost.method, bgChannel)
                             bgChannel.invokeMethod(
                                 bgPost.method, argList, FlutterBooleanResultHandler(success)
                             )
+                            scope.launch {
+                                if (success.await()) replied.incrementAndGet()
+                                else rejected.incrementAndGet()
+                            }
                         } else {
+                            noChannel.incrementAndGet()
                             Log.i(
                                 TaskRunner.TAG,
                                 "Could not post ${bgPost.method} to background channel"

@@ -10,6 +10,7 @@ import 'package:logging/logging.dart';
 
 import 'chunk.dart';
 import 'database.dart';
+import 'diagnostics.dart';
 import 'exceptions.dart';
 import 'file_downloader.dart';
 import 'models.dart';
@@ -1037,21 +1038,28 @@ abstract base class BaseDownloader {
       status: update.status,
       taskException: update.exception,
     );
+    if (!task.providesStatusUpdates) {
+      DownloaderDiagnostics.withoutUpdatesRequested++;
+    }
     if (task.providesStatusUpdates) {
       // handle the statusUpdate in order of priority:
       // handle [awaitTasks], otherwise try [groupStatusCallbacks],
       // otherwise try [updates] listener, otherwise log warning
       // for missing handler
       if (awaitTasks.containsKey(task)) {
+        DownloaderDiagnostics.toAwaitedTask++;
         _awaitTaskStatusCallback(update);
       } else {
         final taskStatusCallback = groupStatusCallbacks[task.group];
         if (taskStatusCallback != null) {
+          DownloaderDiagnostics.toGroupCallback++;
           taskStatusCallback(update);
         } else {
           if (updates.hasListener) {
+            DownloaderDiagnostics.toStream++;
             updates.add(update);
           } else {
+            DownloaderDiagnostics.withoutListener++;
             log.warning(
               'Requested status updates for task ${task.taskId} in '
               'group ${task.group} but no TaskStatusCallback '
@@ -1079,14 +1087,18 @@ abstract base class BaseDownloader {
         expectedFileSize: update.expectedFileSize,
       );
       if (awaitTasks.containsKey(task)) {
+        DownloaderDiagnostics.toAwaitedTask++;
         _awaitTaskProgressCallBack(update);
       } else {
         final taskProgressCallback = groupProgressCallbacks[task.group];
         if (taskProgressCallback != null) {
+          DownloaderDiagnostics.toGroupCallback++;
           taskProgressCallback(update);
         } else if (updates.hasListener) {
+          DownloaderDiagnostics.toStream++;
           updates.add(update);
         } else {
+          DownloaderDiagnostics.withoutListener++;
           log.warning(
             'Requested progress updates for task ${task.taskId} in '
             'group ${task.group} but no TaskProgressCallback '

@@ -616,6 +616,11 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
         if (firstBackgroundChannel == null) {
             firstBackgroundChannel = backgroundChannel
         }
+        Log.i(
+            TAG,
+            "Attached to engine: channel=${System.identityHashCode(backgroundChannel)} " +
+                "first=${System.identityHashCode(firstBackgroundChannel)}"
+        )
         channel = MethodChannel(
             flutterPluginBinding.binaryMessenger, "com.bbflight.background_downloader"
         )
@@ -652,6 +657,7 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
      * BackgroundChannel is set to null, and references to it removed if it no longer in use anywhere
      * */
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        Log.i(TAG, "Detached from engine: channel=${System.identityHashCode(backgroundChannel)}")
         mainScope.cancel()
         defaultScope.cancel()
         channel?.setMethodCallHandler(null)
