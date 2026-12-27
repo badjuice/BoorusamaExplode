@@ -60,6 +60,7 @@ class BooruVideo extends ConsumerStatefulWidget {
     this.shouldInitialize = true,
     this.audioFocusMode = VideoAudioFocusMode.defaultValue,
     this.resumeBufferSeconds = 0,
+    this.playRequested,
     @visibleForTesting this.playerDisposer,
   });
 
@@ -86,6 +87,10 @@ class BooruVideo extends ConsumerStatefulWidget {
   /// Seconds that must load ahead before a stalled video plays again; 0
   /// leaves resuming to the player.
   final int resumeBufferSeconds;
+
+  /// Whether the user wants the video playing. A stalled video held for
+  /// [resumeBufferSeconds] doesn't resume once this turns false.
+  final ValueListenable<bool>? playRequested;
   final PlayerDisposer? playerDisposer;
 
   @override
@@ -400,8 +405,11 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
         if (mounted) setState(() => _isBuffering = player.isBuffering);
       }
 
-      // Played again by the user, or the player was replaced.
-      if (player.isPlaying || !identical(_player, player) || _isDisposing) {
+      // Played or paused by the user, or the player was replaced.
+      if (player.isPlaying ||
+          widget.playRequested?.value == false ||
+          !identical(_player, player) ||
+          _isDisposing) {
         finish(resume: false);
         return;
       }
