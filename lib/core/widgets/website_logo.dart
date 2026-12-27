@@ -81,12 +81,40 @@ class WebsiteLogo extends ConsumerWidget {
     );
   }
 
+  /// The site's first letter on a colour taken from its name, so sites
+  /// without a usable favicon still look different from each other.
   Widget _buildFallback() {
-    return Card(
-      child: FaIcon(
-        FontAwesomeIcons.globe,
-        size: _calcFailedIconSize(size),
-        color: Colors.blue,
+    final host = switch (Uri.tryParse(url ?? '')?.host) {
+      final h? when h.isNotEmpty => h.replaceFirst(RegExp(r'^www\.'), ''),
+      _ => null,
+    };
+    if (host == null) {
+      return Card(
+        child: FaIcon(
+          FontAwesomeIcons.globe,
+          size: _calcFailedIconSize(size),
+          color: Colors.blue,
+        ),
+      );
+    }
+
+    final hue = (host.codeUnits.fold(0, (a, c) => a * 31 + c) % 360)
+        .toDouble();
+
+    return Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: HSLColor.fromAHSL(1, hue, 0.5, 0.42).toColor(),
+        borderRadius: BorderRadius.circular(size / 4),
+      ),
+      child: Text(
+        host[0].toUpperCase(),
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: size * 0.55,
+          fontWeight: FontWeight.w700,
+          height: 1,
+        ),
       ),
     );
   }
