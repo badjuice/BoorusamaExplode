@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // Project imports:
+import '../../../foundation/filesystem.dart';
 import '../../download_manager/providers.dart';
 import '../../download_manager/types.dart';
 import '../background/types.dart';
@@ -29,9 +30,25 @@ class DownloadHistoryNotifier extends AsyncNotifier<DownloadHistoryState> {
   @override
   Future<DownloadHistoryState> build() async {
     final repo = await ref.watch(downloadedPostRepoProvider.future);
-    final keys = await repo.getAllKeys();
+    final posts = await repo.getAll();
 
-    return DownloadHistoryState(downloaded: keys, pending: const {});
+    // A post whose file was deleted, or saved as something that had to be
+    // thrown away, is no longer downloaded and may be downloaded again.
+    AppFileSystem? fs;
+    bool onDisk(DownloadedPost post) => switch (post.filePath) {
+      final path? when path.isNotEmpty => (fs ??= ref.read(
+        appFileSystemProvider,
+      )).fileExistsSync(path),
+      _ => true,
+    };
+
+    return DownloadHistoryState(
+      downloaded: {
+        for (final post in posts)
+          if (onDisk(post)) post.key,
+      },
+      pending: const {},
+    );
   }
 
   Future<PostDownloadStatus> statusOf(DownloadedPostKey key) async =>
