@@ -394,9 +394,7 @@ class _LocalStorePersistentStorageExecutor {
 
   Future<List<TaskRecord>> retrieveAllTaskRecords() async {
     final jsonMaps = await retrieveAll(taskRecordsPath);
-    return jsonMaps.values
-        .map((e) => TaskRecord.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return _decodeEach(jsonMaps, taskRecordsPath, TaskRecord.fromJson);
   }
 
   Future<void> removeTaskRecord(String? taskId) =>
@@ -414,9 +412,7 @@ class _LocalStorePersistentStorageExecutor {
 
   Future<List<Task>> retrieveAllPausedTasks() async {
     final jsonMaps = await retrieveAll(pausedTasksPath);
-    return jsonMaps.values
-        .map((e) => Task.createFromJson(e as Map<String, dynamic>))
-        .toList();
+    return _decodeEach(jsonMaps, pausedTasksPath, Task.createFromJson);
   }
 
   Future<void> removePausedTask(String? taskId) =>
@@ -435,9 +431,7 @@ class _LocalStorePersistentStorageExecutor {
 
   Future<List<ResumeData>> retrieveAllResumeData() async {
     final jsonMaps = await retrieveAll(resumeDataPath);
-    return jsonMaps.values
-        .map((e) => ResumeData.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return _decodeEach(jsonMaps, resumeDataPath, ResumeData.fromJson);
   }
 
   Future<void> removeResumeData(String? taskId) =>
@@ -473,6 +467,30 @@ class _LocalStorePersistentStorageExecutor {
     } else {
       await _db.collection(collection).doc(identifier).delete();
     }
+  }
+
+  /// Decodes each document on its own, so one that can't be read (written
+  /// by another version, or cut short when the app was killed) is skipped
+  /// instead of making every other document in [collection] unreadable.
+  List<T> _decodeEach<T>(
+    Map<String, dynamic> jsonMaps,
+    String collection,
+    T Function(Map<String, dynamic>) decode,
+  ) {
+    final result = <T>[];
+    var skipped = 0;
+    for (final entry in jsonMaps.entries) {
+      try {
+        result.add(decode(entry.value as Map<String, dynamic>));
+      } catch (e) {
+        skipped++;
+        log.warning('Skipped unreadable ${entry.key} in $collection: $e');
+      }
+    }
+    if (skipped > 0) {
+      log.warning('Skipped $skipped unreadable documents in $collection');
+    }
+    return result;
   }
 
   /// Returns possibly modified id, safe for storing in the localStore

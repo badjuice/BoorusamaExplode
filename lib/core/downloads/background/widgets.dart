@@ -382,6 +382,14 @@ class _BackgroundDownloadRuntimeState
               TaskException(kInterruptedDownloadMessage),
             ),
       ];
+      ref
+          .read(loggerProvider)
+          .info(
+            'Download',
+            'Restored ${records.length} download records '
+                '(${active.length} held by the downloader, '
+                '${interrupted.length} interrupted)',
+          );
       final notifications = ref.read(downloadNotificationsProvider);
       for (final r in interrupted) {
         await FileDownloader().database.updateRecord(r);
