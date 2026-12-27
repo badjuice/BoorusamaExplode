@@ -1,4 +1,5 @@
 export 'src/widgets/default_multi_selection_actions.dart';
+export 'src/widgets/download_context_menu_tile.dart';
 export 'src/widgets/general_post_context_menu.dart';
 export 'src/widgets/post_grid.dart';
 export 'src/widgets/post_scope.dart';

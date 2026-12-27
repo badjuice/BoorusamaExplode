@@ -246,9 +246,15 @@ class KurumiContextMenuTile extends StatelessWidget {
     this.enabled = true,
     this.hideOnTap = true,
     this.destructive = false,
+    this.icon,
+    this.iconColor,
   });
 
   final String title;
+
+  /// Shown before the title, in the title's colour unless [iconColor] is set.
+  final IconData? icon;
+  final Color? iconColor;
   final VoidCallback? onTap;
   final bool enabled;
   final bool hideOnTap;
@@ -303,18 +309,36 @@ class KurumiContextMenuTile extends StatelessWidget {
                   color: highlighted ? colorScheme.primary : null,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: switch ((enabled, destructive, highlighted)) {
+                child: Builder(
+                  builder: (context) {
+                    final color = switch ((enabled, destructive, highlighted)) {
                       (false, _, _) => colorScheme.onSurface.withValues(
                         alpha: 0.38,
                       ),
                       (true, _, true) => colorScheme.onPrimary,
                       (true, true, false) => colorScheme.error,
                       (true, false, false) => colorScheme.onSurface,
-                    },
-                  ),
+                    };
+                    final text = Text(title, style: TextStyle(color: color));
+
+                    return switch (icon) {
+                      null => text,
+                      final icon => Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 20,
+                            color: enabled && !highlighted
+                                ? iconColor ?? color
+                                : color,
+                          ),
+                          const SizedBox(width: 12),
+                          Flexible(child: text),
+                        ],
+                      ),
+                    };
+                  },
                 ),
               ),
             ),

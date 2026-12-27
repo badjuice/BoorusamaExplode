@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -11,6 +12,7 @@ import '../../../../../core/bookmarks/types.dart';
 import '../../../../../core/configs/config/providers.dart';
 import '../../../../../core/downloads/downloader/providers.dart';
 import '../../../../../core/posts/favorites/widgets.dart';
+import '../../../../../core/posts/listing/widgets.dart';
 import '../../../../../core/posts/post/providers.dart';
 import '../../../../../core/router.dart';
 import '../../../../../core/tags/show/routes.dart';
@@ -52,9 +54,9 @@ class DanbooruPostContextMenu extends ConsumerWidget {
 
     return KurumiContextMenu(
       menuItemsBuilder: (context) => [
-        KurumiContextMenuTile(
-          title: context.t.download.download,
-          onTap: () {
+        DownloadContextMenuTile(
+          post: post,
+          onDownload: () {
             ref
                 .read(
                   downloadNotifierProvider(
@@ -71,6 +73,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
         ),
         if (!isBookmarked)
           KurumiContextMenuTile(
+            icon: Symbols.bookmark_add,
             title: context.t.post.detail.add_to_bookmark,
             enabled: !isBookmarkLoading,
             onTap: isBookmarkLoading
@@ -84,6 +87,8 @@ class DanbooruPostContextMenu extends ConsumerWidget {
           )
         else
           KurumiContextMenuTile(
+            icon: Symbols.bookmark_remove,
+            iconColor: Colors.amber,
             title: context.t.post.detail.remove_from_bookmark,
             enabled: !isBookmarkLoading,
             onTap: isBookmarkLoading
@@ -104,6 +109,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
           ),
         if (hasAccount)
           KurumiContextMenuTile(
+            icon: Symbols.folder_special,
             title: context.t.post.action.add_to_favorite_group,
             onTap: () {
               goToAddToFavoriteGroupSelectionPage(
@@ -115,6 +121,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
         const KurumiContextMenuDivider(),
         if (post.hasComment)
           KurumiContextMenuTile(
+            icon: Symbols.comment,
             title: context.t.post.action.view_comments,
             onTap: () {
               goToCommentPage(context, ref, post);
@@ -122,6 +129,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
           ),
         if (!loginDetails.hasStrictSFW)
           KurumiContextMenuTile(
+            icon: Symbols.open_in_browser,
             title: context.t.post.action.view_in_browser,
             onTap: () {
               launchExternalUrlString(
@@ -132,6 +140,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
           ),
         if (post.tags.isNotEmpty)
           KurumiContextMenuTile(
+            icon: Symbols.sell,
             title: context.t.post.action.view_tags,
             onTap: () {
               goToShowTaglistPage(
@@ -142,6 +151,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
             },
           ),
         KurumiContextMenuTile(
+          icon: Symbols.history,
           title: context.t.post.action.view_tag_history,
           onTap: () {
             goToPostVersionPage(ref, post);
@@ -150,6 +160,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
         const KurumiContextMenuDivider(),
         if (hasAccount)
           KurumiContextMenuTile(
+            icon: Symbols.edit,
             title: context.t.generic.action.edit,
             onTap: () {
               ref.danbooruEdit(post);
@@ -157,6 +168,7 @@ class DanbooruPostContextMenu extends ConsumerWidget {
           ),
         if (selectionModeController case final controller?)
           KurumiContextMenuTile(
+            icon: Symbols.check_box,
             title: context.t.generic.action.select,
             onTap: () {
               controller.enable(

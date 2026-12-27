@@ -157,8 +157,8 @@
       },
       "source_label": "Source",
       "related_posts": "Related posts",
-      "add_to_bookmark": "Add to bookmark",
-      "remove_from_bookmark": "Remove from bookmark",
+      "add_to_bookmark": "Add to bookmarks",
+      "remove_from_bookmark": "Remove from bookmarks",
       "widgets": {
         "toolbar": "Toolbar",
         "tags": "Tags",
@@ -230,7 +230,9 @@
       "copy_post_id": "Copy post ID",
       "failed_to_get_image_url": "Failed to get image URL",
       "failed_to_get_image_bytes": "Failed to get image bytes",
-      "failed_to_copy_image": "Failed to copy image: $e"
+      "failed_to_copy_image": "Failed to copy image: $e",
+      "add_to_favorites": "Add to favorites",
+      "remove_from_favorites": "Remove from favorites"
     }
   },
   "comment": {
@@ -905,7 +907,10 @@
     },
     "invalid_folder_name_error": "A folder cannot contain any of the following characters: ",
     "folder_select_warning": "The app can only download files inside public directories <b>({0})</b> for Android 11+. <br><br> Valid location examples:<br><b>[Internal]</b> /storage/emulated/0/Download <br><b>[SD card]</b> /storage/A1B2-C3D4/Download<br><br>Please choose another directory or create a new one if it doesn't exist. <br>This device's version is <b>{1}</b>.",
-    "storage_permission_explanation": "Storage permission is needed to store download files."
+    "storage_permission_explanation": "Storage permission is needed to store download files.",
+    "downloading_percent": "Downloading ($percent%)",
+    "waiting_to_download": "Waiting to download",
+    "download_again": "Download again"
   },
   "saved_search": {
     "saved_search": "Saved search",

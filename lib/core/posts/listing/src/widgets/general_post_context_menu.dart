@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
@@ -17,6 +18,7 @@ import '../../../../tags/show/routes.dart';
 import '../../../favorites/widgets.dart';
 import '../../../post/providers.dart';
 import '../../../post/types.dart';
+import 'download_context_menu_tile.dart';
 import 'post_grid_controller.dart';
 
 class GeneralPostContextMenu extends ConsumerWidget {
@@ -69,14 +71,13 @@ class GeneralPostContextMenu extends ConsumerWidget {
 
         return KurumiContextMenu(
           menuItemsBuilder: (context) => [
-            KurumiContextMenuTile(
-              title: context.t.download.download,
-              onTap: () {
-                downloadNotifier.download(post);
-              },
+            DownloadContextMenuTile(
+              post: post,
+              onDownload: () => downloadNotifier.download(post),
             ),
             if (!isBookmarked)
               KurumiContextMenuTile(
+                icon: Symbols.bookmark_add,
                 title: context.t.post.detail.add_to_bookmark,
                 enabled: !isBookmarkLoading,
                 onTap: isBookmarkLoading
@@ -90,6 +91,8 @@ class GeneralPostContextMenu extends ConsumerWidget {
               )
             else
               KurumiContextMenuTile(
+                icon: Symbols.bookmark_remove,
+                iconColor: Colors.amber,
                 title: context.t.post.detail.remove_from_bookmark,
                 enabled: !isBookmarkLoading,
                 onTap: isBookmarkLoading
@@ -110,6 +113,7 @@ class GeneralPostContextMenu extends ConsumerWidget {
             const KurumiContextMenuDivider(),
             if (commentPageBuilder != null && post.hasComment)
               KurumiContextMenuTile(
+                icon: Symbols.comment,
                 title: context.t.post.action.view_comments,
                 onTap: () {
                   goToCommentPage(context, ref, post);
@@ -117,6 +121,7 @@ class GeneralPostContextMenu extends ConsumerWidget {
               ),
             if (!loginDetails.hasStrictSFW)
               KurumiContextMenuTile(
+                icon: Symbols.open_in_browser,
                 title: context.t.post.action.view_in_browser,
                 onTap: () {
                   launchExternalUrlString(
@@ -126,6 +131,7 @@ class GeneralPostContextMenu extends ConsumerWidget {
                 },
               ),
             KurumiContextMenuTile(
+              icon: Symbols.sell,
               title: context.t.post.action.view_tags,
               onTap: () {
                 goToShowTaglistPage(
@@ -138,6 +144,7 @@ class GeneralPostContextMenu extends ConsumerWidget {
             const KurumiContextMenuDivider(),
             if (selectionModeController case final controller?)
               KurumiContextMenuTile(
+                icon: Symbols.check_box,
                 title: context.t.generic.action.select,
                 onTap: () {
                   controller.enable(

@@ -205,12 +205,14 @@ class _ContextMenu extends ConsumerWidget {
     return KurumiContextMenu(
       menuItemsBuilder: (_) => [
         KurumiContextMenuTile(
+          icon: Symbols.delete,
           title: context.t.bulk_downloads.actions.delete,
           onTap: () {
             ref.read(bulkDownloadProvider.notifier).deleteSession(session.id);
           },
         ),
         KurumiContextMenuTile(
+          icon: Symbols.content_copy,
           title: context.t.generic.action.copy_path,
           onTap: () => AppClipboard.copyWithDefaultToast(context, path),
         ),

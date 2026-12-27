@@ -363,6 +363,7 @@ class BookmarkContextMenu extends ConsumerWidget {
     return KurumiContextMenu(
       menuItemsBuilder: (context) => [
         KurumiContextMenuTile(
+          icon: Symbols.download,
           title: context.t.download.download,
           onTap: () => ref.bookmarks.downloadBookmarks(
             auth,
@@ -371,6 +372,7 @@ class BookmarkContextMenu extends ConsumerWidget {
           ),
         ),
         KurumiContextMenuTile(
+          icon: Symbols.bookmark_remove,
           title: context.t.post.detail.remove_from_bookmark,
           onTap: () => ref.bookmarks.removeBookmark(
             post.bookmark,
@@ -381,6 +383,7 @@ class BookmarkContextMenu extends ConsumerWidget {
         ),
         if (!loginDetails.hasStrictSFW)
           KurumiContextMenuTile(
+            icon: Symbols.open_in_browser,
             title: 'Open source in browser',
             onTap: () => launchExternalUrlString(
               post.bookmark.sourceUrl,
@@ -393,6 +396,7 @@ class BookmarkContextMenu extends ConsumerWidget {
                 case final builder?)
               if (post.toPaginationSnapshot() case final snapshot?)
                 KurumiContextMenuTile(
+                  icon: Symbols.restore,
                   title: "Restore this bookmark's session",
                   onTap: () {
                     showDialog(

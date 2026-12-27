@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../../core/bulk_downloads/routes.dart';
@@ -29,6 +30,7 @@ class SavedSearchContextMenu extends ConsumerWidget
         copyButton(context, tag),
         searchButton(ref, tag),
         KurumiContextMenuTile(
+          icon: Symbols.download,
           title: context.t.download.download,
           onTap: () {
             goToBulkDownloadPage(context, [tag], ref: ref);

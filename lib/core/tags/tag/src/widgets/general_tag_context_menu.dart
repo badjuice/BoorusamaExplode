@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../../foundation/clipboard.dart';
@@ -34,13 +35,9 @@ class GeneralTagContextMenu extends ConsumerWidget
       menuItemsBuilder: (_) => [
         copyButton(context, tag),
         searchButton(ref, tag),
+        favoriteButton(tag),
         KurumiContextMenuTile(
-          title: context.t.post.detail.add_to_favorites,
-          onTap: () {
-            ref.read(favoriteTagsProvider.notifier).add(tag);
-          },
-        ),
-        KurumiContextMenuTile(
+          icon: Symbols.block,
           title: context.t.tags.actions.add_to_blacklist_global,
           onTap: () {
             globalNotifier.addTagWithToast(context, tag);
@@ -48,6 +45,7 @@ class GeneralTagContextMenu extends ConsumerWidget
         ),
         if (hasUnreliableTagCounts(ref.watchConfigAuth.url))
           KurumiContextMenuTile(
+            icon: Symbols.calculate,
             title: context.t.tags.actions.count_exactly,
             onTap: () => _countExactly(context, ref),
           ),
@@ -89,7 +87,11 @@ extension on GeneralTagContextMenu {
 }
 
 mixin TagContextMenuItemsMixin {
+  Widget favoriteButton(String tag, {bool isRaw = false}) =>
+      _FavoriteTagTile(tag: tag, isRaw: isRaw);
+
   Widget copyButton(BuildContext context, String tag) => KurumiContextMenuTile(
+    icon: Symbols.content_copy,
     title: context.t.tags.actions.copy_single,
     onTap: () {
       AppClipboard.copyAndToast(
@@ -101,9 +103,39 @@ mixin TagContextMenuItemsMixin {
   );
 
   Widget searchButton(WidgetRef ref, String tag) => KurumiContextMenuTile(
+    icon: Symbols.search,
     title: ref.context.t.tags.actions.search_single,
     onTap: () {
       goToSearchPage(ref, tag: tag);
     },
   );
+}
+
+/// Adds the tag to the favorite tags, or offers to remove it once it is one.
+class _FavoriteTagTile extends ConsumerWidget {
+  const _FavoriteTagTile({required this.tag, required this.isRaw});
+
+  final String tag;
+  final bool isRaw;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isFavorite = ref.watch(
+      favoriteTagsProvider.select((tags) => tags.any((t) => t.name == tag)),
+    );
+    final notifier = ref.read(favoriteTagsProvider.notifier);
+
+    return isFavorite
+        ? KurumiContextMenuTile(
+            icon: Symbols.star,
+            iconColor: Colors.amber,
+            title: context.t.post.action.remove_from_favorites,
+            onTap: () => notifier.remove(tag),
+          )
+        : KurumiContextMenuTile(
+            icon: Symbols.star,
+            title: context.t.post.detail.add_to_favorites,
+            onTap: () => notifier.add(tag, isRaw: isRaw),
+          );
+  }
 }

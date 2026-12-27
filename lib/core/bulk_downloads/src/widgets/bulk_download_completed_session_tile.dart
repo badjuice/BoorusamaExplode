@@ -273,6 +273,7 @@ class _ContextMenu extends ConsumerWidget {
     return KurumiContextMenu(
       menuItemsBuilder: (_) => [
         KurumiContextMenuTile(
+          icon: Symbols.delete,
           title: context.t.bulk_downloads.actions.delete,
           onTap: () async {
             await ref
@@ -282,10 +283,12 @@ class _ContextMenu extends ConsumerWidget {
           },
         ),
         KurumiContextMenuTile(
+          icon: Symbols.content_copy,
           title: context.t.generic.action.copy_path,
           onTap: () => AppClipboard.copyWithDefaultToast(context, path),
         ),
         KurumiContextMenuTile(
+          icon: Symbols.note_add,
           title: context.t.bulk_downloads.templates.create,
           onTap: () async {
             final navigator = Navigator.of(context);

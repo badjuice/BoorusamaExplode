@@ -6,7 +6,6 @@ import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
-import '../../../../tags/favorites/providers.dart';
 import '../../../../tags/tag/widgets.dart';
 import '../../../selected_tags/tag_search_item.dart';
 import 'selected_tag_chip.dart';
@@ -169,12 +168,7 @@ class SelectedTagContextMenu extends ConsumerWidget
     return KurumiContextMenu(
       menuItemsBuilder: (_) => [
         copyButton(context, tag),
-        KurumiContextMenuTile(
-          title: context.t.post.detail.add_to_favorites,
-          onTap: () {
-            ref.read(favoriteTagsProvider.notifier).add(tag, isRaw: true);
-          },
-        ),
+        favoriteButton(tag, isRaw: true),
       ],
       child: child,
     );

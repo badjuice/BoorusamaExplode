@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../types/danbooru_upload_post.dart';
@@ -23,6 +24,7 @@ class DanbooruUploadPostContextMenu extends ConsumerWidget {
     return KurumiContextMenu(
       menuItemsBuilder: (context) => [
         KurumiContextMenuTile(
+          icon: Symbols.visibility_off,
           title: 'Hide upload',
           onTap: () => onVisibilityChanged(false),
         ),

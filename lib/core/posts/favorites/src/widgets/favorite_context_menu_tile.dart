@@ -1,13 +1,12 @@
 // Dart imports:
 import 'dart:async';
 
-// Flutter imports:
-import 'package:flutter/widgets.dart';
-
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
+import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 
 // Project imports:
 import '../../../../configs/config/providers.dart';
@@ -42,9 +41,11 @@ class FavoriteContextMenuTile extends ConsumerWidget {
     ref.watch(favoriteStatusLoaderProvider(params));
 
     return KurumiContextMenuTile(
+      icon: isFavorited ? Symbols.heart_minus : Symbols.favorite,
+      iconColor: isFavorited ? Colors.redAccent : null,
       title: isFavorited
-          ? context.t.post.action.unfavorite
-          : context.t.post.action.favorite,
+          ? context.t.post.action.remove_from_favorites
+          : context.t.post.action.add_to_favorites,
       enabled: isFaved != null,
       onTap: isFaved != null
           ? () {

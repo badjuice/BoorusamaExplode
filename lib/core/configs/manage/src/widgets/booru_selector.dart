@@ -275,6 +275,7 @@ mixin BooruSelectorActionMixin<T extends ConsumerStatefulWidget>
 
   List<Widget> menuItems(BooruConfig config, BooruConfigNotifier notifier) => [
     KurumiContextMenuTile(
+      icon: Symbols.edit,
       title: context.t.generic.action.edit,
       onTap: () => goToUpdateBooruConfigPage(
         ref,
@@ -282,10 +283,12 @@ mixin BooruSelectorActionMixin<T extends ConsumerStatefulWidget>
       ),
     ),
     KurumiContextMenuTile(
+      icon: Symbols.content_copy,
       title: context.t.generic.action.duplicate,
       onTap: () => notifier.duplicate(config: config),
     ),
     KurumiContextMenuTile(
+      icon: Symbols.delete,
       title: context.t.generic.action.delete,
       destructive: true,
       onTap: () {
