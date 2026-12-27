@@ -17,23 +17,33 @@ class BatteryExemptionNotifier extends AsyncNotifier<bool> {
   var _askedThisSession = false;
 
   @override
-  Future<bool> build() async => switch (isAndroid()) {
-    true => Permission.ignoreBatteryOptimizations.isGranted,
-    false => true,
-  };
+  Future<bool> build() async {
+    if (!isAndroid()) return true;
+    try {
+      return await Permission.ignoreBatteryOptimizations.isGranted;
+    } on Exception {
+      return false;
+    }
+  }
 
   /// Shows Android's dialog that exempts the app.
   Future<bool> request() async {
     if (!isAndroid()) return true;
-    final granted =
-        (await Permission.ignoreBatteryOptimizations.request()).isGranted;
-    state = AsyncData(granted);
-    return granted;
+    try {
+      final granted =
+          (await Permission.ignoreBatteryOptimizations.request()).isGranted;
+      state = AsyncData(granted);
+      return granted;
+    } on Exception {
+      return false;
+    }
   }
 
   /// Asks once per session, before a download that can run for a long time.
   Future<void> askBeforeLongDownload() async {
-    if (_askedThisSession || await future) return;
+    if (_askedThisSession) return;
+    final exempt = await future.catchError((Object _) => false);
+    if (exempt) return;
     _askedThisSession = true;
     await request();
   }

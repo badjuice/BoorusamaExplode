@@ -259,7 +259,10 @@ class _BackgroundSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.t.settings.download.background;
-    final exempt = ref.watch(batteryExemptionProvider).value ?? false;
+    final exempt = switch (ref.watch(batteryExemptionProvider)) {
+      AsyncData(:final value) => value,
+      _ => false,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
