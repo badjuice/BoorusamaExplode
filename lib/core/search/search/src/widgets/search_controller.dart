@@ -124,13 +124,18 @@ class SearchPageController extends ChangeNotifier {
     }
   }
 
+  /// Words separated by spaces become separate tags; booru tags use
+  /// underscores, so a space never belongs inside one. Quoted text stays
+  /// whole.
   void submit(String value) {
-    tagsController.addTag(
-      TagSearchItem.fromString(
-        value,
-        extractor: metatagExtractor,
-      ),
-    );
+    for (final word in splitSearchWords(value)) {
+      tagsController.addTag(
+        TagSearchItem.fromString(
+          word,
+          extractor: metatagExtractor,
+        ),
+      );
+    }
     textController.clear();
     changeState(SearchState.initial);
   }
@@ -197,3 +202,9 @@ class InheritedSearchPageController extends InheritedWidget {
     return oldWidget.controller != controller;
   }
 }
+
+/// Splits [value] on whitespace, keeping text inside double quotes together.
+List<String> splitSearchWords(String value) => [
+  for (final m in RegExp(r'(?:[^\s"]+|"[^"]*")+').allMatches(value))
+    m.group(0)!,
+];
