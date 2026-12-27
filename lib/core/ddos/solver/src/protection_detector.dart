@@ -49,10 +49,23 @@ class CloudflareDetector implements ProtectionDetector {
       return 1;
     }
 
+    // A 503 also comes from an overloaded site behind Cloudflare, whose
+    // error page carries the same footer; only real challenge markers count.
+    if (statusCode == 503 && !_challengeMarkers.any(bodyLower.contains)) {
+      return 0;
+    }
+
     final matchCount = _signatures.where(bodyLower.contains).length;
 
     return matchCount / _signatures.length;
   }
+
+  static const _challengeMarkers = <String>[
+    'cf_chl',
+    'jschl',
+    'challenges.cloudflare.com',
+    'challenge-platform',
+  ];
 
   @override
   double get confidenceThreshold => 0.3;

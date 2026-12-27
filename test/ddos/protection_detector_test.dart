@@ -76,6 +76,12 @@ void main() {
         shouldDetect: true,
       ),
       (
+        name: '503 overload page with only the Cloudflare footer',
+        statusCode: 503,
+        body: '<html><title>503 Service Temporarily Unavailable</title><footer>cloudflare Ray ID: abc</footer></html>',
+        shouldDetect: false,
+      ),
+      (
         name: '403 with unrelated error page',
         statusCode: 403,
         body: '<html>Access Denied</html>',
