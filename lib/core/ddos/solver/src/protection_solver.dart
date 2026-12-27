@@ -98,7 +98,7 @@ class RawSolver implements ProtectionSolver {
     this.pageEvaluator,
     this.clearanceCookieName,
     this.cookieRetriever,
-    this.revealDelay = const Duration(seconds: 8),
+    this.revealDelay = const Duration(seconds: 5),
     EmbeddedBrowserFactory? browserFactory,
   }) : browserFactory = browserFactory ?? FlutterEmbeddedBrowserFactory();
 

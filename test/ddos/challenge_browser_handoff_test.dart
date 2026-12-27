@@ -477,7 +477,7 @@ class _Harness {
             },
           ),
     );
-    for (var frame = 0; frame < 200 && result == null; frame++) {
+    for (var frame = 0; frame < 400 && result == null; frame++) {
       await tester.pump(const Duration(milliseconds: 16));
       if (find.byType(ProtectionOverlay).evaluate().isNotEmpty) {
         challengeShown = true;
