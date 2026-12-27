@@ -846,7 +846,7 @@ extension BooruConfigRepositoryX on BooruConfigRepository {
 String defaultProfileName(String url) =>
     switch (Uri.tryParse(url.trim())?.host) {
       final host? when host.isNotEmpty => host.replaceFirst(
-        RegExp('^www\\.'),
+        RegExp(r'^www\.'),
         '',
       ),
       _ => 'new profile',
