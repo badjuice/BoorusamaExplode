@@ -195,7 +195,7 @@ class _ProgressBarPainter extends CustomPainter {
   bool shouldRepaint(_ProgressBarPainter oldDelegate) {
     return oldDelegate.position != position ||
         oldDelegate.duration != duration ||
-        oldDelegate.buffered != buffered ||
+        !_sameRanges(oldDelegate.buffered, buffered) ||
         oldDelegate.barHeight != barHeight ||
         oldDelegate.handleHeight != handleHeight ||
         oldDelegate.drawShadow != drawShadow ||
@@ -241,11 +241,15 @@ class _ProgressBarPainter extends CustomPainter {
         Paint()..color = bufferedColor,
       );
     }
+    // The played part is a thinner line through the middle of the bar, so
+    // the loaded parts stay visible above and below it.
+    final playedHeight = barHeight * 0.5;
+    final playedOffset = baseOffset + (barHeight - playedHeight) / 2;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromPoints(
-          Offset(0, baseOffset),
-          Offset(playedPart, baseOffset + barHeight),
+          Offset(0, playedOffset),
+          Offset(playedPart, playedOffset + playedHeight),
         ),
         barRadius,
       ),
@@ -271,4 +275,12 @@ class _ProgressBarPainter extends CustomPainter {
       );
     }
   }
+}
+
+bool _sameRanges(List<DurationRange> a, List<DurationRange> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i].start != b[i].start || a[i].end != b[i].end) return false;
+  }
+  return true;
 }

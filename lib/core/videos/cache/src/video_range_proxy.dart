@@ -60,6 +60,44 @@ class VideoRangeProxy {
     return server;
   }();
 
+  final _savedRuns = <String, (DateTime, List<(double, double)>)>{};
+
+  /// Parts of [url] saved on disk, as start and end fractions of the file.
+  /// Checked at most every two seconds, since each check reads file sizes.
+  List<(double, double)> savedFractions(String url) {
+    final key = cacheManager.generateCacheKey(url);
+    final store = _sources[key]?.store;
+    if (store == null || store.totalSize <= 0) return const [];
+
+    final now = DateTime.now();
+    if (_savedRuns[key] case (final at, final runs)
+        when now.difference(at) < const Duration(seconds: 2)) {
+      return runs;
+    }
+
+    double fraction(int chunk) => chunk >= store.chunkCount
+        ? 1
+        : store.chunkStart(chunk) / store.totalSize;
+
+    final runs = <(double, double)>[];
+    int? start;
+    for (var i = 0; i < store.chunkCount; i++) {
+      switch ((store.has(i), start)) {
+        case (true, null):
+          start = i;
+        case (false, final s?):
+          runs.add((fraction(s), fraction(i)));
+          start = null;
+        default:
+          break;
+      }
+    }
+    if (start case final s?) runs.add((fraction(s), 1));
+
+    _savedRuns[key] = (now, runs);
+    return runs;
+  }
+
   /// Returns the local URL to play [url] through.
   Future<String> register(String url, Map<String, String>? headers) async {
     final server = await _start();

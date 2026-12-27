@@ -1565,7 +1565,9 @@
     "current_video_quality_disclaimer": "This section only applies to the current video. For all videos, go to <a href=\"booru-profiles\">$video_profile_path</a>.",
     "speed": {
       "normal": "Normal"
-    }
+    },
+    "show_skip": "Show skip buttons",
+    "hide_skip": "Hide skip buttons"
   },
   "cache": {
     "image": {

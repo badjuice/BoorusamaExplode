@@ -1,11 +1,14 @@
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
+import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:video_player/video_player.dart' show DurationRange;
 
 // Project imports:
+import '../../../../videos/cache/providers.dart';
 import '../../../../videos/player/providers.dart';
 import '../../../../videos/player/widgets.dart';
 import '../../../../widgets/widgets.dart';
@@ -164,11 +167,15 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          children: [
-            const Spacer(),
-            if (constraints.maxWidth < _kMinWidth) ...rightControls,
-          ],
+        SizedBox(
+          height: 36,
+          child: Row(
+            children: [
+              const SizedBox(width: 4),
+              Expanded(child: _SkipControls(controller: controller)),
+              if (constraints.maxWidth < _kMinWidth) ...rightControls,
+            ],
+          ),
         ),
         const SizedBox(height: 4),
         Row(
@@ -178,7 +185,7 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
             _buildLeftTime(),
             const SizedBox(width: 4),
             Expanded(
-              child: _buildBar(),
+              child: _buildBar(ref),
             ),
             const SizedBox(width: 4),
             _buildRightTime(),
@@ -228,7 +235,7 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
     );
   }
 
-  Widget _buildBar() {
+  Widget _buildBar(WidgetRef ref) {
     return Container(
       color: Colors.transparent,
       height: 28,
@@ -241,10 +248,15 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
           return VideoProgressBar(
             duration: progress.duration,
             position: progress.position,
-            buffered: [
-              if (progress.buffered > Duration.zero)
-                DurationRange(Duration.zero, progress.buffered),
-            ],
+            buffered: loadedRanges(
+              duration: progress.duration,
+              buffered: progress.buffered,
+              saved:
+                  ref.watch(videoRangeProxyProvider)?.savedFractions(
+                    post.videoUrl,
+                  ) ??
+                  const [],
+            ),
             onDragStart: () {
               controller.pauseVideo(post.id);
             },
@@ -252,12 +264,12 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
               controller.playVideo(post.id);
             },
             seekTo: (position) => controller.onVideoSeekTo(position, post.id),
-            barHeight: 3,
+            barHeight: 5,
             handleHeight: 6,
             drawShadow: true,
-            backgroundColor: colorScheme.hintColor.withValues(alpha: 0.2),
+            backgroundColor: Colors.white.withValues(alpha: 0.16),
             playedColor: colorScheme.primary,
-            bufferedColor: colorScheme.hintColor,
+            bufferedColor: Colors.white.withValues(alpha: 0.62),
             handleColor: colorScheme.primary,
           );
         },
@@ -301,6 +313,95 @@ class VideoTimeText extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// What the seek bar shows as loaded: the player's buffer plus the pieces
+/// already saved on disk, which map to time by their share of the file.
+List<DurationRange> loadedRanges({
+  required Duration duration,
+  required Duration buffered,
+  required List<(double, double)> saved,
+}) {
+  if (duration <= Duration.zero) return const [];
+  return [
+    if (buffered > Duration.zero) DurationRange(Duration.zero, buffered),
+    for (final (start, end) in saved)
+      DurationRange(duration * start, duration * end),
+  ];
+}
+
+const _kSkipSteps = [-30, -10, -5, 5, 10, 30];
+
+/// A button that unfolds jumps of 5, 10 and 30 seconds in both directions.
+/// They fill the row the button sits on, so opening them moves nothing.
+class _SkipControls<T extends Post> extends StatefulWidget {
+  const _SkipControls({required this.controller});
+
+  final PostDetailsController<T> controller;
+
+  @override
+  State<_SkipControls<T>> createState() => _SkipControlsState<T>();
+}
+
+class _SkipControlsState<T extends Post> extends State<_SkipControls<T>> {
+  var _open = false;
+
+  void _skip(int seconds) {
+    final controller = widget.controller;
+    final progress = controller.videoProgress.value;
+    final amount = Duration(seconds: seconds.abs());
+    controller.onVideoSeekTo(
+      seconds > 0
+          ? progress.seekForward(amount)
+          : progress.seekBackward(amount),
+      controller.currentPost.value.id,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.t.video_player;
+
+    return Row(
+      children: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          tooltip: _open ? strings.hide_skip : strings.show_skip,
+          icon: Icon(_open ? Symbols.close : Symbols.fast_forward),
+          onPressed: () => setState(() => _open = !_open),
+        ),
+        if (_open)
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final step in _kSkipSteps)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                      ),
+                      onPressed: () => _skip(step),
+                      icon: Icon(
+                        step < 0 ? Symbols.fast_rewind : Symbols.fast_forward,
+                        size: 16,
+                      ),
+                      label: Text(
+                        step < 0 ? '−${-step}s' : '+${step}s',
+                        style: const TextStyle(
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
