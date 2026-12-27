@@ -34,11 +34,9 @@ class DownloadHistoryNotifier extends AsyncNotifier<DownloadHistoryState> {
 
     // A post whose file was deleted, or saved as something that had to be
     // thrown away, is no longer downloaded and may be downloaded again.
-    AppFileSystem? fs;
+    late final fs = ref.read(appFileSystemProvider);
     bool onDisk(DownloadedPost post) => switch (post.filePath) {
-      final path? when path.isNotEmpty => (fs ??= ref.read(
-        appFileSystemProvider,
-      )).fileExistsSync(path),
+      final path? when path.isNotEmpty => fs.fileExistsSync(path),
       _ => true,
     };
 
