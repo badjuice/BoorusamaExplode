@@ -111,6 +111,17 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             Collections.synchronizedMap(mutableMapOf<String, String>()) // for localization
         var firstBackgroundChannel: MethodChannel? = null
         var bgChannelByTaskId = Collections.synchronizedMap(mutableMapOf<String, MethodChannel>())
+
+        /**
+         * Background channels of engines whose Dart side has a screen and
+         * listens for updates, most recent last. Updates go to the newest
+         * one, so a headless engine started later (a notification action,
+         * another plugin's worker) can't take them over, and an engine that
+         * attached while the app was closed doesn't keep them after the app
+         * opens again.
+         */
+        val listenerChannels: MutableList<MethodChannel> =
+            Collections.synchronizedList(mutableListOf())
         var flutterEngineByTaskId =
             Collections.synchronizedMap(mutableMapOf<String, FlutterEngine>())
         var requireWifi = RequireWiFi.asSetByTask // global setting
@@ -587,7 +598,8 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
             plugin: BDPlugin? = null,
             taskId: String = "bgd_non_existent_id"
         ): MethodChannel? {
-            return plugin?.backgroundChannel ?: bgChannelByTaskId[taskId] ?: firstBackgroundChannel
+            return listenerChannels.lastOrNull() ?: plugin?.backgroundChannel
+                ?: bgChannelByTaskId[taskId] ?: firstBackgroundChannel
         }
     }
 
@@ -664,11 +676,28 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
         channel = null
         bgChannelByTaskId =
             bgChannelByTaskId.filter { it.value != backgroundChannel } as MutableMap
+        backgroundChannel?.let { listenerChannels.remove(it) }
+        // A new engine can attach before the old one detaches (the app is
+        // reopened while its old screen is still closing); hand the fallback
+        // to a live engine instead of leaving updates with nowhere to go.
         if (firstBackgroundChannel == backgroundChannel) {
-            firstBackgroundChannel = null
+            firstBackgroundChannel = listenerChannels.lastOrNull()
         }
         backgroundChannel = null
         binaryMessenger = null
+    }
+
+    /** Makes this engine the one that receives status and progress updates */
+    private fun methodRegisterListener(): Boolean {
+        val bg = backgroundChannel ?: return false
+        listenerChannels.remove(bg)
+        listenerChannels.add(bg)
+        Log.i(
+            TAG,
+            "Listener registered: channel=${System.identityHashCode(bg)} " +
+                "listeners=${listenerChannels.size}"
+        )
+        return true
     }
 
     /** Processes the methodCall coming from Dart */
@@ -679,6 +708,7 @@ class BDPlugin : FlutterPlugin, MethodCallHandler, ActivityAware,
                     "enqueue" -> methodEnqueue(call)
                     "enqueueAll" -> methodEnqueueAll(call)
                     "reset" -> methodReset(call)
+                    "registerListener" -> methodRegisterListener()
                     "allTasks" -> methodAllTasks(call)
                     "cancelTasksWithIds" -> methodCancelTasksWithIds(call)
                     "killTaskWithId" -> methodKillTaskWithId(call)

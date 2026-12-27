@@ -19,6 +19,7 @@ class DownloaderDiagnostics {
   static var withoutUpdatesRequested = 0;
 
   static bool handlerAttached = false;
+  static bool listenerRegistered = false;
 
   static String describe() {
     final last = switch (lastNativeAt) {
@@ -30,6 +31,7 @@ class DownloaderDiagnostics {
       null => '',
     };
     return 'handler=${handlerAttached ? 'on' : 'off'} '
+        'listener=${listenerRegistered ? 'yes' : 'no'} '
         'native received=$nativeReceived handled=$nativeHandled '
         'failed=$nativeFailed timedOut=$nativeTimedOut queued=$queuedJobs'
         '$last$error; emitted stream=$toStream callback=$toGroupCallback '

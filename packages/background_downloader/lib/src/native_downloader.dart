@@ -53,6 +53,16 @@ abstract base class NativeDownloader extends BaseDownloader {
     );
     _backgroundChannel.setMethodCallHandler(_receiveBackgroundMessage);
     DownloaderDiagnostics.handlerAttached = true;
+    // Only an engine with a screen claims the updates; a headless one (such
+    // as a notification action's) would take them from the app.
+    if (PlatformDispatcher.instance.implicitView != null) {
+      try {
+        DownloaderDiagnostics.listenerRegistered =
+            await methodChannel.invokeMethod<bool>('registerListener') ?? false;
+      } catch (e) {
+        log.warning('Could not register as the update listener: $e');
+      }
+    }
   }
 
   Future<dynamic> _receiveBackgroundMessage(MethodCall call) {
