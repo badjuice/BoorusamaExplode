@@ -59,6 +59,7 @@ class BooruVideo extends ConsumerStatefulWidget {
     this.fileSize,
     this.shouldInitialize = true,
     this.audioFocusMode = VideoAudioFocusMode.defaultValue,
+    this.resumeBufferSeconds = 0,
     @visibleForTesting this.playerDisposer,
   });
 
@@ -81,6 +82,10 @@ class BooruVideo extends ConsumerStatefulWidget {
   final CacheDelayCallback? cacheDelay;
   final bool shouldInitialize;
   final VideoAudioFocusMode audioFocusMode;
+
+  /// Seconds that must load ahead before a stalled video plays again; 0
+  /// leaves resuming to the player.
+  final int resumeBufferSeconds;
   final PlayerDisposer? playerDisposer;
 
   @override
@@ -98,6 +103,7 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
   Timer? _cacheDelayTimer;
   String? _cachingUrl;
   var _servedByProxy = false;
+  Timer? _holdTimer;
 
   VideoPlayerEngine get _resolvedEngine => VideoPlayerState.resolveVideoEngine(
     engine: widget.videoPlayerEngine,
@@ -324,9 +330,10 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
       );
       _bufferingSubscription?.cancel().ignore();
       _bufferingSubscription = player.bufferingStream.listen((buffering) {
+        if (buffering) _holdUntilBuffered(player);
         if (mounted) {
           setState(() {
-            _isBuffering = buffering;
+            _isBuffering = buffering || _holdTimer != null;
           });
         }
       });
@@ -369,9 +376,54 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
     }
   }
 
+  /// Pauses a video that stalled mid-play and resumes it once
+  /// [BooruVideo.resumeBufferSeconds] have loaded ahead, the file has loaded
+  /// to the end, or four times that long has passed (some engines don't
+  /// report what they loaded).
+  void _holdUntilBuffered(BooruPlayer player) {
+    final seconds = widget.resumeBufferSeconds;
+    if (seconds <= 0 || _holdTimer != null) return;
+    if (!player.hasPlayedOnce || !player.isPlaying) return;
+
+    final target = Duration(seconds: seconds);
+    final started = DateTime.now();
+    unawaited(player.pause());
+    _log(widget.logger?.debug, 'Stalled; waiting for ${seconds}s to load');
+
+    _holdTimer = Timer.periodic(const Duration(milliseconds: 250), (timer) {
+      void finish({required bool resume}) {
+        timer.cancel();
+        _holdTimer = null;
+        if (resume && identical(_player, player) && !_isDisposing) {
+          unawaited(player.play());
+        }
+        if (mounted) setState(() => _isBuffering = player.isBuffering);
+      }
+
+      // Played again by the user, or the player was replaced.
+      if (player.isPlaying || !identical(_player, player) || _isDisposing) {
+        finish(resume: false);
+        return;
+      }
+
+      final ahead = player.bufferedPosition - player.position;
+      final loadedToEnd =
+          player.duration > Duration.zero &&
+          player.bufferedPosition >=
+              player.duration - const Duration(milliseconds: 300);
+      final waited = DateTime.now().difference(started);
+
+      if (ahead >= target || loadedToEnd || waited >= target * 4) {
+        finish(resume: true);
+      }
+    });
+  }
+
   Future<void> _disposePlayer() async {
     if (_isDisposing) return;
     _isDisposing = true;
+    _holdTimer?.cancel();
+    _holdTimer = null;
 
     _log(
       widget.logger?.debug,

@@ -30,6 +30,9 @@ const kDefaultMaxConcurrentDownloads = 3;
 const kMaxConcurrentDownloadsLimit = 5;
 
 /// Post pages looked up at once while a bulk download prepares file links.
+const kDefaultResumeBufferSeconds = 5;
+const kResumeBufferOptions = [0, 3, 5, 10, 20, 30];
+
 const kDefaultBulkLookupWorkers = 2;
 const kMaxBulkLookupWorkers = 3;
 
@@ -695,6 +698,7 @@ class ImageViewerSettings extends Equatable {
     required this.videoAudioFocusMode,
     required this.enableVideoCache,
     required this.doubleTapSeekDuration,
+    this.resumeBufferSeconds = kDefaultResumeBufferSeconds,
   });
 
   ImageViewerSettings.fromJson(Map<String, dynamic> json)
@@ -720,7 +724,11 @@ class ImageViewerSettings extends Equatable {
         json['videoAudioFocusMode'],
       ),
       enableVideoCache = json['enableVideoCache'] ?? true,
-      doubleTapSeekDuration = json['doubleTapSeekDuration'] ?? 10;
+      doubleTapSeekDuration = json['doubleTapSeekDuration'] ?? 10,
+      resumeBufferSeconds = switch (json['resumeBufferSeconds']) {
+        final int v when kResumeBufferOptions.contains(v) => v,
+        _ => kDefaultResumeBufferSeconds,
+      };
 
   final PostDetailsSwipeMode swipeMode;
   final PostDetailsOverlayInitialState postDetailsOverlayInitialState;
@@ -734,6 +742,10 @@ class ImageViewerSettings extends Equatable {
   final bool enableVideoCache;
   final int doubleTapSeekDuration;
 
+  /// When a playing video runs out of data, it stays paused until this many
+  /// seconds ahead have loaded. 0 leaves it to the player.
+  final int resumeBufferSeconds;
+
   ImageViewerSettings copyWith({
     PostDetailsSwipeMode? swipeMode,
     PostDetailsOverlayInitialState? postDetailsOverlayInitialState,
@@ -746,6 +758,7 @@ class ImageViewerSettings extends Equatable {
     VideoAudioFocusMode? videoAudioFocusMode,
     bool? enableVideoCache,
     int? doubleTapSeekDuration,
+    int? resumeBufferSeconds,
   }) {
     return ImageViewerSettings(
       swipeMode: swipeMode ?? this.swipeMode,
@@ -764,6 +777,7 @@ class ImageViewerSettings extends Equatable {
       enableVideoCache: enableVideoCache ?? this.enableVideoCache,
       doubleTapSeekDuration:
           doubleTapSeekDuration ?? this.doubleTapSeekDuration,
+      resumeBufferSeconds: resumeBufferSeconds ?? this.resumeBufferSeconds,
     );
   }
 
@@ -779,6 +793,7 @@ class ImageViewerSettings extends Equatable {
     'videoAudioFocusMode': videoAudioFocusMode.toData(),
     'enableVideoCache': enableVideoCache,
     'doubleTapSeekDuration': doubleTapSeekDuration,
+    'resumeBufferSeconds': resumeBufferSeconds,
   };
 
   @override
@@ -794,6 +809,7 @@ class ImageViewerSettings extends Equatable {
     videoAudioFocusMode,
     enableVideoCache,
     doubleTapSeekDuration,
+    resumeBufferSeconds,
   ];
 }
 

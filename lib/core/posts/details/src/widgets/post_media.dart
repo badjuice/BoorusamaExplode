@@ -110,6 +110,11 @@ class PostMedia<T extends Post> extends ConsumerWidget {
                       onVideoPlayerDisposed: () => details.controller
                           .onBooruVideoPlayerDisposed(post.id),
                       sound: ref.watch(globalSoundStateProvider),
+                      resumeBufferSeconds: ref.watch(
+                        imageViewerSettingsProvider.select(
+                          (s) => s.resumeBufferSeconds,
+                        ),
+                      ),
                       speed: ref.watch(playbackSpeedProvider(videoUrl)),
                       thumbnailUrl: post.videoThumbnailUrl,
                       onOpenSettings: () => _openSettings(ref),

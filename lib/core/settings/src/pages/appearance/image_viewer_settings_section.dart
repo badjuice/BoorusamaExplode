@@ -240,6 +240,22 @@ class ImageViewerSettingsSection extends ConsumerWidget {
             context.t.time.counters.second(n: value),
           ),
         ),
+        KurumiSettingsTile(
+          title: Text(context.t.settings.image_viewer.resume_buffer),
+          subtitle: Text(
+            context.t.settings.image_viewer.resume_buffer_description,
+          ),
+          selectedOption: viewer.resumeBufferSeconds,
+          items: kResumeBufferOptions,
+          onChanged: (value) => onUpdate(
+            viewer.copyWith(resumeBufferSeconds: value),
+          ),
+          optionBuilder: (value) => Text(
+            value == 0
+                ? context.t.settings.image_viewer.resume_buffer_off
+                : context.t.time.counters.second(n: value),
+          ),
+        ),
         KurumiSwitchListTile(
           title: Text(context.t.settings.image_viewer.enable_video_cache),
           subtitle: Text(

@@ -485,7 +485,10 @@
           "mpv_description": "Good format support and performance, slower loading time",
           "webview_description": "Good compatibility but higher resource usage and bad performance, use it as a last resort."
         }
-      }
+      },
+      "resume_buffer": "Wait before resuming a stalled video",
+      "resume_buffer_description": "When a video runs out of data, keep it paused until this much more has loaded, so slow sites play in longer stretches",
+      "resume_buffer_off": "Off (player decides)"
     },
     "language": {
       "language": "Language",
