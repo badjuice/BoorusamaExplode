@@ -17,7 +17,6 @@ import '../../configs/config/providers.dart';
 import '../../ddos/handler/providers.dart';
 import '../../ddos/solver/types.dart';
 import '../../download_manager/providers.dart';
-import '../../download_manager/types.dart' show DownloadTaskUpdateState;
 import '../../settings/providers.dart';
 import '../downloader/types.dart' show DownloaderMetadata;
 import '../history/providers.dart';
@@ -332,9 +331,8 @@ class _BackgroundDownloadRuntimeState
       }
       // A download whose updates never reached the app is stored but not
       // listed; show it so it doesn't vanish while the downloader holds it.
-      final state = ref.read(downloadTaskUpdatesProvider);
-      bool isListed(TaskRecord r) =>
-          state.all(r.task.group).any((u) => u.task.taskId == r.taskId);
+      final manager = ref.read(downloadTaskUpdatesProvider.notifier);
+      bool isListed(TaskRecord r) => manager.lists(r.taskId);
       final settledIds = {for (final r in settled) r.taskId};
       final unlisted = [
         for (final r in waiting)

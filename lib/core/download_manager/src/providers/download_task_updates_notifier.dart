@@ -108,6 +108,11 @@ class DownloadTaskUpdatesNotifier extends Notifier<DownloadTaskUpdateState> {
     }
   }
 
+  /// Whether the manager lists the task with [taskId] in any group.
+  bool lists(String taskId) => state.tasks.values.any(
+    (updates) => updates.any((u) => u.task.taskId == taskId),
+  );
+
   /// Adds persisted updates without overwriting tasks already reported live.
   void restore(Iterable<TaskUpdate> updates) {
     final tasks = {
