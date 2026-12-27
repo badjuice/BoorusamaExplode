@@ -51,7 +51,8 @@ class DownloadTileBuilder extends StatelessWidget {
       () => null,
       (s) => switch (s) {
         <= 0 => '-- MB/s',
-        >= 1 => '${s.round()} MB/s',
+        >= 10 => '${s.round()} MB/s',
+        >= 1 => '${s.toStringAsFixed(1)} MB/s',
         _ => '${(s * 1000).round()} kB/s',
       },
     );
