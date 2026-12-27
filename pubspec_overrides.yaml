@@ -25,6 +25,8 @@ dependency_overrides:
       path: packages/video_player/video_player_web
   background_downloader:
     path: packages/background_downloader
+  selection_mode:
+    path: packages/selection_mode
   cronet_http: ^1.7.0
   flutter_riverpod:
     git:
