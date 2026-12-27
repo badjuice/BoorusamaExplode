@@ -12,6 +12,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../foundation/utils/flutter_utils.dart';
 import '../../../config_widgets/website_logo.dart';
 import '../../../configs/config/providers.dart';
+import '../../../configs/manage/providers.dart';
 import '../../../images/booru_image.dart';
 
 class DownloadTileBuilder extends StatelessWidget {
@@ -95,7 +96,7 @@ class DownloadTileBuilder extends StatelessWidget {
                     ),
                   ),
                 ),
-                (t) => _Thumbnail(url: t),
+                (t) => _Thumbnail(url: t, siteUrl: siteUrl),
               ),
             ),
             const SizedBox(width: 8),
@@ -255,9 +256,15 @@ class _Title extends StatelessWidget {
 class _Thumbnail extends StatelessWidget {
   const _Thumbnail({
     required this.url,
+    required this.siteUrl,
   });
 
   final String? url;
+
+  /// Site the download came from. Its profile supplies the headers the
+  /// thumbnail needs (realbooru refuses images without its Referer), so a
+  /// download from another site than the open profile still shows.
+  final String? siteUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +272,16 @@ class _Thumbnail extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Consumer(
         builder: (_, ref, _) => BooruImage(
-          config: ref.watchConfigAuth,
+          config: switch (Uri.tryParse(siteUrl ?? '')?.host) {
+            final host? when host.isNotEmpty =>
+              ref
+                      .watch(booruConfigProvider)
+                      .where((c) => Uri.tryParse(c.auth.url)?.host == host)
+                      .firstOrNull
+                      ?.auth ??
+                  ref.watchConfigAuth,
+            _ => ref.watchConfigAuth,
+          },
           imageUrl: url ?? '',
           fit: BoxFit.cover,
         ),
