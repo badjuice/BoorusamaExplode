@@ -13,6 +13,7 @@ import '../../../../configs/config/providers.dart';
 import '../../../../downloads/downloader/providers.dart';
 import '../../../../downloads/history/providers.dart';
 import '../../../../downloads/history/types.dart';
+import '../../../../downloads/history/widgets.dart';
 import '../../../../downloads/urls/providers.dart';
 import '../../../../downloads/urls/types.dart';
 import '../../../post/types.dart';
@@ -94,7 +95,7 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
             ? IconButton(
                 splashRadius: 16,
                 onPressed: () {
-                  notifier.download(widget.post);
+                  _onTap(notifier, key);
                 },
                 onLongPress: () {
                   _controller.show();
@@ -110,7 +111,7 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () {
-                    notifier.download(widget.post);
+                    _onTap(notifier, key);
                   },
                   onLongPress: () {},
                   child: Padding(
@@ -126,6 +127,14 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
               ),
       ),
     );
+  }
+
+  Future<void> _onTap(
+    DownloadNotifier notifier,
+    DownloadedPostKey key,
+  ) async {
+    if (await promptCancelPostDownload(context, key)) return;
+    await notifier.download(widget.post);
   }
 
   Widget _buildIcon(

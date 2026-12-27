@@ -9,11 +9,12 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../downloads/history/providers.dart';
 import '../../../../downloads/history/types.dart';
+import '../../../../downloads/history/widgets.dart';
 import '../../../post/types.dart';
 
 /// Download entry of a post's long-press menu. While the post downloads it
-/// reads "Downloading (NN%)", updated as bytes arrive; once saved it offers
-/// to download again.
+/// reads "Downloading (NN%)", updated as bytes arrive, and tapping it asks
+/// whether to cancel; once saved it offers to download again.
 class DownloadContextMenuTile extends ConsumerWidget {
   const DownloadContextMenuTile({
     required this.post,
@@ -38,13 +39,13 @@ class DownloadContextMenuTile extends ConsumerWidget {
         title: p > 0
             ? strings.downloading_percent(percent: (p * 100).floor())
             : strings.waiting_to_download,
-        enabled: false,
+        onTap: () => promptCancelPostDownload(context, key),
       ),
       (null, PostDownloadStatus.pending) => KurumiContextMenuTile(
         icon: Symbols.downloading,
         iconColor: Colors.lightBlueAccent,
         title: strings.waiting_to_download,
-        enabled: false,
+        onTap: () => promptCancelPostDownload(context, key),
       ),
       (null, PostDownloadStatus.downloaded) => KurumiContextMenuTile(
         icon: Symbols.download_done,

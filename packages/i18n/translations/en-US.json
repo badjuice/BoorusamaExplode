@@ -913,7 +913,11 @@
     "storage_permission_explanation": "Storage permission is needed to store download files.",
     "downloading_percent": "Downloading ($percent%)",
     "waiting_to_download": "Waiting to download",
-    "download_again": "Download again"
+    "download_again": "Download again",
+    "cancel_download_title": "Cancel this download?",
+    "cancel_download_body": "This post is already downloading. Cancel it, or keep it going?",
+    "keep_downloading": "Keep downloading",
+    "cancel_download": "Cancel download"
   },
   "saved_search": {
     "saved_search": "Saved search",

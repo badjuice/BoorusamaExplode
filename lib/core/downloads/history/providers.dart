@@ -111,3 +111,36 @@ final postDownloadProgressProvider = Provider.autoDispose
 
       return null;
     });
+
+/// The post's download that is queued or running, if any.
+final postActiveDownloadProvider = Provider.autoDispose
+    .family<Task?, DownloadedPostKey>((ref, key) {
+      final state = ref.watch(downloadTaskUpdatesProvider);
+
+      for (final updates in state.tasks.values) {
+        for (final update in updates.reversed) {
+          final metadata = DownloaderMetadata.fromJsonString(
+            update.task.metaData,
+          );
+          if (metadata.postId != key.postId ||
+              metadata.siteUrl != key.siteUrl) {
+            continue;
+          }
+
+          return switch (update) {
+            TaskProgressUpdate(:final progress)
+                when progress >= 0 && progress < 1 =>
+              update.task,
+            TaskStatusUpdate(
+              status: TaskStatus.enqueued ||
+                  TaskStatus.running ||
+                  TaskStatus.waitingToRetry,
+            ) =>
+              update.task,
+            _ => null,
+          };
+        }
+      }
+
+      return null;
+    });
