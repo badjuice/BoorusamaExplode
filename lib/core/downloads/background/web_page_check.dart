@@ -29,8 +29,6 @@ Future<bool> isWebPageFile(String path) async {
   final file = File(path);
   if (!file.existsSync()) return false;
   final head = <int>[];
-  await for (final chunk in file.openRead(0, 256)) {
-    head.addAll(chunk);
-  }
+  await file.openRead(0, 256).forEach(head.addAll);
   return looksLikeWebPage(head);
 }
