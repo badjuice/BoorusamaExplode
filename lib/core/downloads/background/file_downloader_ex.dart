@@ -8,6 +8,17 @@ import '../../configs/network/types.dart';
 import '../downloader/types.dart';
 
 extension FileDownloaderX on FileDownloader {
+  /// Enqueues [task] after storing its record, so the download shows in the
+  /// manager and gets checked even when the downloader's own status updates
+  /// never reach the app. Stored first, the record can't overwrite a newer
+  /// status the downloader wrote in the meantime.
+  Future<bool> enqueueTracked(Task task) async {
+    await database.updateRecord(TaskRecord(task, TaskStatus.enqueued, 0, -1));
+    final accepted = await enqueue(task);
+    if (!accepted) await database.deleteRecordWithId(task.taskId);
+    return accepted;
+  }
+
   Future<DownloadResult> enqueueIfNeeded(
     DownloadTask task, {
     bool? skipIfExists,
@@ -26,7 +37,7 @@ extension FileDownloaderX on FileDownloader {
       }
     }
 
-    final accepted = await enqueue(task);
+    final accepted = await enqueueTracked(task);
     if (!accepted) {
       return DownloadFailure(
         GenericDownloadError(
@@ -59,7 +70,7 @@ extension FileDownloaderX on FileDownloader {
         : headers ?? const <String, String>{};
     if (profileHeaders.isEmpty && bypassHeaders.isEmpty) {
       onPrepared?.call(task.headers);
-      return enqueue(task);
+      return enqueueTracked(task);
     }
 
     final mergedHeaders = Map<String, String>.from(task.headers);
@@ -77,6 +88,6 @@ extension FileDownloaderX on FileDownloader {
     }
 
     onPrepared?.call(mergedHeaders);
-    return enqueue(task.copyWith(headers: mergedHeaders));
+    return enqueueTracked(task.copyWith(headers: mergedHeaders));
   }
 }

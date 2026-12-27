@@ -175,7 +175,7 @@ class _BackgroundDownloadRuntimeState
               filename: newFileName,
             );
 
-            await FileDownloader().enqueue(newTask);
+            await FileDownloader().enqueueTracked(newTask);
           }
         } catch (_) {
           willRetry = false;
@@ -329,6 +329,28 @@ class _BackgroundDownloadRuntimeState
               '${DownloaderDiagnostics.describe()}',
         );
       }
+      // A download whose updates never reached the app is stored but not
+      // listed; show it so it doesn't vanish while the downloader holds it.
+      final listed = {
+        for (final list in ref.read(downloadTaskUpdatesProvider).tasks.values)
+          for (final u in list) u.task.taskId,
+      };
+      final settledIds = {for (final r in settled) r.taskId};
+      final unlisted = [
+        for (final r in waiting)
+          if (!listed.contains(r.taskId) && !settledIds.contains(r.taskId)) r,
+      ];
+      if (unlisted.isNotEmpty) {
+        _logger.info(
+          'Download',
+          'Listed ${unlisted.length} stored downloads missing from the manager',
+        );
+      }
+      for (final r in unlisted) {
+        if (!mounted) return;
+        await _update(TaskStatusUpdate(r.task, TaskStatus.enqueued));
+      }
+
       for (final r in settled) {
         await FileDownloader().database.updateRecord(r);
         if (!mounted) return;
