@@ -225,7 +225,7 @@ class _DownloadedTile extends ConsumerWidget {
             ?.auth ??
         ref.watchConfigAuth;
 
-    final Widget image = switch ((exists, post.isVideo, post.thumbnailUrl)) {
+    final image = switch ((exists, post.isVideo, post.thumbnailUrl)) {
       (true, false, _) => Image.file(
         File(path!),
         fit: masonry ? BoxFit.fitWidth : BoxFit.cover,
