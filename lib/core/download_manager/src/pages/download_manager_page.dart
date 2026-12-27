@@ -1,5 +1,6 @@
 // Dart imports:
 import 'dart:async';
+import 'dart:io';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,7 @@ import '../../../../foundation/filesystem.dart';
 import '../../../../foundation/platform.dart';
 import '../../../downloads/background/types.dart';
 import '../../../downloads/downloader/providers.dart';
+import '../../../downloads/history/providers.dart';
 import '../../../settings/providers.dart';
 import '../../../settings/routes.dart';
 import '../../../widgets/default_selection_bar.dart';
@@ -308,6 +310,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                     bottom: 0,
                     child: MultiSelectionActionBar(
                       children: [
+                        ..._bulkActions(context, selectedItems, config),
                         MultiSelectButton(
                           onPressed: selectedItems.isNotEmpty
                               ? () async {
@@ -446,42 +449,202 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     );
   }
 
+  void _cancel(Task task) {
+    if (isPreparingTask(task)) {
+      ref
+          .read(downloadTaskUpdatesProvider.notifier)
+          .removeWhere(task.group, (u) => u.task == task);
+      if (preparingLookupOf(task) case final lookup?) {
+        ref.read(pendingLookupsProvider.notifier).remove(lookup);
+      }
+      return;
+    }
+    unawaited(ref.read(downloadTaskClientProvider).cancel(task.taskId));
+  }
+
+  void _removeFromList(Iterable<Task> tasks) {
+    final ids = {for (final t in tasks) t.taskId};
+    if (ids.isEmpty) return;
+    ref
+        .read(downloadTaskUpdatesProvider.notifier)
+        .removeWhere(
+          ref.read(downloadGroupProvider),
+          (u) => ids.contains(u.task.taskId),
+        );
+    unawaited(FileDownloader().database.deleteRecordsWithIds(ids.toList()));
+    _selectionModeController.disable();
+  }
+
+  Future<void> _deleteFiles(List<Task> tasks) async {
+    final strings = context.t.download.selection;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.delete_title(n: tasks.length)),
+        content: Text(strings.delete_body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.t.generic.action.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.t.generic.action.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    final client = ref.read(downloadTaskClientProvider);
+    var deleted = 0;
+    for (final task in tasks) {
+      try {
+        final file = File(await client.filePath(task));
+        if (file.existsSync()) {
+          await file.delete();
+          deleted++;
+        }
+      } on FileSystemException catch (_) {
+        // Already gone or not ours to delete; it still leaves the list.
+      }
+    }
+    _removeFromList(tasks);
+    ref.invalidate(downloadHistoryProvider);
+    if (!mounted) return;
+    Kurumi.showSimpleSnackBar(
+      context: context,
+      content: Text(strings.deleted(n: deleted)),
+      duration: const Duration(seconds: 2),
+    );
+  }
+
+  /// Actions for the selected downloads. Each applies to the downloads it
+  /// fits, so a mixed selection can still be paused or retried.
+  List<Widget> _bulkActions(
+    BuildContext context,
+    List<TaskUpdate> selected,
+    BooruConfig config,
+  ) {
+    final strings = context.t.download.selection;
+    final client = ref.read(downloadTaskClientProvider);
+
+    List<Task> where(bool Function(TaskStatus status, Task task) test) => [
+      for (final u in selected)
+        if (u case TaskStatusUpdate(:final status, :final task)
+            when test(status, task))
+          task,
+    ];
+
+    final paused = where((s, t) => s == TaskStatus.paused && t is DownloadTask);
+    final running = where(
+      (s, t) =>
+          (s == TaskStatus.running || s == TaskStatus.enqueued) &&
+          t is DownloadTask &&
+          !isPreparingTask(t),
+    );
+    final failed = where((s, _) => _isUnsuccessful(s));
+    final unfinished = [
+      for (final u in selected)
+        if (switch (u) {
+          TaskStatusUpdate(:final status) => !status.isFinalState,
+          _ => true,
+        })
+          u.task,
+    ];
+    final completed = where((s, _) => s == TaskStatus.complete);
+    final all = [for (final u in selected) u.task];
+
+    VoidCallback? run(List<Task> tasks, void Function(List<Task>) action) =>
+        tasks.isEmpty
+        ? null
+        : () {
+            action(tasks);
+            _selectionModeController.disable();
+          };
+
+    return [
+      MultiSelectButton(
+        icon: const Icon(Symbols.play_arrow),
+        name: strings.resume,
+        onPressed: run(paused, (tasks) {
+          for (final t in tasks.whereType<DownloadTask>()) {
+            unawaited(client.resume(t));
+          }
+        }),
+      ),
+      MultiSelectButton(
+        icon: const Icon(Symbols.pause),
+        name: strings.pause,
+        onPressed: run(running, (tasks) {
+          for (final t in tasks.whereType<DownloadTask>()) {
+            unawaited(client.pause(t));
+          }
+        }),
+      ),
+      MultiSelectButton(
+        icon: const Icon(Symbols.refresh),
+        name: strings.retry,
+        onPressed: run(
+          failed,
+          (tasks) => retryDownloadTasks(ref, tasks, auth: config.auth),
+        ),
+      ),
+      MultiSelectButton(
+        icon: const Icon(Symbols.cancel),
+        name: strings.cancel,
+        onPressed: run(unfinished, (tasks) => tasks.forEach(_cancel)),
+      ),
+      MultiSelectButton(
+        icon: const Icon(Symbols.playlist_remove),
+        name: strings.remove,
+        onPressed: all.isEmpty ? null : () => _removeFromList(all),
+      ),
+      MultiSelectButton(
+        icon: Icon(
+          Symbols.delete,
+          color: Theme.of(context).colorScheme.error,
+        ),
+        name: strings.delete_files,
+        onPressed: completed.isEmpty
+            ? null
+            : () => unawaited(_deleteFiles(completed)),
+      ),
+    ];
+  }
+
   Widget _buildTab(DownloadFilter filter, BooruConfig config) {
     final tasks = ref.watch(downloadTasksByFilterProvider(filter));
     final loading = !ref.watch(downloadsRestoredProvider);
 
-    return Column(
-      children: [
-        // Always takes its height, so the list doesn't move once loaded.
-        SizedBox(
-          height: 3,
-          child: loading ? const LinearProgressIndicator() : null,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: switch ((tasks.isNotEmpty, loading)) {
+        (true, _) => SelectionCanvas(
+          child: _buildList(tasks, config, _scrollControllers[filter]),
         ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: tasks.isNotEmpty
-                ? SelectionCanvas(
-                    child: _buildList(
-                      tasks,
-                      config,
-                      _scrollControllers[filter],
-                    ),
-                  )
-                : Align(
-                    alignment: Alignment.topCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: Text(
-                        loading
-                            ? context.t.download.loading
-                            : filter.emptyLocalize(context),
-                      ),
-                    ),
-                  ),
+        (false, true) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(context.t.download.loading),
+            ],
           ),
         ),
-      ],
+        (false, false) => Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(filter.emptyLocalize(context)),
+          ),
+        ),
+      },
     );
   }
 
@@ -519,6 +682,9 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
         itemBuilder: (context, index) {
           final task = tasks[index];
           return DownloadSelectableItem(
+            // Keyed by task, so a selection stays on its downloads while
+            // the list reorders as they progress.
+            key: ValueKey(task.task.taskId),
             index: index,
             item: SimpleDownloadTile(
               task: task,
@@ -557,18 +723,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                 [task.task],
                 auth: config.auth,
               ),
-              onCancel: () {
-                if (isPreparingTask(task.task)) {
-                  ref
-                      .read(downloadTaskUpdatesProvider.notifier)
-                      .removeWhere(task.task.group, (u) => u.task == task.task);
-                  if (preparingLookupOf(task.task) case final lookup?) {
-                    ref.read(pendingLookupsProvider.notifier).remove(lookup);
-                  }
-                  return;
-                }
-                ref.read(downloadTaskClientProvider).cancel(task.task.taskId);
-              },
+              onCancel: () => _cancel(task.task),
             ),
           );
         },

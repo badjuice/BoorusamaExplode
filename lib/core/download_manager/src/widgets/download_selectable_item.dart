@@ -15,6 +15,7 @@ class DownloadSelectableItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SelectableBuilder(
+      key: key,
       index: index,
       builder: (context, isSelected) {
         final controller = SelectionMode.of(context);

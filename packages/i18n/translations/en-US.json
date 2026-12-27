@@ -888,7 +888,18 @@
     "no_active_sessions": "No active download sessions",
     "nothing_to_show": "Nothing to show, download updates are empty",
     "file_missing": "This file was moved or deleted",
-    "loading": "Loading downloads",
+    "loading": "Loading content...",
+    "selection": {
+      "resume": "Resume",
+      "pause": "Pause",
+      "retry": "Retry",
+      "cancel": "Cancel",
+      "remove": "Remove from list",
+      "delete_files": "Delete files",
+      "delete_title": "Delete $n files?",
+      "delete_body": "The files are deleted from the phone and removed from the list. This can't be undone.",
+      "deleted": "Deleted $n files"
+    },
     "gallery": {
       "title": "Downloaded",
       "empty": "Nothing downloaded yet",

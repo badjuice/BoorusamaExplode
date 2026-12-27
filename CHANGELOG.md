@@ -9,6 +9,8 @@
 - Added: Before an import or a bulk download of 10 or more posts, the app asks Android for unrestricted battery use, once per session. Settings > Download > Background shows whether it is on
 - Added: Files already in the download folder, named "<post number>_<hash>", are added to Downloaded at launch, so a lost download history no longer hides them or downloads them again. Settings > Download > Background > "Find downloaded files" runs it again
 - Fixed: A post whose file was deleted counts as not downloaded, so it can be downloaded again
+- Added: Selected downloads in the download manager can be resumed, paused, retried, canceled, removed from the list, or deleted from the phone (asks first). Each action applies to the selected downloads it fits, and a selection stays on its downloads while the list reorders
+- Changed: While the download manager reads back saved downloads, it shows a spinner with "Loading content..." in the middle of the screen instead of a bar at the top
 - Changed: The GitHub button at the bottom of Settings is larger
 - Changed: The save-search icon's magnifier has its handle on the left, so the heart no longer covers the glass
 - Changed: Muting or unmuting a video is remembered for the next video and after the app restarts
