@@ -135,8 +135,15 @@ class SearchPageController extends ChangeNotifier {
     changeState(SearchState.initial);
   }
 
-  void tapHistoryTag(SearchHistory history) {
+  /// With [searchNow] the history replaces the current tags and runs;
+  /// otherwise its tags are added to the search bar.
+  void tapHistoryTag(SearchHistory history, {bool searchNow = false}) {
+    if (searchNow) {
+      tagsController.clear();
+      textController.clear();
+    }
     tagsController.addTagFromSearchHistory(history);
+    if (searchNow) search();
   }
 
   void tapRawMetaTag(String tag) => textController.text = '$tag:';

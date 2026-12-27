@@ -20,6 +20,7 @@ class SelectedTagList extends StatelessWidget {
     super.key,
     this.extraTagsCount,
     this.onOtherTagsCountTap,
+    this.leading,
   });
 
   final List<TagSearchItem> tags;
@@ -29,6 +30,9 @@ class SelectedTagList extends StatelessWidget {
   final void Function(List<TagSearchItem> tags) onBulkDownload;
   final int? extraTagsCount;
   final void Function()? onOtherTagsCountTap;
+
+  /// Shown between the menu button and the first tag.
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,7 @@ class SelectedTagList extends StatelessWidget {
               ),
             ],
           ),
+          ?leading,
           Expanded(
             child: SizedBox(
               height: 35,

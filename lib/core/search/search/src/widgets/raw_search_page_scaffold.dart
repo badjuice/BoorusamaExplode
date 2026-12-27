@@ -26,7 +26,6 @@ import '../../../histories/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
 import '../routes/params.dart';
-import 'save_search_button.dart';
 import '../types/search_bar_position.dart';
 import 'search_controller.dart';
 
@@ -449,16 +448,7 @@ class _SearchPageScaffoldState<T extends Post>
                 context,
                 controller,
               ),
-            SliverToBoxAdapter(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  widget.resultHeader,
-                  const Spacer(),
-                  SaveSearchButton(controller: _tagsController),
-                ],
-              ),
-            ),
+            SliverToBoxAdapter(child: widget.resultHeader),
           ],
         ),
       ),

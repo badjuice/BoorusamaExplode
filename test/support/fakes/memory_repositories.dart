@@ -338,6 +338,7 @@ final class MemorySearchHistoryRepository implements SearchHistoryRepository {
         searched: p.searched || history.searched,
         visited: p.visited || history.visited,
         saved: p.saved,
+        savedOrder: p.savedOrder,
       ),
       null => history,
     };
@@ -354,7 +355,28 @@ final class MemorySearchHistoryRepository implements SearchHistoryRepository {
   ) async {
     final index = _histories.indexWhere((h) => h.query == history.query);
     if (index >= 0) {
-      _histories[index] = _histories[index].copyWith(saved: saved);
+      final current = _histories[index];
+      final top = _histories
+          .where((h) => h.saved)
+          .map((h) => h.savedOrder)
+          .fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+      _histories[index] = current.copyWith(
+        saved: saved,
+        savedOrder: saved && !current.saved
+            ? (top ?? 0) - 1
+            : current.savedOrder,
+      );
+    }
+    return List.unmodifiable(_histories);
+  }
+
+  @override
+  Future<List<SearchHistory>> reorderSaved(List<SearchHistory> saved) async {
+    for (final (i, history) in saved.indexed) {
+      final index = _histories.indexWhere((h) => h.query == history.query);
+      if (index >= 0) {
+        _histories[index] = _histories[index].copyWith(savedOrder: i);
+      }
     }
     return List.unmodifiable(_histories);
   }

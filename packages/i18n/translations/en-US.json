@@ -302,7 +302,9 @@
       "unsave": "Remove from saved searches",
       "remove": "Remove from history",
       "saved_toast": "Search saved. Find it under Saved searches on the search page",
-      "unsaved": "Removed from saved searches"
+      "unsaved": "Removed from saved searches",
+      "reorder_saved": "Reorder saved searches",
+      "reorder_saved_hint": "Drag to change the order"
     },
     "trending": "Trending",
     "remove_all_selected": "Remove all selected tags",
@@ -377,7 +379,9 @@
           "persistent_description": "Keep the search bar visible while scrolling."
         }
       },
-      "hide_bookmarked_posts_from_search_results": "Hide bookmarked posts from search results"
+      "hide_bookmarked_posts_from_search_results": "Hide bookmarked posts from search results",
+      "history_tap_searches": "Tapping a past search runs it",
+      "history_tap_searches_description": "Off: the tags are added to the search bar so you can change them first"
     },
     "information": "Information",
     "about": {

@@ -15,5 +15,8 @@ abstract class SearchHistoryRepository {
   });
   Future<List<SearchHistory>> removeHistory(SearchHistory history);
   Future<List<SearchHistory>> setSaved(SearchHistory history, bool saved);
+
+  /// Stores [saved] as the new order of the saved searches.
+  Future<List<SearchHistory>> reorderSaved(List<SearchHistory> saved);
   Future<bool> clearAll();
 }

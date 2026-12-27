@@ -8,7 +8,7 @@ import '../../../selected_tags/types.dart';
 import '../types/search_history.dart';
 import '../types/search_history_repository.dart';
 
-const _kSearchHistoryVersion = 1;
+const _kSearchHistoryVersion = 2;
 
 class SearchHistoryRepositorySqlite
     with DatabaseUtilsMixin
@@ -43,6 +43,25 @@ class SearchHistoryRepositorySqlite
               ..execute(
                 'ALTER TABLE $kSearchHistoryTable '
                 'ADD COLUMN saved INTEGER NOT NULL DEFAULT 0',
+              );
+          },
+        ),
+        BasicMigration(
+          version: 2,
+          description: 'Keep saved searches in their own order',
+          onUp: (context) {
+            context
+              ..execute(
+                'ALTER TABLE $kSearchHistoryTable '
+                'ADD COLUMN saved_order INTEGER NOT NULL DEFAULT 0',
+              )
+              // Keeps the order they showed in before: latest used first.
+              ..execute(
+                'UPDATE $kSearchHistoryTable SET saved_order = '
+                '(SELECT COUNT(*) FROM $kSearchHistoryTable AS o '
+                'WHERE o.saved = 1 AND o.updated_at > '
+                '$kSearchHistoryTable.updated_at) '
+                'WHERE saved = 1',
               );
           },
         ),
@@ -82,6 +101,10 @@ class SearchHistoryRepositorySqlite
         searched: row['searched'] != 0,
         visited: row['visited'] == 1,
         saved: row['saved'] == 1,
+        savedOrder: switch (row['saved_order']) {
+          final int order => order,
+          _ => 0,
+        },
         query: row['query'] as String,
         createdAt: DateTime.fromMillisecondsSinceEpoch(
           row['created_at'] as int,
@@ -157,10 +180,35 @@ class SearchHistoryRepositorySqlite
   @override
   Future<List<SearchHistory>> setSaved(SearchHistory history, bool saved) {
     transaction(() {
+      // A new saved search goes to the top of the saved list.
       db.execute(
-        'UPDATE $kSearchHistoryTable SET saved = ? WHERE query = ? AND type = ?',
-        [if (saved) 1 else 0, history.query, history.queryType?.name],
+        'UPDATE $kSearchHistoryTable SET saved = ?, saved_order = CASE '
+        'WHEN ? = 1 AND saved = 0 THEN (SELECT COALESCE(MIN(saved_order), 0) '
+        '- 1 FROM $kSearchHistoryTable WHERE saved = 1) '
+        'ELSE saved_order END '
+        'WHERE query = ? AND type = ?',
+        [
+          if (saved) 1 else 0,
+          if (saved) 1 else 0,
+          history.query,
+          history.queryType?.name,
+        ],
       );
+    });
+
+    return getHistories();
+  }
+
+  @override
+  Future<List<SearchHistory>> reorderSaved(List<SearchHistory> saved) {
+    transaction(() {
+      for (final (i, history) in saved.indexed) {
+        db.execute(
+          'UPDATE $kSearchHistoryTable SET saved_order = ? '
+          'WHERE query = ? AND type = ?',
+          [i, history.query, history.queryType?.name],
+        );
+      }
     });
 
     return getHistories();

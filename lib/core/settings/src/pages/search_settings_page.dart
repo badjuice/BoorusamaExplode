@@ -42,6 +42,18 @@ class _SearchSettingsPageState extends ConsumerState<SearchSettingsPage> {
           },
         ),
         KurumiSwitchListTile(
+          title: Text(context.t.settings.search.history_tap_searches),
+          subtitle: Text(
+            context.t.settings.search.history_tap_searches_description,
+          ),
+          value: settings.historyTapSearches,
+          onChanged: (value) {
+            notifer.updateSettings(
+              settings.copyWith(historyTapSearches: value),
+            );
+          },
+        ),
+        KurumiSwitchListTile(
           title: Text(
             context.t.settings.search.search_bar.scroll_behavior.persistent,
           ),

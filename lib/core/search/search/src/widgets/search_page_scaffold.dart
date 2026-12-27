@@ -210,7 +210,7 @@ class DefaultMobileSearchLandingView extends StatelessWidget {
   }
 }
 
-class DefaultMobileSearchHistorySection extends StatelessWidget {
+class DefaultMobileSearchHistorySection extends ConsumerWidget {
   const DefaultMobileSearchHistorySection({
     super.key,
     required this.controller,
@@ -219,10 +219,13 @@ class DefaultMobileSearchHistorySection extends StatelessWidget {
   final SearchPageController controller;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return DefaultSearchHistorySection(
       onHistoryTap: (value) {
-        controller.tapHistoryTag(value);
+        controller.tapHistoryTag(
+          value,
+          searchNow: ref.read(settingsProvider).historyTapSearches,
+        );
       },
     );
   }

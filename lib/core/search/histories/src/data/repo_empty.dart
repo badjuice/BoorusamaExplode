@@ -20,6 +20,10 @@ class EmptySearchHistoryRepository implements SearchHistoryRepository {
       getHistories();
 
   @override
+  Future<List<SearchHistory>> reorderSaved(List<SearchHistory> saved) =>
+      getHistories();
+
+  @override
   Future<bool> clearAll() async {
     return true;
   }

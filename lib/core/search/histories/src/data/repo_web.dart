@@ -159,7 +159,33 @@ class SearchHistoryRepositoryIndexedDb implements SearchHistoryRepository {
       [history.query, history.queryType?.name ?? ''],
     );
     if (key != null) {
-      await _store.put(history.copyWith(saved: saved).toMap(), key);
+      final all = await getHistories();
+      final top = all
+          .where((h) => h.saved)
+          .map((h) => h.savedOrder)
+          .fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+      final order = saved && !history.saved
+          ? (top ?? 0) - 1
+          : history.savedOrder;
+      await _store.put(
+        history.copyWith(saved: saved, savedOrder: order).toMap(),
+        key,
+      );
+    }
+
+    return getHistories();
+  }
+
+  @override
+  Future<List<SearchHistory>> reorderSaved(List<SearchHistory> saved) async {
+    for (final (i, history) in saved.indexed) {
+      final key = await _store.findKey(
+        _kQueryTypeIndex,
+        [history.query, history.queryType?.name ?? ''],
+      );
+      if (key != null) {
+        await _store.put(history.copyWith(savedOrder: i).toMap(), key);
+      }
     }
 
     return getHistories();

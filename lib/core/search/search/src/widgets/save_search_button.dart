@@ -8,7 +8,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../histories/providers.dart';
 import '../../../selected_tags/selected_tag_controller.dart';
 
-/// Heart on the results row that keeps the current tag combination in the
+/// Button next to the search's menu that keeps the current tag combination in the
 /// saved searches on the search page.
 class SaveSearchButton extends ConsumerWidget {
   const SaveSearchButton({
@@ -34,6 +34,7 @@ class SaveSearchButton extends ConsumerWidget {
         final strings = context.t.search.history;
 
         return IconButton(
+          visualDensity: VisualDensity.compact,
           tooltip: saved ? strings.unsave : strings.save,
           icon: SavedSearchIcon(saved: saved),
           onPressed: () {

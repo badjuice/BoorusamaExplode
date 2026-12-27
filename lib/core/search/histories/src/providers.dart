@@ -138,6 +138,15 @@ class SearchHistoryNotifier extends AsyncNotifier<SearchHistoryState> {
     filterHistories(currentState.currentQuery);
   }
 
+  Future<void> reorderSaved(List<SearchHistory> saved) async {
+    final currentState = await future;
+    final repo = await ref.read(searchHistoryRepoProvider.future);
+    final histories = await repo.reorderSaved(saved);
+
+    state = AsyncData(currentState.copyWith(histories: histories));
+    filterHistories(currentState.currentQuery);
+  }
+
   void filterHistories(String pattern) {
     final currentState = state.value;
 
@@ -178,6 +187,12 @@ class SearchHistoryState {
   final List<SearchHistory> histories;
   final List<SearchHistory> filteredHistories;
   final String currentQuery;
+
+  /// Saved searches in the order the user keeps them.
+  List<SearchHistory> get saved => [
+    for (final h in histories)
+      if (h.saved) h,
+  ]..sort((a, b) => a.savedOrder.compareTo(b.savedOrder));
 
   SearchHistory? find(String query, QueryType type) => histories
       .where((h) => h.query == query && h.queryType == type)

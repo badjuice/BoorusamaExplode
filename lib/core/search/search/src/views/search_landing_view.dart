@@ -202,7 +202,9 @@ class DefaultSearchHistorySection extends ConsumerWidget {
               required String title,
               int maxHistory = 15,
               VoidCallback? onFullHistoryRequested,
+              VoidCallback? onReorderRequested,
             }) => SearchHistorySection(
+              onReorderRequested: onReorderRequested,
               title: title,
               reverseScheme: reverseScheme,
               histories: items,
@@ -216,12 +218,12 @@ class DefaultSearchHistorySection extends ConsumerWidget {
             return Column(
               children: [
                 section(
-                  [
-                    for (final h in all)
-                      if (h.saved) h,
-                  ],
+                  state.saved,
                   title: strings.saved,
                   maxHistory: 50,
+                  onReorderRequested: state.saved.length > 1
+                      ? () => showSavedSearchReorderSheet(context)
+                      : null,
                 ),
                 section(
                   [

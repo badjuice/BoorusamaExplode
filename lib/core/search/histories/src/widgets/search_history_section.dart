@@ -19,6 +19,7 @@ class SearchHistorySection extends ConsumerWidget {
     required this.histories,
     super.key,
     this.onFullHistoryRequested,
+    this.onReorderRequested,
     this.maxHistory = 5,
     this.showTime = false,
     this.reverseScheme,
@@ -32,6 +33,7 @@ class SearchHistorySection extends ConsumerWidget {
   final ValueChanged<SearchHistory>? onRemove;
   final ValueChanged<SearchHistory> onHistoryTap;
   final void Function()? onFullHistoryRequested;
+  final VoidCallback? onReorderRequested;
   final List<SearchHistory> histories;
   final int maxHistory;
   final bool showTime;
@@ -56,6 +58,12 @@ class SearchHistorySection extends ConsumerWidget {
                               fontWeight: FontWeight.w700,
                             ),
                       ),
+                      if (onReorderRequested case final reorder?)
+                        IconButton(
+                          tooltip: context.t.search.history.reorder_saved,
+                          onPressed: reorder,
+                          icon: const Icon(Symbols.reorder),
+                        ),
                       if (onFullHistoryRequested != null)
                         IconButton(
                           onPressed: onFullHistoryRequested,

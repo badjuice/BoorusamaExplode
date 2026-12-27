@@ -52,6 +52,7 @@ class Settings extends Equatable {
     required this.downloadPath,
     required this.imageQualityInFullView,
     required this.autoFocusSearchBar,
+    this.historyTapSearches = true,
     required this.currentBooruConfigId,
     required this.booruConfigIdOrders,
     required this.downloadQuality,
@@ -108,6 +109,7 @@ class Settings extends Equatable {
       ),
       downloadQuality = DownloadQuality.parse(json['downloadQuality']),
       autoFocusSearchBar = json['autoFocusSearchBar'] ?? true,
+      historyTapSearches = json['historyTapSearches'] ?? true,
       currentBooruConfigId = json['currentBooruConfigId'],
       booruConfigIdOrders = json['booruConfigIdOrders'] != null
           ? castOrFallback<String>(json['booruConfigIdOrders'], '')
@@ -278,6 +280,10 @@ class Settings extends Equatable {
 
   final bool autoFocusSearchBar;
 
+  /// Tapping a past or saved search runs it at once instead of adding its
+  /// tags to the search bar.
+  final bool historyTapSearches;
+
   final int currentBooruConfigId;
 
   final String booruConfigIdOrders;
@@ -366,6 +372,7 @@ class Settings extends Equatable {
     String? downloadPath,
     ImageQuality? imageQualityInFullView,
     bool? autoFocusSearchBar,
+    bool? historyTapSearches,
     int? currentBooruConfigId,
     String? booruConfigIdOrders,
     DownloadQuality? downloadQuality,
@@ -417,6 +424,7 @@ class Settings extends Equatable {
     imageQualityInFullView:
         imageQualityInFullView ?? this.imageQualityInFullView,
     autoFocusSearchBar: autoFocusSearchBar ?? this.autoFocusSearchBar,
+    historyTapSearches: historyTapSearches ?? this.historyTapSearches,
     currentBooruConfigId: currentBooruConfigId ?? this.currentBooruConfigId,
     booruConfigIdOrders: booruConfigIdOrders ?? this.booruConfigIdOrders,
     downloadQuality: downloadQuality ?? this.downloadQuality,
@@ -486,6 +494,7 @@ class Settings extends Equatable {
       'downloadPath': downloadPath,
       'imageQualityInFullView': imageQualityInFullView.toData(),
       'autoFocusSearchBar': autoFocusSearchBar,
+      'historyTapSearches': historyTapSearches,
       'currentBooruConfigId': currentBooruConfigId,
       'booruConfigIdOrders': booruConfigIdOrders,
       'downloadQuality': downloadQuality.toData(),
@@ -538,6 +547,7 @@ class Settings extends Equatable {
     downloadPath,
     imageQualityInFullView,
     autoFocusSearchBar,
+    historyTapSearches,
     currentBooruConfigId,
     booruConfigIdOrders,
     downloadQuality,

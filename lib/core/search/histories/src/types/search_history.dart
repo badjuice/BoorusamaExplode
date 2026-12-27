@@ -25,6 +25,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     this.searched = true,
     this.visited = false,
     this.saved = false,
+    this.savedOrder = 0,
   });
 
   factory SearchHistory.now(
@@ -79,6 +80,10 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     searched: map['searched'] != 0,
     visited: map['visited'] == 1,
     saved: map['saved'] == 1,
+    savedOrder: switch (map['saved_order']) {
+      final int order => order,
+      _ => 0,
+    },
   );
 
   Map<String, Object> toMap() => {
@@ -92,6 +97,7 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     'searched': searched ? 1 : 0,
     'visited': visited ? 1 : 0,
     'saved': saved ? 1 : 0,
+    'saved_order': savedOrder,
   };
 
   @override
@@ -113,6 +119,10 @@ class SearchHistory extends Equatable with QueryTypeMixin {
   /// Pinned as a saved search.
   final bool saved;
 
+  /// Position among the saved searches, smallest first. Set when saving and
+  /// changed only by reordering, so searching again doesn't move it.
+  final int savedOrder;
+
   SearchHistory copyWith({
     String? query,
     DateTime? createdAt,
@@ -124,10 +134,12 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     bool? searched,
     bool? visited,
     bool? saved,
+    int? savedOrder,
   }) => SearchHistory(
     searched: searched ?? this.searched,
     visited: visited ?? this.visited,
     saved: saved ?? this.saved,
+    savedOrder: savedOrder ?? this.savedOrder,
     query: query ?? this.query,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -149,5 +161,6 @@ class SearchHistory extends Equatable with QueryTypeMixin {
     searched,
     visited,
     saved,
+    savedOrder,
   ];
 }

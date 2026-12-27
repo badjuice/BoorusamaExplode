@@ -12,6 +12,7 @@ import '../../../../tags/metatag/providers.dart';
 import '../../../queries/providers.dart';
 import '../../../selected_tags/providers.dart';
 import '../types/search_bar_position.dart';
+import 'save_search_button.dart';
 import 'selected_tag_list.dart';
 
 class SelectedTagListWithData extends ConsumerWidget {
@@ -57,6 +58,7 @@ class SelectedTagListWithData extends ConsumerWidget {
         builder: (context, tags, child) {
           return tags.isNotEmpty
               ? SelectedTagList(
+                  leading: SaveSearchButton(controller: controller),
                   extraTagsCount: tagComposer.compose([]).length,
                   onOtherTagsCountTap: () {
                     goToUpdateBooruConfigPage(
