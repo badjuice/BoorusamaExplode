@@ -63,7 +63,7 @@ class VideoRangeProxy {
   final _savedRuns = <String, (DateTime, List<(double, double)>)>{};
 
   /// Parts of [url] saved on disk, as start and end fractions of the file.
-  /// Checked at most every two seconds, since each check reads file sizes.
+  /// Checked at most twice a second, since each check reads file sizes.
   List<(double, double)> savedFractions(String url) {
     final key = cacheManager.generateCacheKey(url);
     final store = _sources[key]?.store;
@@ -71,7 +71,7 @@ class VideoRangeProxy {
 
     final now = DateTime.now();
     if (_savedRuns[key] case (final at, final runs)
-        when now.difference(at) < const Duration(seconds: 2)) {
+        when now.difference(at) < const Duration(milliseconds: 500)) {
       return runs;
     }
 
@@ -127,8 +127,10 @@ class VideoRangeProxy {
       );
     }
 
-    final maxItem = cacheManager.maxItemSize;
-    final persist = maxItem == -1 || size <= maxItem;
+    // Pieces are kept for any video up to half the cache, not only under the
+    // per-file limit, so long videos keep what was loaded across seeks.
+    final limit = cacheManager.maxTotalCacheSize;
+    final persist = limit == -1 || size <= limit ~/ 2;
 
     return _ProxySource(
       url: url,
@@ -278,6 +280,11 @@ class VideoRangeProxy {
 
   /// Fetches pieces [first]..[last] in one request, saving each as it
   /// completes and forwarding bytes from [from] to [end] to the player.
+  ///
+  /// The request starts at [from] rather than at the start of its piece, so
+  /// after a seek the player waits only for the bytes it asked for. That
+  /// first piece is then incomplete and isn't saved; it is fetched again
+  /// when the player reads it.
   Future<int> _fetchRun(
     _ProxySource source,
     VideoChunkStore store,
@@ -287,14 +294,13 @@ class VideoRangeProxy {
     int end,
     HttpResponse response,
   ) async {
-    final runStart = store.chunkStart(first);
     final to = store.chunkEnd(last);
-    await cacheManager.reserveSpace(to - runStart + 1);
+    await cacheManager.reserveSpace(to - from + 1);
 
-    final origin = await _openRange(source, runStart, to);
+    final origin = await _openRange(source, from, to);
     final buffer = BytesBuilder(copy: false);
-    var chunk = first;
-    var offset = runStart;
+    var chunk = from > store.chunkStart(first) ? first + 1 : first;
+    var offset = from;
     var pos = from;
 
     await for (final data in origin) {
@@ -302,7 +308,10 @@ class VideoRangeProxy {
       final dataEnd = offset + bytes.length;
 
       // Save first, so a piece is on disk before the player can ask again.
-      var i = 0;
+      var i = math.max(
+        0,
+        math.min(bytes.length, store.chunkStart(chunk) - offset),
+      );
       while (i < bytes.length && chunk <= last) {
         final take = math.min(
           store.chunkLength(chunk) - buffer.length,
@@ -329,7 +338,7 @@ class VideoRangeProxy {
       await response.flush();
     }
 
-    if (chunk <= last) {
+    if (offset <= to) {
       throw HttpException('Site closed the connection at byte $offset of $to');
     }
 

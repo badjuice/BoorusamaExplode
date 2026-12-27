@@ -109,11 +109,14 @@ void main() {
 
       final tail = await read(url, 'bytes=${kVideoChunkSize + 10}-');
       expect(tail, Uint8List.sublistView(video, kVideoChunkSize + 10));
-      expect(requested, ['bytes=$kVideoChunkSize-${video.length - 1}']);
+      // A seek asks the site for its own byte, not the start of its piece.
+      expect(requested, ['bytes=${kVideoChunkSize + 10}-${video.length - 1}']);
 
       final whole = await read(url, null);
       expect(whole, video);
-      expect(requested.last, 'bytes=0-${kVideoChunkSize - 1}');
+      // The piece the seek landed in wasn't complete, so it is fetched with
+      // the first one; the last piece stayed saved.
+      expect(requested.last, 'bytes=0-${2 * kVideoChunkSize - 1}');
       expect(requested, hasLength(2));
 
       await Future<void>.delayed(const Duration(milliseconds: 200));
