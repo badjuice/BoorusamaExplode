@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'base_downloader.dart';
 import 'database.dart';
+import 'diagnostics.dart';
 import 'exceptions.dart';
 import 'file_downloader.dart';
 import 'models.dart';
@@ -380,6 +381,12 @@ class Transfers {
   List<Transfer> completed({String? group}) =>
       all(group: group).where((t) => t.status == TaskStatus.complete).toList();
 
+  void _forwardToStream(TaskUpdate update) {
+    if (!_downloader.updates.hasListener) return;
+    DownloaderDiagnostics.toStream++;
+    _downloader.updates.add(update);
+  }
+
   void _ensureTransferGroupRegistered(String namespacedGroup) {
     if (_registeredTransferGroups.contains(namespacedGroup)) return;
     _registeredTransferGroups.add(namespacedGroup);
@@ -400,7 +407,13 @@ class Transfers {
         rawUpdate.charSet,
       );
       _onTransferStatusUpdate(cleanUpdate);
-      existingStatusCallback?.call(rawUpdate);
+      // Without a callback of its own the group was served by the updates
+      // stream; taking the group over must not cut its listeners off.
+      if (existingStatusCallback != null) {
+        existingStatusCallback(rawUpdate);
+      } else {
+        _forwardToStream(rawUpdate);
+      }
     };
 
     final existingProgressCallback =
@@ -414,7 +427,11 @@ class Transfers {
         rawUpdate.timeRemaining,
       );
       _onTransferProgressUpdate(cleanUpdate);
-      existingProgressCallback?.call(rawUpdate);
+      if (existingProgressCallback != null) {
+        existingProgressCallback(rawUpdate);
+      } else {
+        _forwardToStream(rawUpdate);
+      }
     };
 
     final existingNotificationTapCallback =
