@@ -17,6 +17,7 @@ import '../../configs/config/providers.dart';
 import '../../ddos/handler/providers.dart';
 import '../../ddos/solver/types.dart';
 import '../../download_manager/providers.dart';
+import '../../download_manager/types.dart' show DownloadTaskUpdateState;
 import '../../settings/providers.dart';
 import '../downloader/types.dart' show DownloaderMetadata;
 import '../history/providers.dart';
