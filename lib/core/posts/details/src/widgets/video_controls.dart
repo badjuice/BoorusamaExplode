@@ -253,8 +253,6 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
             position: progress.position,
             buffered: loadedRanges(
               duration: progress.duration,
-              position: progress.position,
-              buffered: progress.buffered,
               saved:
                   ref
                       .watch(videoRangeProxyProvider)
@@ -323,18 +321,15 @@ class VideoTimeText extends StatelessWidget {
   }
 }
 
-/// What the seek bar shows as loaded: the player's buffer ahead of the
-/// play position, plus the pieces already saved on disk, which map to time by
-/// their share of the file.
+/// What the seek bar shows as loaded: only the pieces saved on the phone,
+/// which map to time by their share of the file. The player's own buffer is
+/// left out, since after a jump it reports parts that aren't saved yet.
 List<DurationRange> loadedRanges({
   required Duration duration,
-  required Duration position,
-  required Duration buffered,
   required List<(double, double)> saved,
 }) {
   if (duration <= Duration.zero) return const [];
   return [
-    if (buffered > position) DurationRange(position, buffered),
     for (final (start, end) in saved)
       DurationRange(duration * start, duration * end),
   ];

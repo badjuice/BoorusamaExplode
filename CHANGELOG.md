@@ -15,7 +15,7 @@
 - Fixed: Starting a selection no longer moves the posts. The selection bar is drawn over the top of the grid instead of pushing it down, and the search bar is hidden in place instead of removed
 - Added: Settings > Search > "Keep the results bar on screen". When off, the bar with the post count and layout buttons scrolls away and comes back when you scroll up
 - Changed: Seeking a video to a part that isn't loaded asks the site for that exact point instead of the start of its 1 MB piece, so playback resumes sooner. Loaded parts are kept for videos up to half the video cache size instead of only under 100 MB, so jumping back to them plays right away
-- Fixed: The seek bar draws the player's buffer from the play position instead of from 0:00, and refreshes the saved parts twice a second instead of every 2 s
+- Fixed: The green part of the seek bar showed parts of a video that weren't downloaded yet: after a jump the player reported its buffer as reaching the jump point. Green now shows only the parts saved on the phone, which play at once when you jump to them, and it refreshes twice a second instead of every 2 s. Videos played from a fully saved file show all green
 - Changed: The skip buttons open with an up arrow and close with a down arrow. All six fit across the screen instead of scrolling sideways
 
 # 0.3.9 (2026-12-27)

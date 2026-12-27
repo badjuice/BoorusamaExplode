@@ -61,11 +61,18 @@ class VideoRangeProxy {
   }();
 
   final _savedRuns = <String, (DateTime, List<(double, double)>)>{};
+  final _wholeFiles = <String>{};
+
+  /// Records that [url] plays from a complete file in the cache, without
+  /// going through the proxy.
+  void markSaved(String url) =>
+      _wholeFiles.add(cacheManager.generateCacheKey(url));
 
   /// Parts of [url] saved on disk, as start and end fractions of the file.
   /// Checked at most twice a second, since each check reads file sizes.
   List<(double, double)> savedFractions(String url) {
     final key = cacheManager.generateCacheKey(url);
+    if (_wholeFiles.contains(key)) return const [(0, 1)];
     final store = _sources[key]?.store;
     if (store == null || store.totalSize <= 0) return const [];
 

@@ -495,6 +495,7 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
 
     final cachedPath = await _getCachedVideoPath(cacheManager, widget.url);
     if (cachedPath != null) {
+      ref.read(videoRangeProxyProvider)?.markSaved(widget.url);
       return CachedVideoSource(filePath: cachedPath, originalUrl: widget.url);
     }
 
