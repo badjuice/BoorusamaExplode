@@ -839,25 +839,32 @@ class _Footer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.paddingOf(context).bottom,
+        top: 16,
+        bottom: MediaQuery.paddingOf(context).bottom + 16,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           IconButton(
+            tooltip: 'GitHub',
+            iconSize: 36,
+            padding: const EdgeInsets.all(12),
             onPressed: () => launchExternalUrl(
               Uri.parse(ref.read(appInfoProvider).githubUrl),
               launcher: ref.read(externalUrlLauncherProvider),
             ),
-            icon: const FaIcon(FontAwesomeIcons.squareGithub),
+            icon: const FaIcon(FontAwesomeIcons.github, size: 36),
           ),
           if (ref.watch(appInfoProvider).discordUrl.isNotEmpty)
             IconButton(
+              tooltip: 'Discord',
+              iconSize: 36,
+              padding: const EdgeInsets.all(12),
               onPressed: () => launchExternalUrl(
                 Uri.parse(ref.read(appInfoProvider).discordUrl),
                 launcher: ref.read(externalUrlLauncherProvider),
               ),
-              icon: const FaIcon(FontAwesomeIcons.discord),
+              icon: const FaIcon(FontAwesomeIcons.discord, size: 36),
             ),
         ],
       ),
