@@ -1,3 +1,7 @@
+# 0.3.8 (2026-12-27)
+- Fixed: The download manager showing an empty list after an update. The downloader read all its stored downloads in one go, so one entry it couldn't read hid every other entry. It now skips unreadable entries and loads the rest, and the debug log says how many downloads it restored
+- Changed: Exported download links in the Failed section end with why each one failed, for example "# TaskHttpException HTTP 503". Importing the file still works
+
 # 0.3.7 (2026-12-27)
 - Fixed: A likely cause of the download manager freezing after HyperOS closed the app's screen. When the app opened again, its new screen could attach to the downloader before the old one finished detaching, and the old one's detach then left the downloader with nowhere to send updates. The app's screen now registers as the update listener, and a closing screen only removes itself
 - Added: Settings > Image viewer > "Seek bar colours": loaded parts of a video get their own colour, with five pairs to pick from (teal and purple, amber and blue, grey and red, lime and magenta, sky blue and orange)
