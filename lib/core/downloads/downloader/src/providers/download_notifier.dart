@@ -32,6 +32,7 @@ import '../../../history/types.dart';
 import '../../../organization/providers.dart';
 import '../../../organization/types.dart';
 import '../../../sidecar/types.dart';
+import '../../../background/battery_exemption.dart';
 import '../../../background/types.dart'
     show FileDownloader, TaskException, TaskStatus, TaskStatusUpdate;
 import '../../../urls/types.dart';
@@ -173,6 +174,11 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
     arg.observer?.onBulkDownloadStart(
       total: newPosts.length,
     );
+    if (newPosts.length >= 10) {
+      unawaited(
+        ref.read(batteryExemptionProvider.notifier).askBeforeLongDownload(),
+      );
+    }
 
     // Every post shows up in the manager now; each placeholder is swapped
     // for the real download once its file url is resolved.

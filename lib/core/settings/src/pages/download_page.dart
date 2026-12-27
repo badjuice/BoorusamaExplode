@@ -15,9 +15,11 @@ import '../../../configs/config/providers.dart';
 import '../../../configs/config/widgets.dart';
 import '../../../configs/create/routes.dart';
 import '../../../configs/manage/providers.dart';
+import '../../../downloads/background/battery_exemption.dart';
 import '../../../downloads/configs/widgets.dart';
 import '../../../downloads/downloader/providers.dart';
 import '../../../downloads/downloader/types.dart';
+import '../../../downloads/history/src/folder_scan.dart';
 import '../../../downloads/sidecar/widgets.dart';
 import '../../widgets.dart';
 import '../providers/settings_notifier.dart';
@@ -180,6 +182,7 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
             value == 0 ? strings.off : strings.seconds(n: value / 1000),
           ),
         ),
+        if (isAndroid()) const _BackgroundSection(),
         const SizedBox(height: 4),
         KurumiSwitchListTile(
           title: Text(context.t.bulk_downloads.options.enable_notification),
@@ -245,6 +248,48 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
           ),
         ),
         const BooruConfigMoreSettingsRedirectCard.download(),
+      ],
+    );
+  }
+}
+
+class _BackgroundSection extends ConsumerWidget {
+  const _BackgroundSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.t.settings.download.background;
+    final exempt = ref.watch(batteryExemptionProvider).value ?? false;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        KurumiSettingsHeader(label: strings.title),
+        ListTile(
+          leading: Icon(
+            exempt ? Icons.battery_full : Icons.battery_alert,
+            color: exempt ? null : Theme.of(context).colorScheme.error,
+          ),
+          title: Text(strings.battery),
+          subtitle: Text(exempt ? strings.battery_on : strings.battery_off),
+          onTap: exempt
+              ? null
+              : () => ref.read(batteryExemptionProvider.notifier).request(),
+        ),
+        ListTile(
+          leading: const Icon(Icons.folder_open),
+          title: Text(strings.rescan),
+          subtitle: Text(strings.rescan_description),
+          onTap: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final added = await ref
+                .read(downloadedFolderScanProvider.notifier)
+                .scan();
+            messenger.showSnackBar(
+              SnackBar(content: Text(strings.rescan_done(n: added))),
+            );
+          },
+        ),
       ],
     );
   }

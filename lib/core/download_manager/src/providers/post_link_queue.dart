@@ -9,6 +9,7 @@ import 'package:foundation/foundation.dart';
 import '../../../../foundation/loggers.dart';
 import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
+import '../../../downloads/background/battery_exemption.dart';
 import '../../../downloads/downloader/providers.dart';
 import '../../../downloads/history/providers.dart';
 import '../../../errors/types.dart';
@@ -33,6 +34,11 @@ class PostLinkQueueNotifier extends Notifier<void> {
   void build() {}
 
   Future<PostLinkQueueResult> queue(List<ImportedPostLink> links) async {
+    if (links.length >= _batchSize) {
+      unawaited(
+        ref.read(batteryExemptionProvider.notifier).askBeforeLongDownload(),
+      );
+    }
     final configs = ref.read(booruConfigProvider);
     final settings = ref.read(settingsProvider);
     final pause = Duration(milliseconds: settings.bulkLookupDelayMs);

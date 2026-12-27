@@ -19,13 +19,17 @@ import '../../ddos/handler/providers.dart';
 import '../../ddos/solver/types.dart';
 import '../../download_manager/providers.dart';
 import '../../settings/providers.dart';
+import '../downloader/providers.dart'
+    show PendingLookup, pendingLookupsProvider;
 import '../downloader/types.dart' show DownloaderMetadata;
 import '../history/providers.dart';
+import '../history/src/folder_scan.dart';
 import '../history/types.dart';
 import '../sidecar/data.dart';
 import '../sidecar/providers.dart';
 import 'download_event_log.dart';
 import 'download_reconciler.dart';
+import 'lookup_keep_alive.dart';
 import 'providers.dart';
 import 'types.dart';
 import 'web_page_check.dart';
@@ -50,6 +54,8 @@ class _BackgroundDownloadRuntimeState
   final _eventLog = DownloadEventLog();
   final _reconciler = DownloadReconciler();
   Timer? _reconcileTimer;
+  final _keepAlive = LookupKeepAlive();
+  ProviderSubscription<Set<PendingLookup>>? _keepAliveSub;
   var _reconcileTicks = 0;
   var _reconciling = false;
   late final Logger _logger = ref.read(loggerProvider);
@@ -316,7 +322,11 @@ class _BackgroundDownloadRuntimeState
     );
     _logger.info('Download', 'Listening for download updates');
 
-    unawaited(_restoreHistory());
+    _keepAliveSub = ref.listenManual(
+      pendingLookupsProvider,
+      (_, next) => unawaited(_keepAlive.update(next.length)),
+    );
+    unawaited(_restoreHistory().then((_) => _rebuildFromFolder()));
     // After the app was killed, posts still waiting for a file link are gone
     // from the queue; look them up again once the first frame is up.
     WidgetsBinding.instance.addPostFrameCallback(
@@ -435,6 +445,23 @@ class _BackgroundDownloadRuntimeState
     }
   }
 
+  Future<void> _rebuildFromFolder() async {
+    if (!mounted || !isAndroid()) return;
+    try {
+      final added = await ref
+          .read(downloadedFolderScanProvider.notifier)
+          .scan();
+      if (added > 0) {
+        _logger.info(
+          'Download',
+          'Added $added files from the download folder to Downloaded',
+        );
+      }
+    } catch (e) {
+      _logger.warn('Download', 'Download folder scan failed: $e');
+    }
+  }
+
   Future<void> _restoreHistory() async {
     try {
       await FileDownloader().trackTasks();
@@ -505,6 +532,8 @@ class _BackgroundDownloadRuntimeState
     // replaced this one and already subscribed.
     unawaited(downloadUpdates.cancel());
     _reconcileTimer?.cancel();
+    _keepAliveSub?.close();
+    unawaited(_keepAlive.update(0));
     _attempts.clear();
     _logger.info(
       'Download',
@@ -558,11 +587,6 @@ const kInterruptedDownloadMessage =
 /// filling the storage.
 const kDownloadFreeSpaceMarginMb = 100;
 
-/// Files above this size, in MB, download as a foreground service. Realbooru
-/// sends about 100 kB/s per connection, so a large video outlasts the
-/// 10 minutes Android gives a background job and would be cut and resumed.
-const kForegroundDownloadMinMb = 10;
-
 void configureDownloader({required int maxConcurrent, int maxPerSite = 0}) {
   unawaited(
     FileDownloader().configure(
@@ -572,7 +596,9 @@ void configureDownloader({required int maxConcurrent, int maxPerSite = 0}) {
           (maxConcurrent, maxPerSite > 0 ? maxPerSite : null, null),
         ),
         (Config.checkAvailableSpace, kDownloadFreeSpaceMarginMb),
-        (Config.runInForegroundIfFileLargerThan, kForegroundDownloadMinMb),
+        // Every download runs as a foreground service. Background jobs are
+        // cut after 10 minutes, and phones like Xiaomi's stop them sooner.
+        (Config.runInForeground, Config.always),
       ],
       androidConfig: (Config.useCronet, true),
     ),

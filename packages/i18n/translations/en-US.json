@@ -622,6 +622,15 @@
       "lookup_delay_description": "Wait after each post page lookup in a bulk download. A longer pause makes the site less likely to block or rate-limit you.",
       "off": "Off",
       "seconds": "$n s",
+      "background": {
+        "title": "Background",
+        "battery": "Unrestricted battery use",
+        "battery_on": "On. Android won't stop downloads to save battery",
+        "battery_off": "Off. Android may stop long downloads when you leave the app. Tap to allow",
+        "rescan": "Find downloaded files",
+        "rescan_description": "Add files already in the download folder to Downloaded, so they aren't downloaded again",
+        "rescan_done": "Added $n files to Downloaded"
+      },
       "sidecar": {
         "title": "Save metadata",
         "description": "Save tags or post information beside downloaded files.",

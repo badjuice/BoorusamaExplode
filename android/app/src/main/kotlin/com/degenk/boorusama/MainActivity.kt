@@ -10,5 +10,6 @@ class MainActivity: FlutterFragmentActivity() {
         MediaScannerChannel(applicationContext, messenger).register()
         CacheDocumentsChannel(this, messenger).register()
         WebViewCookieChannel(messenger).register()
+        LookupKeepAliveChannel(applicationContext, messenger).register()
     }
 }
