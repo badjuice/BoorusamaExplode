@@ -54,7 +54,9 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
 
   void updateCurrentPost(int page) {
     final post = posts.getOrNull(page);
-    if (post != null && currentPost.value != post) {
+    // Posts compare by id, so a post swapped in after its page loads would
+    // look unchanged; compare instances instead.
+    if (post != null && !identical(currentPost.value, post)) {
       currentPost.value = post;
     }
   }

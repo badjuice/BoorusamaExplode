@@ -29,6 +29,6 @@ class InheritedPost<T extends Post> extends InheritedWidget {
 
   @override
   bool updateShouldNotify(InheritedPost<T> oldWidget) {
-    return post != oldWidget.post;
+    return !identical(post, oldWidget.post);
   }
 }
