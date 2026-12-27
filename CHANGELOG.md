@@ -14,6 +14,9 @@
 - Changed: Comments on realbooru, rule34 and other Gelbooru-style sites show an avatar with the commenter's initial, the name and how long ago, with the exact date on long press
 - Changed: Posts per page goes in steps of 10 to 60, then 80, 100, 120, 150 and 200, instead of one at a time
 - Changed: The download manager menu has dividers between the export, import and clear actions
+- Added: Icons on the download manager tabs
+- Added: A select-all button between the layout button and the menu above the posts: it turns on selection with every loaded post selected
+- Fixed: Pausing a video while it waits for more data keeps it paused
 - Fixed: [Realbooru] File details showed JPG for posts that play as GIF or video; they now show the type of the loaded post
 - Fixed: Page dots under swipeable pages threw an error when their page view was attached twice during a rebuild
 

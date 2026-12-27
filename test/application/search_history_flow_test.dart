@@ -17,6 +17,7 @@ import 'package:boorusama/core/search/search/src/widgets/desktop_search_bar.dart
 import 'package:boorusama/core/search/search/src/widgets/search_app_bar.dart';
 import 'package:boorusama/core/search/search/src/widgets/search_button.dart';
 import 'package:boorusama/core/search/search/src/widgets/selected_tag_chip.dart';
+import 'package:boorusama/core/settings/types.dart';
 
 import 'support/app_flow_driver.dart';
 import 'support/app_flow_finders.dart';
@@ -26,8 +27,8 @@ import 'support/keyboard_flow_driver.dart' show kDesktopViewport;
 
 void main() {
   testWidgets(
-    'searching again from history restores the tag, repeats the request, '
-    'and keeps a single entry at the top',
+    'tapping a history entry runs its search again, restores the tag, and '
+    'keeps a single entry at the top',
     (tester) async {
       final app = await _SearchHistoryApp.mount(tester);
 
@@ -38,8 +39,6 @@ void main() {
 
       await app.tapHistory('cat');
       expect(app.selectedTags(), ['cat']);
-
-      await app.runSearch();
       expect(app.postQueries.where((q) => q == 'cat'), hasLength(2));
 
       await app.goHome();
@@ -129,9 +128,13 @@ void main() {
   }
 
   testWidgets(
-    'tapping history while tags are selected adds its tags to the selection',
+    'with run-on-tap off, tapping history while tags are selected adds its '
+    'tags to the selection',
     (tester) async {
-      final app = await _SearchHistoryApp.mount(tester);
+      final app = await _SearchHistoryApp.mount(
+        tester,
+        historyTapSearches: false,
+      );
 
       await app.search(['cat']);
       await app.openSearch();
@@ -275,12 +278,16 @@ final class _SearchHistoryApp {
     WidgetTester tester, {
     Database? db,
     Size viewport = kMobileViewport,
+    bool historyTapSearches = true,
   }) async {
     final backend = FakeBooruBackend();
     final harness = await HeadlessAppHarness.mount(
       tester,
       booruBackend: backend,
       runtime: backend.createRuntime(
+        settings: Settings.defaultSettings.copyWith(
+          historyTapSearches: historyTapSearches,
+        ),
         searchHistoryRepository: SearchHistoryRepositorySqlite(
           db: db ?? _openHistoryDb(),
         )..initialize(),
