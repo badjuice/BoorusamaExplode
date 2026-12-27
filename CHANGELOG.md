@@ -1,3 +1,12 @@
+# 0.3.9 (2026-12-27)
+- Fixed: Downloads that never started, or vanished from the download manager while their thumbnail still showed them as downloading. The manager only listed a download once the downloader's first update reached the app, so a lost update lost the download. Each download is now saved before it is handed to the downloader, and the 15-second check puts any saved download missing from the manager back in the list
+- Fixed: Importing a long links file queued only a few posts. Every post of a site was looked up one by one before any were queued. Sites are now looked up side by side, posts reach Pending in groups of 10 as they're found, and posts already downloaded are skipped without asking the site
+- Fixed: Posts whose download was lost were skipped as "already downloaded" when downloaded again
+- Added: A Downloaded page with every saved file across all sites, in a grid, masonry or list layout, with a filter by site. It opens from the sidebar and from the download manager's top bar
+- Fixed: Videos opened from the download manager play, with play/pause, a seek bar in the chosen colours and the time. The top bar shows which file of how many is open
+- Added: The download manager's tabs show a loading bar while the saved downloads are read back
+- Changed: Downloads in progress show "-- MB/s" until their first speed arrives
+
 # 0.3.8 (2026-12-27)
 - Fixed: The download manager showing an empty list after an update. The downloader read all its stored downloads in one go, so one entry it couldn't read hid every other entry. It now skips unreadable entries and loads the rest, and the debug log says how many downloads it restored
 - Changed: Exported download links in the Failed section end with why each one failed, for example "# TaskHttpException HTTP 503". Importing the file still works
