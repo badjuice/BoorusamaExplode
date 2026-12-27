@@ -25,9 +25,11 @@ class VideoPlaybackManager extends ChangeNotifier {
     _players[id] = player;
 
     // If playback was requested before registration, play now
-    if (_pendingPlayback.contains(id)) {
-      _pendingPlayback.remove(id);
+    if (_pendingPlayback.remove(id)) {
       unawaited(player.play());
+    } else if (!_isVideoPlaying.value) {
+      // Paused while it loaded; engines that start on their own stay paused.
+      unawaited(player.pause());
     }
   }
 
@@ -49,6 +51,8 @@ class VideoPlaybackManager extends ChangeNotifier {
 
   Future<void> pauseVideo(int id) async {
     _isVideoPlaying.value = false;
+    // Paused while still loading: don't start once the player is ready.
+    _pendingPlayback.remove(id);
     final player = _players[id];
     if (player != null) {
       unawaited(player.pause());
