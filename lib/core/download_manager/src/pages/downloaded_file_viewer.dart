@@ -1,4 +1,5 @@
 // Dart imports:
+import 'dart:async';
 import 'dart:io';
 
 // Package imports:
@@ -8,8 +9,10 @@ import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
+import 'package:video_player/video_player.dart' show DurationRange;
 
 // Project imports:
+import '../../../settings/providers.dart';
 import '../../../videos/engines/types.dart';
 import '../../../videos/player/providers.dart';
 import '../../../videos/player/widgets.dart';
@@ -75,10 +78,19 @@ class _DownloadedFileViewerState extends ConsumerState<DownloadedFileViewer> {
       appBar: AppBar(
         backgroundColor: Colors.black54,
         foregroundColor: Colors.white,
-        title: Text(
-          current.name,
-          style: const TextStyle(fontSize: 14),
-          overflow: TextOverflow.ellipsis,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${_page + 1} / ${widget.files.length}',
+              style: const TextStyle(fontSize: 16),
+            ),
+            Text(
+              current.name,
+              style: const TextStyle(fontSize: 12, color: Colors.white70),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
         actions: [
           // Kept in place when the file is missing, so the title doesn't move.
@@ -98,13 +110,10 @@ class _DownloadedFileViewerState extends ConsumerState<DownloadedFileViewer> {
         onPageChanged: (page) => setState(() => _page = page),
         itemBuilder: (context, index) => switch (widget.files[index]) {
           final f when !f.exists => const _MissingFile(),
-          final f when f.isVideo => BooruVideo(
+          final f when f.isVideo => _FileVideo(
             key: ValueKey(f.path),
-            url: Uri.file(f.path).toString(),
-            aspectRatio: null,
-            sound: ref.watch(globalSoundStateProvider),
-            videoPlayerEngine: VideoPlayerEngine.videoPlayerPlugin,
-            shouldInitialize: index == _page,
+            path: f.path,
+            active: index == _page,
           ),
           final f => InteractiveViewer(
             maxScale: 5,
@@ -138,4 +147,165 @@ class _MissingFile extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// A downloaded video with play/pause and a seek bar. It plays while its page
+/// is the one on screen and pauses when swiped away.
+class _FileVideo extends ConsumerStatefulWidget {
+  const _FileVideo({required this.path, required this.active, super.key});
+
+  final String path;
+  final bool active;
+
+  @override
+  ConsumerState<_FileVideo> createState() => _FileVideoState();
+}
+
+class _FileVideoState extends ConsumerState<_FileVideo> {
+  BooruPlayer? _player;
+  final _subscriptions = <StreamSubscription<Object?>>[];
+  var _position = Duration.zero;
+  var _duration = Duration.zero;
+  var _playing = false;
+  var _dragging = false;
+
+  void _attach(BooruPlayer player) {
+    for (final s in _subscriptions) {
+      unawaited(s.cancel());
+    }
+    _subscriptions
+      ..clear()
+      ..addAll([
+        player.positionStream.listen((p) {
+          if (mounted && !_dragging) setState(() => _position = p);
+        }),
+        player.durationStream.listen((d) {
+          if (mounted) setState(() => _duration = d);
+        }),
+        player.playingStream.listen((p) {
+          if (mounted) setState(() => _playing = p);
+        }),
+      ]);
+    _player = player;
+    setState(() {
+      _duration = player.duration;
+      _playing = player.isPlaying;
+    });
+    if (widget.active) unawaited(player.play());
+  }
+
+  @override
+  void didUpdateWidget(_FileVideo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.active == widget.active) return;
+    final player = _player;
+    if (player == null) return;
+    unawaited(widget.active ? player.play() : player.pause());
+  }
+
+  @override
+  void dispose() {
+    for (final s in _subscriptions) {
+      unawaited(s.cancel());
+    }
+    super.dispose();
+  }
+
+  void _toggle() {
+    final player = _player;
+    if (player == null) return;
+    unawaited(_playing ? player.pause() : player.play());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ref.watch(
+      imageViewerSettingsProvider.select((s) => s.seekBarColors),
+    );
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggle,
+            child: BooruVideo(
+              url: Uri.file(widget.path).toString(),
+              aspectRatio: null,
+              sound: ref.watch(globalSoundStateProvider),
+              videoPlayerEngine: VideoPlayerEngine.videoPlayerPlugin,
+              shouldInitialize: widget.active || _player != null,
+              onVideoPlayerCreated: _attach,
+              onVideoPlayerDisposed: () => _player = null,
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Container(
+              color: Colors.black45,
+              padding: const EdgeInsets.fromLTRB(4, 0, 12, 4),
+              child: Row(
+                children: [
+                  IconButton(
+                    color: Colors.white,
+                    icon: Icon(_playing ? Symbols.pause : Symbols.play_arrow),
+                    onPressed: _player == null ? null : _toggle,
+                  ),
+                  // Fixed width, so the bar doesn't move as the time changes.
+                  SizedBox(
+                    width: 96,
+                    child: Text(
+                      '${_time(_position)} / ${_time(_duration)}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: SizedBox(
+                      height: 28,
+                      child: VideoProgressBar(
+                        duration: _duration,
+                        position: _position,
+                        // A local file is all there.
+                        buffered: [DurationRange(Duration.zero, _duration)],
+                        onDragStart: () => _dragging = true,
+                        onDragEnd: () => _dragging = false,
+                        seekTo: (position) {
+                          setState(() => _position = position);
+                          unawaited(_player?.seek(position));
+                        },
+                        barHeight: 5,
+                        handleHeight: 6,
+                        drawShadow: true,
+                        backgroundColor: Colors.white.withValues(alpha: 0.16),
+                        playedColor: colors.played,
+                        bufferedColor: colors.loaded.withValues(alpha: 0.85),
+                        handleColor: colors.played,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _time(Duration d) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final h = d.inHours;
+  final m = d.inMinutes.remainder(60);
+  final s = d.inSeconds.remainder(60);
+  return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
 }

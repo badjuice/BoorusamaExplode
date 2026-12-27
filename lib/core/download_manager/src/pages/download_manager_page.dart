@@ -38,6 +38,7 @@ import '../widgets/import_links_dialog.dart';
 import '../widgets/retry_all_failed_button.dart';
 import '../widgets/simple_download_tile.dart';
 import 'downloaded_file_viewer.dart';
+import 'downloaded_page.dart';
 
 class DownloadManagerGatewayPage extends ConsumerWidget {
   const DownloadManagerGatewayPage({
@@ -157,6 +158,11 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
               context.t.download.downloads,
             ),
             actions: [
+              IconButton(
+                tooltip: context.t.download.gallery.title,
+                icon: const Icon(Symbols.photo_library),
+                onPressed: () => openDownloadedPage(context),
+              ),
               const _SortOrderButton(),
               if (isDefaultGroup)
                 IconButton(
@@ -441,20 +447,40 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
 
   Widget _buildTab(DownloadFilter filter, BooruConfig config) {
     final tasks = ref.watch(downloadTasksByFilterProvider(filter));
+    final loading = !ref.watch(downloadsRestoredProvider);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: tasks.isNotEmpty
-          ? SelectionCanvas(
-              child: _buildList(tasks, config, _scrollControllers[filter]),
-            )
-          : Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(filter.emptyLocalize(context)),
-              ),
-            ),
+    return Column(
+      children: [
+        // Always takes its height, so the list doesn't move once loaded.
+        SizedBox(
+          height: 3,
+          child: loading ? const LinearProgressIndicator() : null,
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: tasks.isNotEmpty
+                ? SelectionCanvas(
+                    child: _buildList(
+                      tasks,
+                      config,
+                      _scrollControllers[filter],
+                    ),
+                  )
+                : Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Text(
+                        loading
+                            ? context.t.download.loading
+                            : filter.emptyLocalize(context),
+                      ),
+                    ),
+                  ),
+          ),
+        ),
+      ],
     );
   }
 

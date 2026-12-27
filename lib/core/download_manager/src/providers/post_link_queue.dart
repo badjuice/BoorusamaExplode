@@ -8,10 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
 import '../../../downloads/downloader/providers.dart';
+import '../../../downloads/history/providers.dart';
+import '../../../downloads/history/types.dart';
 import '../../../posts/post/providers.dart';
 import '../../../posts/post/types.dart';
 import '../../../settings/providers.dart';
 import '../data/link_import.dart';
+
+const _batchSize = 10;
 
 typedef PostLinkQueueResult = ({int queued, int missing, int noProfile});
 
@@ -46,31 +50,51 @@ class PostLinkQueueNotifier extends Notifier<void> {
 
     var queued = 0;
     var missing = 0;
-    for (final MapEntry(key: config, value: ids) in byConfig.entries) {
+    final history = ref.read(downloadHistoryProvider.notifier);
+
+    // Sites are looked up side by side, and posts are queued in small batches
+    // as they're found, so a long list shows up in Pending right away instead
+    // of after every post of a site has been looked up.
+    Future<void> lookUp(BooruConfig config, List<int> ids) async {
       final repo = ref.read(postRepoProvider(config.search));
-      final posts = <Post>[];
+      final params = ref.read(
+        downloadNotifierParamsProvider((config.auth, config.download)),
+      );
+      final downloader = ref.read(downloadNotifierProvider(params).notifier);
+      var batch = <Post>[];
+
+      void flush() {
+        if (batch.isEmpty) return;
+        // Not awaited: the bulk download keeps looking up file links in the
+        // background, and the posts are already listed under Pending.
+        unawaited(downloader.bulkDownload(batch));
+        queued += batch.length;
+        batch = [];
+      }
+
       for (final id in ids) {
+        final key = (siteUrl: config.auth.url, postId: id);
+        // Saved before: no need to ask the site for it.
+        if (await history.statusOf(key) == PostDownloadStatus.downloaded) {
+          continue;
+        }
         final result = await repo.getPost(NumericPostId(id)).run();
         switch (result.toNullable()) {
           case final post?:
-            posts.add(post);
+            batch.add(post);
+            if (batch.length >= _batchSize) flush();
           case null:
             missing++;
         }
         if (pause > Duration.zero) await Future<void>.delayed(pause);
       }
-      if (posts.isEmpty) continue;
-
-      final params = ref.read(
-        downloadNotifierParamsProvider((config.auth, config.download)),
-      );
-      // Not awaited: the bulk download keeps looking up file links in the
-      // background, and the posts are already listed under Pending.
-      unawaited(
-        ref.read(downloadNotifierProvider(params).notifier).bulkDownload(posts),
-      );
-      queued += posts.length;
+      flush();
     }
+
+    await Future.wait([
+      for (final MapEntry(key: config, value: ids) in byConfig.entries)
+        lookUp(config, ids),
+    ]);
 
     return (queued: queued, missing: missing, noProfile: noProfile);
   }

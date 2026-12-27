@@ -58,7 +58,8 @@ class SimpleDownloadTile extends ConsumerWidget {
       fileSize: task.fileSize,
       networkSpeed: switch (task) {
         TaskStatusUpdate _ => null,
-        final TaskProgressUpdate p => p.hasNetworkSpeed ? p.networkSpeed : null,
+        // Before the first speed arrives it reads "-- MB/s", keeping its place.
+        final TaskProgressUpdate p => p.hasNetworkSpeed ? p.networkSpeed : 0,
       },
       timeRemaining: switch (task) {
         TaskStatusUpdate _ => null,

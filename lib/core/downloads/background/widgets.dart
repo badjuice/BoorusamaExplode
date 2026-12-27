@@ -438,6 +438,8 @@ class _BackgroundDownloadRuntimeState
             'History restore failed: ${error.runtimeType}',
             sensitiveMessage: error.toString(),
           );
+    } finally {
+      if (mounted) ref.read(downloadsRestoredProvider.notifier).markRestored();
     }
   }
 

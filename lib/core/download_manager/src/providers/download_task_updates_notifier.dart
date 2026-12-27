@@ -17,6 +17,19 @@ final downloadTaskUpdatesProvider =
       DownloadTaskUpdatesNotifier.new,
     );
 
+/// False until the saved downloads have been read back after launch.
+final downloadsRestoredProvider =
+    NotifierProvider<DownloadsRestoredNotifier, bool>(
+      DownloadsRestoredNotifier.new,
+    );
+
+class DownloadsRestoredNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void markRestored() => state = true;
+}
+
 final downloadTaskStreamControllerProvider =
     Provider<StreamController<TaskUpdate>>((ref) {
       final controller = StreamController<TaskUpdate>.broadcast();

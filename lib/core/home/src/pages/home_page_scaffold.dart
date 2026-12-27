@@ -320,6 +320,14 @@ List<Widget> coreDesktopTabBuilder(
       icon: Symbols.download,
       title: context.t.sideMenu.download_manager,
     ),
+    HomeNavigationTile(
+      value: 99997,
+      constraints: constraints,
+      selectedIcon: Symbols.photo_library,
+      icon: Symbols.photo_library,
+      title: context.t.sideMenu.downloaded,
+      onTap: () => openDownloadedPage(context),
+    ),
     const Divider(),
     if (isFossBuild)
       HomeNavigationTile(

@@ -17,6 +17,7 @@ import '../../../configs/config/providers.dart';
 import '../../../configs/manage/widgets.dart';
 import '../../../donate/routes.dart';
 import '../../../download_manager/routes.dart';
+import '../../../download_manager/widgets.dart' show openDownloadedPage;
 import '../../../premiums/providers.dart';
 import '../../../premiums/routes.dart';
 import '../../../premiums/types.dart';
@@ -167,6 +168,11 @@ class SideBarMenu extends ConsumerWidget {
                           onTap: () {
                             goToDownloadManagerPage(ref);
                           },
+                        ),
+                        SideMenuTile(
+                          icon: const Icon(Symbols.photo_library),
+                          title: Text(context.t.sideMenu.downloaded),
+                          onTap: () => openDownloadedPage(context),
                         ),
                         const Divider(
                           key: ValueKey('divider'),

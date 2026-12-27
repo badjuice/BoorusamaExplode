@@ -256,12 +256,19 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
   }
 
   Future<bool> _isAlreadyDownloaded(Post post) async {
-    final status = await ref.read(downloadHistoryProvider.notifier).statusOf((
-      siteUrl: arg.auth.url,
-      postId: post.id,
-    ));
+    final key = (siteUrl: arg.auth.url, postId: post.id);
+    final status = await ref
+        .read(downloadHistoryProvider.notifier)
+        .statusOf(key);
 
-    return status != PostDownloadStatus.none;
+    // A pending mark whose download the manager no longer lists was lost, so
+    // it must not block downloading the post again.
+    return switch (status) {
+      PostDownloadStatus.downloaded => true,
+      PostDownloadStatus.pending =>
+        ref.read(postActiveDownloadProvider(key)) != null,
+      PostDownloadStatus.none => false,
+    };
   }
 
   void _showToast(String Function(BuildContext context) message) {
