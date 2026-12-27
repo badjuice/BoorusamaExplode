@@ -174,7 +174,7 @@ class BooruConfig extends Equatable {
     apiKey: null,
     login: null,
     passHash: null,
-    name: 'new profile',
+    name: defaultProfileName(url),
     deletedItemBehavior: BooruConfigDeletedItemBehavior.defaultValue,
     ratingFilter: BooruConfigRatingFilter.defaultValue,
     bannedPostVisibility: BooruConfigBannedPostVisibility.defaultValue,
@@ -840,3 +840,14 @@ extension BooruConfigRepositoryX on BooruConfigRepository {
     );
   }
 }
+
+/// A new profile is named after its site, such as realbooru.com, so a list
+/// of profiles reads by site without renaming each one.
+String defaultProfileName(String url) =>
+    switch (Uri.tryParse(url.trim())?.host) {
+      final host? when host.isNotEmpty => host.replaceFirst(
+        RegExp('^www\\.'),
+        '',
+      ),
+      _ => 'new profile',
+    };
