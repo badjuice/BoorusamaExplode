@@ -10,6 +10,13 @@
 - Added: Files already in the download folder, named "<post number>_<hash>", are added to Downloaded at launch, so a lost download history no longer hides them or downloads them again. Settings > Download > Background > "Find downloaded files" runs it again
 - Fixed: A post whose file was deleted counts as not downloaded, so it can be downloaded again
 - Changed: The GitHub button at the bottom of Settings is larger
+- Changed: Muting or unmuting a video is remembered for the next video and after the app restarts
+- Changed: Dragging to select posts scrolls faster the farther the finger moves from where the hold began, up to 5000 px/s. The scroll zone at the top and bottom of the grid is measured from the grid instead of the whole screen, and the speed no longer doubles on 120 Hz screens
+- Fixed: Starting a selection no longer moves the posts. The selection bar is drawn over the top of the grid instead of pushing it down, and the search bar is hidden in place instead of removed
+- Added: Settings > Search > "Keep the results bar on screen". When off, the bar with the post count and layout buttons scrolls away and comes back when you scroll up
+- Changed: Seeking a video to a part that isn't loaded asks the site for that exact point instead of the start of its 1 MB piece, so playback resumes sooner. Loaded parts are kept for videos up to half the video cache size instead of only under 100 MB, so jumping back to them plays right away
+- Fixed: The seek bar draws the player's buffer from the play position instead of from 0:00, and refreshes the saved parts twice a second instead of every 2 s
+- Changed: The skip buttons open with an up arrow and close with a down arrow. All six fit across the screen instead of scrolling sideways
 
 # 0.3.9 (2026-12-27)
 - Fixed: Downloads that never started, or vanished from the download manager while their thumbnail still showed them as downloading. The manager only listed a download once the downloader's first update reached the app, so a lost update lost the download. Each download is now saved before it is handed to the downloader, and the 15-second check puts any saved download missing from the manager back in the list
