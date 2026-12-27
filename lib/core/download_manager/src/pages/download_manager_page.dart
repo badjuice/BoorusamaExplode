@@ -564,6 +564,8 @@ class _DownloadTabBar extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Icon(_filterIcon(filter), size: 18),
+                const SizedBox(width: 6),
                 Text(filter.localize(context)),
                 const SizedBox(width: 6),
                 _CountPill(
@@ -580,6 +582,15 @@ class _DownloadTabBar extends ConsumerWidget {
     );
   }
 }
+
+IconData _filterIcon(DownloadFilter filter) => switch (filter) {
+  DownloadFilter.inProgress => Symbols.downloading,
+  DownloadFilter.pending => Symbols.schedule,
+  DownloadFilter.paused => Symbols.pause_circle,
+  DownloadFilter.completed => Symbols.download_done,
+  DownloadFilter.failed => Symbols.error,
+  DownloadFilter.canceled => Symbols.cancel,
+};
 
 // Always rendered, with a fixed minimum width, so tab labels don't move when
 // a count changes.

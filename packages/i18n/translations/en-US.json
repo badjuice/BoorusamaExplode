@@ -37,7 +37,8 @@
       "show_less": "Show less",
       "search": "Search",
       "view_all": "View all",
-      "copy_path": "Copy path"
+      "copy_path": "Copy path",
+      "select_all": "Select all"
     },
     "requirement": {
       "android": {

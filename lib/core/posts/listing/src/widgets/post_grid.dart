@@ -28,6 +28,7 @@ import '../types/grid_thumbnail_url_generator.dart';
 import '../types/page_mode.dart';
 import 'infinite_scroll_listener.dart';
 import 'post_grid_controller.dart';
+import 'post_grid_select_all_button.dart';
 
 typedef IndexedSelectableWidgetBuilder<T extends Post> = Widget Function(
   BuildContext context,
@@ -438,6 +439,7 @@ class _GridHeader<T extends Post> extends ConsumerWidget {
                         spacing: 4,
                         children: [
                           const PostListTypeButton(),
+                          PostGridSelectAllButton(postController: controller),
                           PostGridConfigIconButton(
                             postController: controller,
                           ),
