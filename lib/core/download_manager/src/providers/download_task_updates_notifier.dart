@@ -93,6 +93,13 @@ bool isStaleTaskUpdate({
     TaskStatusUpdate(status: TaskStatus.enqueued || TaskStatus.running),
   ) =>
     true,
+  // A finished download only starts over through a retry, which first marks
+  // it failed; a late enqueued or running update must not undo the finish.
+  (
+    TaskStatusUpdate(status: TaskStatus.complete),
+    TaskStatusUpdate(status: TaskStatus.enqueued || TaskStatus.running),
+  ) =>
+    true,
   _ => false,
 };
 
@@ -125,6 +132,17 @@ class DownloadTaskUpdatesNotifier extends Notifier<DownloadTaskUpdateState> {
   bool lists(String taskId) => state.tasks.values.any(
     (updates) => updates.any((u) => u.task.taskId == taskId),
   );
+
+  /// Listed downloads the manager still shows as waiting or running.
+  List<Task> unfinished() => [
+    for (final updates in state.tasks.values)
+      for (final u in updates)
+        if (switch (u) {
+          TaskStatusUpdate(:final status) => !status.isFinalState,
+          _ => true,
+        })
+          u.task,
+  ];
 
   /// Adds persisted updates without overwriting tasks already reported live.
   void restore(Iterable<TaskUpdate> updates) {

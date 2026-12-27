@@ -306,6 +306,27 @@ class _BackgroundDownloadRuntimeState
     _reconciling = true;
     try {
       final records = await FileDownloader().database.allRecords();
+      if (!mounted) return;
+      final manager = ref.read(downloadTaskUpdatesProvider.notifier);
+
+      // A finish whose update never reached the manager left it showing the
+      // download as waiting; the stored record has the real outcome.
+      final byId = {for (final r in records) r.taskId: r};
+      final healed = [
+        for (final task in manager.unfinished())
+          if (byId[task.taskId] case final r? when r.status.isFinalState) r,
+      ];
+      if (healed.isNotEmpty) {
+        _logger.info(
+          'Download',
+          'Updated ${healed.length} downloads the manager showed as unfinished',
+        );
+      }
+      for (final r in healed) {
+        if (!mounted) return;
+        await _update(TaskStatusUpdate(r.task, r.status, r.exception));
+      }
+
       final waiting = records.where(
         (r) => !r.status.isFinalState && r.status != TaskStatus.paused,
       );
@@ -331,7 +352,6 @@ class _BackgroundDownloadRuntimeState
       }
       // A download whose updates never reached the app is stored but not
       // listed; show it so it doesn't vanish while the downloader holds it.
-      final manager = ref.read(downloadTaskUpdatesProvider.notifier);
       bool isListed(TaskRecord r) => manager.lists(r.taskId);
       final settledIds = {for (final r in settled) r.taskId};
       final unlisted = [
@@ -346,7 +366,11 @@ class _BackgroundDownloadRuntimeState
       }
       for (final r in unlisted) {
         if (!mounted) return;
-        await _update(TaskStatusUpdate(r.task, TaskStatus.enqueued));
+        // It may have finished or been listed during the checks above.
+        final now = await FileDownloader().database.recordForId(r.taskId);
+        if (!mounted) return;
+        if (now == null || now.status.isFinalState || isListed(now)) continue;
+        await _update(TaskStatusUpdate(now.task, now.status));
       }
 
       for (final r in settled) {
