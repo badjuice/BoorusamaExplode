@@ -1,6 +1,3 @@
-// Dart imports:
-import 'dart:async';
-
 // Package imports:
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +62,7 @@ void main() {
 
     await expectLater(
       gate.run<void>(
-        () async {
+        () {
           calls++;
           throw StateError('broken');
         },

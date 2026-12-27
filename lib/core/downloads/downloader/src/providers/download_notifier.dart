@@ -33,7 +33,7 @@ import '../../../organization/providers.dart';
 import '../../../organization/types.dart';
 import '../../../sidecar/types.dart';
 import '../../../background/types.dart'
-    show FileDownloader, TaskStatus, TaskStatusUpdate;
+    show FileDownloader, TaskException, TaskStatus, TaskStatusUpdate;
 import '../../../urls/types.dart';
 import '../types/download.dart';
 import '../types/download_network_policy.dart';
