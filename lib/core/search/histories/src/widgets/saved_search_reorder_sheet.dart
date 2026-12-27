@@ -34,9 +34,8 @@ class _SavedSearchReorderSheetState
 
   void _move(int from, int to) {
     final items = [...?_items];
-    final target = to > from ? to - 1 : to;
     final moved = items.removeAt(from);
-    items.insert(target, moved);
+    items.insert(to, moved);
     setState(() => _items = items);
     ref.read(searchHistoryProvider.notifier).reorderSaved(items);
   }
@@ -62,7 +61,7 @@ class _SavedSearchReorderSheetState
             shrinkWrap: true,
             buildDefaultDragHandles: false,
             itemCount: items?.length ?? 0,
-            onReorder: _move,
+            onReorderItem: _move,
             itemBuilder: (context, index) {
               final item = items![index];
               return ListTile(
