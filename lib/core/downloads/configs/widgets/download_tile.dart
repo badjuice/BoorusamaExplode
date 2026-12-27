@@ -284,6 +284,7 @@ class _Thumbnail extends StatelessWidget {
           },
           imageUrl: url ?? '',
           fit: BoxFit.cover,
+          retryOnError: true,
         ),
       ),
     );
