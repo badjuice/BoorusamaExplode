@@ -82,8 +82,12 @@ class _PostListConfigurationHeaderState
                     return Row(
                       children: [
                         const SizedBox(width: 8),
-                        Text(
-                          context.t.blacklisted_tags.blacklisted_header_title,
+                        Flexible(
+                          child: Text(
+                            context.t.blacklisted_tags.blacklisted_header_title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                         if (constraints.maxWidth > 250)
                           const SizedBox(width: 8),
@@ -125,9 +129,13 @@ class _PostListConfigurationHeaderState
                 title: Row(
                   children: [
                     if (widget.axis == Axis.horizontal)
-                      Text(
-                        context.t.posts.counter(n: widget.postCount),
-                        style: Kurumi.themeOf(context).textTheme.titleLarge,
+                      Flexible(
+                        child: Text(
+                          context.t.posts.counter(n: widget.postCount),
+                          style: Kurumi.themeOf(context).textTheme.titleLarge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     const Spacer(),
                     FittedBox(
