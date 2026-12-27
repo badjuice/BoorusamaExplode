@@ -2,7 +2,7 @@ name: boorusama
 description: A mobile client for Booru sites.
 
 publish_to: "none"
-version: 0.3.6+9
+version: 0.3.7+10
 
 environment:
   sdk: ^3.13.0

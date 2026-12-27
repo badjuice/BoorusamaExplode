@@ -1,3 +1,14 @@
+# 0.3.7 (2026-12-27)
+- Fixed: A likely cause of the download manager freezing after HyperOS closed the app's screen. When the app opened again, its new screen could attach to the downloader before the old one finished detaching, and the old one's detach then left the downloader with nowhere to send updates. The app's screen now registers as the update listener, and a closing screen only removes itself
+- Added: Settings > Image viewer > "Seek bar colours": loaded parts of a video get their own colour, with five pairs to pick from (teal and purple, amber and blue, grey and red, lime and magenta, sky blue and orange)
+- Fixed: Thumbnails in the download manager load with the profile of the site the download came from, so realbooru thumbnails no longer show as broken while another profile is open. A thumbnail that still fails shows a retry button
+- Changed: Words typed with spaces in the search bar become separate tags; text in double quotes stays together
+- Changed: New profiles are named after their site, such as realbooru.com, instead of "new profile"
+- Changed: Sites without a favicon show their first letter on a colour from their name instead of a globe
+- Fixed: Pausing a video while it is still loading keeps it paused once it is ready
+- Changed: Download speeds from 1 to 10 MB/s show one decimal
+- Fixed: The post count above the posts shortens with "..." on narrow screens instead of pushing the buttons off the edge
+
 # 0.3.6 (2026-12-27)
 - Fixed: Downloads stuck as Enqueued in the download manager after their file was saved. The downloader's status updates stop reaching the app in some sessions (still being traced), so every 15 seconds the app now checks the downloads the manager is waiting on: a download the downloader no longer holds is marked complete if its file is on the phone, and failed if not. It has to be missing on two checks in a row first
 - Added: Download counters in the debug logs: how many status updates the downloader sent and how many reached the app, to find where they stop
