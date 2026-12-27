@@ -186,6 +186,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                       auth: config.auth,
                     ),
                   ),
+                  const _MenuDivider(),
                   KurumiPopupMenuItem(
                     icon: const Icon(Symbols.ios_share),
                     title: Text(context.t.download.export_tab_links),
@@ -196,11 +197,13 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                     title: Text(context.t.download.export_all_links),
                     onTap: () => _exportLinks(context, kFilterOptions),
                   ),
+                  const _MenuDivider(),
                   KurumiPopupMenuItem(
                     icon: const Icon(Symbols.file_open),
                     title: Text(context.t.download.import_links),
                     onTap: () => _importLinks(context),
                   ),
+                  const _MenuDivider(),
                   KurumiPopupMenuItem(
                     icon: const Icon(Symbols.done_all),
                     title: Text(context.t.download.clear_completed),
@@ -644,4 +647,16 @@ class _SortOrderButton extends ConsumerWidget {
       },
     );
   }
+}
+
+class _MenuDivider extends StatelessWidget {
+  const _MenuDivider();
+
+  @override
+  Widget build(BuildContext context) => const Divider(
+    height: 9,
+    thickness: 1,
+    indent: 12,
+    endIndent: 12,
+  );
 }

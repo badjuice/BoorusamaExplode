@@ -35,11 +35,7 @@ class SaveSearchButton extends ConsumerWidget {
 
         return IconButton(
           tooltip: saved ? strings.unsave : strings.save,
-          icon: Icon(
-            Symbols.favorite,
-            fill: saved ? 1 : 0,
-            color: saved ? Colors.red : null,
-          ),
+          icon: SavedSearchIcon(saved: saved),
           onPressed: () {
             ref
                 .read(searchHistoryProvider.notifier)
@@ -55,6 +51,54 @@ class SaveSearchButton extends ConsumerWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// A magnifier with a small heart on its corner, filled red when the search
+/// is saved.
+class SavedSearchIcon extends StatelessWidget {
+  const SavedSearchIcon({
+    required this.saved,
+    super.key,
+  });
+
+  final bool saved;
+
+  @override
+  Widget build(BuildContext context) {
+    final iconTheme = IconTheme.of(context);
+    final size = iconTheme.size ?? 24;
+    final background = Theme.of(context).colorScheme.surface;
+
+    return SizedBox.square(
+      dimension: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(Symbols.search, size: size),
+          Positioned(
+            right: -size * 0.18,
+            bottom: -size * 0.12,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: background,
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(1.5),
+                child: Icon(
+                  Symbols.favorite,
+                  size: size * 0.55,
+                  fill: saved ? 1 : 0,
+                  weight: 600,
+                  color: saved ? Colors.red : iconTheme.color,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

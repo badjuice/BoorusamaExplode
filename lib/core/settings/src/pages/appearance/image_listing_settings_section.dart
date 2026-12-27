@@ -137,7 +137,7 @@ class _ImageListingSettingsSectionState
             ),
           ),
           selectedOption: settings.postsPerPage,
-          items: getPostsPerPagePossibleValue(),
+          items: getPostsPerPagePossibleValue(settings.postsPerPage),
           onChanged: (newValue) {
             _onUpdate(
               settings.copyWith(

@@ -76,13 +76,15 @@ class KurumiPageIndicator extends StatelessWidget {
   }
 
   double _pageOffset() {
-    try {
+    // The controller has a page only while attached to exactly one PageView;
+    // asking otherwise throws (an AssertionError in debug, a StateError in
+    // release).
+    final positions = controller.positions;
+    if (positions.length == 1 && positions.first.hasContentDimensions) {
       final page = controller.page;
       if (page != null && page.isFinite) {
         return page.clamp(0, count - 1).toDouble();
       }
-    } on AssertionError {
-      // A PageController has no page until it is attached to a PageView.
     }
 
     return controller.initialPage.clamp(0, count - 1).toDouble();
