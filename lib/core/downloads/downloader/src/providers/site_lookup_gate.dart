@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 // Package imports:
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,7 +76,7 @@ class SiteLookupGate {
         final asked = busyRetryAfter(e);
         if (asked == null || attempt >= kMaxBusyRetries) rethrow;
         final wait = busyBackoff(attempt, asked);
-        final until = DateTime.now().add(wait);
+        final until = clock.now().add(wait);
         if (until.isAfter(_resumeAt)) _resumeAt = until;
         onBusy?.call(wait, attempt + 1);
       } finally {
@@ -102,10 +103,10 @@ class SiteLookupGate {
     while (true) {
       final next = _lastStart.add(spacing);
       final at = next.isAfter(_resumeAt) ? next : _resumeAt;
-      final wait = at.difference(DateTime.now());
+      final wait = at.difference(clock.now());
       if (wait <= Duration.zero) break;
       await Future<void>.delayed(wait);
     }
-    _lastStart = DateTime.now();
+    _lastStart = clock.now();
   }
 }
