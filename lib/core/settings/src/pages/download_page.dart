@@ -272,23 +272,30 @@ class _BackgroundSection extends ConsumerWidget {
           ),
           title: Text(strings.battery),
           subtitle: Text(exempt ? strings.battery_on : strings.battery_off),
-          onTap: exempt
+          trailing: exempt
               ? null
-              : () => ref.read(batteryExemptionProvider.notifier).request(),
+              : FilledButton(
+                  onPressed: () =>
+                      ref.read(batteryExemptionProvider.notifier).request(),
+                  child: Text(strings.allow),
+                ),
         ),
         ListTile(
           leading: const Icon(Icons.folder_open),
           title: Text(strings.rescan),
           subtitle: Text(strings.rescan_description),
-          onTap: () async {
-            final messenger = ScaffoldMessenger.of(context);
-            final added = await ref
-                .read(downloadedFolderScanProvider.notifier)
-                .scan();
-            messenger.showSnackBar(
-              SnackBar(content: Text(strings.rescan_done(n: added))),
-            );
-          },
+          trailing: FilledButton(
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              final added = await ref
+                  .read(downloadedFolderScanProvider.notifier)
+                  .scan();
+              messenger.showSnackBar(
+                SnackBar(content: Text(strings.rescan_done(n: added))),
+              );
+            },
+            child: Text(strings.rescan_action),
+          ),
         ),
       ],
     );

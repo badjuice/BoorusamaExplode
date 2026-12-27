@@ -377,7 +377,9 @@
         },
         "scroll_behavior": {
           "persistent": "Persistent search bar",
-          "persistent_description": "Keep the search bar visible while scrolling."
+          "persistent_description": "Keep the search bar visible while scrolling.",
+          "pin_results_bar": "Keep the results bar on screen",
+          "pin_results_bar_description": "Keep the bar with the post count and layout buttons at the top while scrolling. When off, it scrolls away and comes back when you scroll up."
         }
       },
       "hide_bookmarked_posts_from_search_results": "Hide bookmarked posts from search results",
@@ -626,9 +628,11 @@
         "title": "Background",
         "battery": "Unrestricted battery use",
         "battery_on": "On. Android won't stop downloads to save battery",
-        "battery_off": "Off. Android may stop long downloads when you leave the app. Tap to allow",
+        "battery_off": "Off. Android may stop long downloads when you leave the app",
+        "allow": "Allow",
         "rescan": "Find downloaded files",
         "rescan_description": "Add files already in the download folder to Downloaded, so they aren't downloaded again",
+        "rescan_action": "Scan",
         "rescan_done": "Added $n files to Downloaded"
       },
       "sidecar": {
