@@ -41,13 +41,42 @@ String formatTaskLinks(
 
   for (final (_, label, updates) in sections) {
     if (updates.isEmpty) continue;
-    final links = {for (final u in updates) taskLink(u.task, postLink)};
+    final links = <String, String?>{};
+    for (final u in updates) {
+      links.putIfAbsent(taskLink(u.task, postLink), () => failureReason(u));
+    }
     buffer
       ..writeln('# $label (${links.length})')
-      ..writeAll(links, '\n')
+      ..writeAll(
+        links.entries.map(
+          (e) => e.value == null ? e.key : '${e.key}  # ${e.value}',
+        ),
+        '\n',
+      )
       ..writeln()
       ..writeln();
   }
 
   return buffer.toString().trimRight();
+}
+
+/// One line on why a failed task failed, or null when it has no error.
+String? failureReason(TaskUpdate update) {
+  final e = switch (update) {
+    TaskStatusUpdate(:final exception?) => exception,
+    _ => null,
+  };
+  if (e == null) return null;
+
+  final detail = e.description.contains('<')
+      ? ''
+      : e.description.trim().split('\n').first;
+  final short = detail.length > 100 ? '${detail.substring(0, 100)}...' : detail;
+  final code = switch (e) {
+    final TaskHttpException h when h.httpResponseCode > 0 =>
+      ' HTTP ${h.httpResponseCode}',
+    _ => '',
+  };
+
+  return [e.exceptionType + code, if (short.isNotEmpty) short].join(': ');
 }
