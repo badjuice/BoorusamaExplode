@@ -1,5 +1,6 @@
 // Dart imports:
 import 'dart:async';
+import 'dart:io';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,6 +28,7 @@ import 'download_event_log.dart';
 import 'download_reconciler.dart';
 import 'providers.dart';
 import 'types.dart';
+import 'web_page_check.dart';
 
 class BackgroundDownloadRuntime extends ConsumerStatefulWidget {
   const BackgroundDownloadRuntime({
@@ -124,6 +126,36 @@ class _BackgroundDownloadRuntimeState
         sensitive: ProtectionRequestDetails(Uri.parse(update.task.url)),
       );
       attempt.observeHeaders(update.task.headers);
+      if (update.status case TaskStatus.complete) {
+        final file = await update.task.filePath();
+        if (await isWebPageFile(file)) {
+          ref
+              .read(loggerProvider)
+              .warn(
+                'Download',
+                'Discarded ${update.task.filename}: the site sent a web page',
+              );
+          try {
+            await File(file).delete();
+          } catch (_) {}
+          final failed = TaskStatusUpdate(
+            update.task,
+            TaskStatus.failed,
+            TaskException(kWebPageInsteadOfFileMessage),
+          );
+          await FileDownloader().database.updateRecord(
+            TaskRecord(
+              update.task,
+              TaskStatus.failed,
+              0,
+              -1,
+              failed.exception,
+            ),
+          );
+          if (mounted) await _update(failed);
+          return true;
+        }
+      }
       if (update.status case TaskStatus.complete) {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) async {
