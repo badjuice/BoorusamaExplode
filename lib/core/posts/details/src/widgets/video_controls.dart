@@ -253,11 +253,14 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
             position: progress.position,
             buffered: loadedRanges(
               duration: progress.duration,
+              position: progress.position,
               buffered: progress.buffered,
               saved:
-                  ref.watch(videoRangeProxyProvider)?.savedFractions(
-                    post.videoUrl,
-                  ) ??
+                  ref
+                      .watch(videoRangeProxyProvider)
+                      ?.savedFractions(
+                        post.videoUrl,
+                      ) ??
                   const [],
             ),
             onDragStart: () {
@@ -320,16 +323,18 @@ class VideoTimeText extends StatelessWidget {
   }
 }
 
-/// What the seek bar shows as loaded: the player's buffer plus the pieces
-/// already saved on disk, which map to time by their share of the file.
+/// What the seek bar shows as loaded: the player's buffer ahead of the
+/// play position, plus the pieces already saved on disk, which map to time by
+/// their share of the file.
 List<DurationRange> loadedRanges({
   required Duration duration,
+  required Duration position,
   required Duration buffered,
   required List<(double, double)> saved,
 }) {
   if (duration <= Duration.zero) return const [];
   return [
-    if (buffered > Duration.zero) DurationRange(Duration.zero, buffered),
+    if (buffered > position) DurationRange(position, buffered),
     for (final (start, end) in saved)
       DurationRange(duration * start, duration * end),
   ];
@@ -372,36 +377,41 @@ class _SkipControlsState<T extends Post> extends State<_SkipControls<T>> {
         IconButton(
           visualDensity: VisualDensity.compact,
           tooltip: _open ? strings.hide_skip : strings.show_skip,
-          icon: Icon(_open ? Symbols.close : Symbols.fast_forward),
+          icon: Icon(
+            _open ? Symbols.keyboard_arrow_down : Symbols.keyboard_arrow_up,
+          ),
           onPressed: () => setState(() => _open = !_open),
         ),
         if (_open)
+          // Every jump gets an equal share of the row, so all six fit on
+          // the narrowest screen without scrolling sideways.
           Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final step in _kSkipSteps)
-                    TextButton.icon(
+            child: Row(
+              children: [
+                for (final step in _kSkipSteps)
+                  Expanded(
+                    child: TextButton(
                       style: TextButton.styleFrom(
                         visualDensity: VisualDensity.compact,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       onPressed: () => _skip(step),
-                      icon: Icon(
-                        step < 0 ? Symbols.fast_rewind : Symbols.fast_forward,
-                        size: 16,
-                      ),
-                      label: Text(
-                        step < 0 ? '−${-step}s' : '+${step}s',
-                        style: const TextStyle(
-                          fontFeatures: [FontFeature.tabularFigures()],
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          step < 0 ? '\u2212${-step}s' : '+${step}s',
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
       ],
