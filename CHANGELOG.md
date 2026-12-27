@@ -1,3 +1,22 @@
+# 0.3.6 (2026-12-27)
+- Fixed: Downloads stuck as Enqueued in the download manager after their file was saved. The downloader's status updates stop reaching the app in some sessions (still being traced), so every 15 seconds the app now checks the downloads the manager is waiting on: a download the downloader no longer holds is marked complete if its file is on the phone, and failed if not. It has to be missing on two checks in a row first
+- Added: Download counters in the debug logs: how many status updates the downloader sent and how many reached the app, to find where they stop
+- Added: Tapping download on a post that is already downloading asks whether to cancel it, instead of doing nothing
+- Changed: The download row in a post's long-press menu shows "Downloading (37%)", updating live, "Waiting to download" while queued, and "Download again" once saved. Tapping it while downloading offers to cancel
+- Changed: Long-press menus show "Remove from favorites" for a favorited post or tag
+- Added: Icons on every long-press menu: posts on all sites, tags, bookmarks, bulk downloads and profiles
+- Changed: Tapping a past or saved search runs it right away. Settings > Search > "Tapping a past search runs it" turns this off to add the tags to the search bar instead
+- Changed: Saved searches keep their own order: searching one again no longer moves it to the top. A new saved search goes on top, and the reorder button on the Saved header opens a list you can drag into any order
+- Changed: The save-search button sits between the search's menu button and the first tag, and shows a magnifier with a small heart, filled red when saved
+- Added: Video seek bar shows the loaded parts in light grey behind a thinner played line, including parts already in the video cache from earlier views or jumps
+- Added: Skip buttons above the seek bar: tap the fast-forward icon to show -30 s, -10 s, -5 s, +5 s, +10 s and +30 s
+- Added: Settings > Image viewer > "Wait before resuming a stalled video" (off, 3, 5, 10, 20 or 30 s, default 5 s). A video that runs out of data stays paused until that much more has loaded, so slow sites like realbooru play in longer stretches instead of stopping every second
+- Changed: Comments on realbooru, rule34 and other Gelbooru-style sites show an avatar with the commenter's initial, the name and how long ago, with the exact date on long press
+- Changed: Posts per page goes in steps of 10 to 60, then 80, 100, 120, 150 and 200, instead of one at a time
+- Changed: The download manager menu has dividers between the export, import and clear actions
+- Fixed: [Realbooru] File details showed JPG for posts that play as GIF or video; they now show the type of the loaded post
+- Fixed: Page dots under swipeable pages threw an error when their page view was attached twice during a rebuild
+
 # 0.3.5 (2026-12-26)
 - Fixed: The download manager stopped updating while the notifications kept moving. Download events go through a one-at-a-time queue inside the downloader, and one event that never finished blocked every later one for the rest of the session: the manager, the logs and the saved download state all froze after the first event. A stuck event is now dropped after 20 seconds and logged, and events no longer wait on a helper isolate
 - Fixed: Large videos no longer get cut every 10 minutes. Realbooru sends about 100 kB/s per connection, so a 70 MB video takes 15 to 20 minutes, longer than Android lets a background job run; files over 10 MB now download as a foreground service
