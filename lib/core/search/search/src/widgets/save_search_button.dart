@@ -57,7 +57,8 @@ class SaveSearchButton extends ConsumerWidget {
 }
 
 /// A magnifier with a small heart on its corner, filled red when the search
-/// is saved.
+/// is saved. The magnifier is mirrored, handle to the bottom left, so the
+/// heart sits in the free corner instead of over the glass.
 class SavedSearchIcon extends StatelessWidget {
   const SavedSearchIcon({
     required this.saved,
@@ -77,10 +78,13 @@ class SavedSearchIcon extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Icon(Symbols.search, size: size),
+          Transform.flip(
+            flipX: true,
+            child: Icon(Symbols.search, size: size),
+          ),
           Positioned(
-            right: -size * 0.18,
-            bottom: -size * 0.12,
+            right: -size * 0.12,
+            bottom: -size * 0.1,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: background,

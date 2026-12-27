@@ -10,6 +10,7 @@
 - Added: Files already in the download folder, named "<post number>_<hash>", are added to Downloaded at launch, so a lost download history no longer hides them or downloads them again. Settings > Download > Background > "Find downloaded files" runs it again
 - Fixed: A post whose file was deleted counts as not downloaded, so it can be downloaded again
 - Changed: The GitHub button at the bottom of Settings is larger
+- Changed: The save-search icon's magnifier has its handle on the left, so the heart no longer covers the glass
 - Changed: Muting or unmuting a video is remembered for the next video and after the app restarts
 - Changed: Dragging to select posts scrolls faster the farther the finger moves from where the hold began, up to 5000 px/s. The scroll zone at the top and bottom of the grid is measured from the grid instead of the whole screen, and the speed no longer doubles on 120 Hz screens
 - Fixed: Starting a selection no longer moves the posts. The selection bar is drawn over the top of the grid instead of pushing it down, and the search bar is hidden in place instead of removed
