@@ -56,20 +56,18 @@ abstract base class NativeDownloader extends BaseDownloader {
   }
 
   Future<dynamic> _receiveBackgroundMessage(MethodCall call) {
-    DownloaderDiagnostics
-      ..nativeReceived++
-      ..lastNativeMethod = call.method
-      ..lastNativeAt = DateTime.now()
-      ..queuedJobs = _jobQueue.length + 1;
+    DownloaderDiagnostics.nativeReceived++;
+    DownloaderDiagnostics.lastNativeMethod = call.method;
+    DownloaderDiagnostics.lastNativeAt = DateTime.now();
+    DownloaderDiagnostics.queuedJobs = _jobQueue.length + 1;
     return _jobQueue.add(call).then(
       (result) {
         DownloaderDiagnostics.nativeHandled++;
         return result;
       },
       onError: (Object error, StackTrace stack) {
-        DownloaderDiagnostics
-          ..nativeFailed++
-          ..lastNativeError = '${call.method}: $error';
+        DownloaderDiagnostics.nativeFailed++;
+        DownloaderDiagnostics.lastNativeError = '${call.method}: $error';
         Error.throwWithStackTrace(error, stack);
       },
     );
