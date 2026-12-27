@@ -2,6 +2,7 @@
 import 'dart:async';
 
 // Package imports:
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
@@ -37,6 +38,7 @@ import '../../../urls/types.dart';
 import '../types/download.dart';
 import '../types/download_network_policy.dart';
 import '../types/metadata.dart';
+import 'site_lookup_gate.dart';
 import '../types/observer.dart';
 import 'download_location.dart';
 import 'download_network_policy_provider.dart';
@@ -202,6 +204,13 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
         for (final post in newPosts) (siteUrl: arg.auth.url, postId: post.id),
       ]);
 
+    // Sites like realbooru need a post page per file link. Every bulk
+    // download of a site shares one gate, so overlapping imports can't
+    // flood the site, and a busy answer pauses them all.
+    final settings = ref.read(settingsProvider);
+    final pause = Duration(milliseconds: settings.bulkLookupDelayMs);
+    final gate = ref.read(siteLookupGateProvider(arg.auth.url));
+
     Future<void> prepare(int i) async {
       final post = newPosts[i];
       final placeholder = placeholders[i];
@@ -216,37 +225,61 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
         return;
       }
 
+      String? failure;
       try {
-        await _download(
-          ref,
-          post,
-          params: arg,
-          permission: perm,
-          group: group,
-          downloadPath: location.isEmpty ? null : location,
-          bulkMetadata: {
-            'total': newPosts.length.toString(),
-            'index': i.toString(),
-          },
-          networkConstraint: networkConstraint,
+        final info = await gate.run(
+          () => _download(
+            ref,
+            post,
+            params: arg,
+            permission: perm,
+            group: group,
+            downloadPath: location.isEmpty ? null : location,
+            bulkMetadata: {
+              'total': newPosts.length.toString(),
+              'index': i.toString(),
+            },
+            networkConstraint: networkConstraint,
+          ),
+          slots: settings.bulkLookupWorkers,
+          spacing: pause,
+          onBusy: (wait, attempt) => arg.logger.warn(
+            'Bulk Download',
+            '${arg.auth.url} is busy, waiting ${wait.inSeconds}s '
+                '(attempt $attempt) before post ${post.id}',
+          ),
         );
-      } finally {
-        updates.removeWhere(taskGroup, (u) => u.task == placeholder);
-        pending.remove(lookup);
+        if (info == null) failure = 'No file link found for post ${post.id}';
+      } catch (e) {
+        failure = switch (e) {
+          DioException(:final response?) =>
+            'The site answered HTTP ${response.statusCode} for post ${post.id}',
+          _ => 'Could not look up post ${post.id}: $e',
+        };
+      }
+
+      switch (failure) {
+        case final message?:
+          // Kept as a pending lookup so a restart queues it again; retry in
+          // the manager looks it up again too.
+          arg.logger.error('Bulk Download', message);
+          updates.addOrUpdate(
+            TaskStatusUpdate(
+              placeholder,
+              TaskStatus.failed,
+              TaskException(message),
+            ),
+          );
+        case null:
+          updates.removeWhere(taskGroup, (u) => u.task == placeholder);
+          pending.remove(lookup);
       }
     }
 
-    // Sites like realbooru need a post page per file link; a few workers
-    // overlap that wait without flooding the site with requests.
-    final settings = ref.read(settingsProvider);
-    final pause = Duration(milliseconds: settings.bulkLookupDelayMs);
     var next = 0;
     Future<void> worker() async {
       while (next < newPosts.length) {
         await prepare(next++);
-        if (pause > Duration.zero && next < newPosts.length) {
-          await Future<void>.delayed(pause);
-        }
       }
     }
 

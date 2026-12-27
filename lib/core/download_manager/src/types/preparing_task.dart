@@ -22,3 +22,15 @@ DownloadTask preparingDownloadTask({
 );
 
 bool isPreparingTask(Task task) => task.taskId.startsWith(_preparingPrefix);
+
+/// The site and post a placeholder stands in for.
+({String siteUrl, int postId})? preparingLookupOf(Task task) {
+  if (!isPreparingTask(task)) return null;
+  final rest = task.taskId.substring(_preparingPrefix.length);
+  final hash = rest.lastIndexOf('#');
+  if (hash <= 0) return null;
+  return switch (int.tryParse(rest.substring(hash + 1))) {
+    final id? => (siteUrl: rest.substring(0, hash), postId: id),
+    null => null,
+  };
+}

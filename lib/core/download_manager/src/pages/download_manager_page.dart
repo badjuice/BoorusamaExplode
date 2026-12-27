@@ -21,6 +21,7 @@ import '../../../posts/post/providers.dart';
 import '../../../../foundation/filesystem.dart';
 import '../../../../foundation/platform.dart';
 import '../../../downloads/background/types.dart';
+import '../../../downloads/downloader/providers.dart';
 import '../../../settings/providers.dart';
 import '../../../settings/routes.dart';
 import '../../../widgets/default_selection_bar.dart';
@@ -561,6 +562,9 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                   ref
                       .read(downloadTaskUpdatesProvider.notifier)
                       .removeWhere(task.task.group, (u) => u.task == task.task);
+                  if (preparingLookupOf(task.task) case final lookup?) {
+                    ref.read(pendingLookupsProvider.notifier).remove(lookup);
+                  }
                   return;
                 }
                 ref.read(downloadTaskClientProvider).cancel(task.task.taskId);

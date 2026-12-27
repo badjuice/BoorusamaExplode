@@ -3,12 +3,15 @@ import 'dart:async';
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:foundation/foundation.dart';
 
 // Project imports:
+import '../../../../foundation/loggers.dart';
 import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
 import '../../../downloads/downloader/providers.dart';
 import '../../../downloads/history/providers.dart';
+import '../../../errors/types.dart';
 import '../../../downloads/history/types.dart';
 import '../../../posts/post/providers.dart';
 import '../../../posts/post/types.dart';
@@ -31,9 +34,10 @@ class PostLinkQueueNotifier extends Notifier<void> {
 
   Future<PostLinkQueueResult> queue(List<ImportedPostLink> links) async {
     final configs = ref.read(booruConfigProvider);
-    final pause = Duration(
-      milliseconds: ref.read(settingsProvider).bulkLookupDelayMs,
-    );
+    final settings = ref.read(settingsProvider);
+    final pause = Duration(milliseconds: settings.bulkLookupDelayMs);
+    final workers = settings.bulkLookupWorkers;
+    final logger = ref.read(loggerProvider);
 
     final byConfig = <BooruConfig, List<int>>{};
     var noProfile = 0;
@@ -61,6 +65,7 @@ class PostLinkQueueNotifier extends Notifier<void> {
         downloadNotifierParamsProvider((config.auth, config.download)),
       );
       final downloader = ref.read(downloadNotifierProvider(params).notifier);
+      final gate = ref.read(siteLookupGateProvider(config.auth.url));
       var batch = <Post>[];
 
       void flush() {
@@ -78,15 +83,33 @@ class PostLinkQueueNotifier extends Notifier<void> {
         if (await history.statusOf(key) == PostDownloadStatus.downloaded) {
           continue;
         }
-        final result = await repo.getPost(NumericPostId(id)).run();
-        switch (result.toNullable()) {
+        Post? found;
+        try {
+          found = await gate.run(
+            () async => switch (await repo.getPost(NumericPostId(id)).run()) {
+              Left(value: ServerError(:final httpStatusCode))
+                  when isBusyStatus(httpStatusCode) =>
+                throw const SiteBusyException(),
+              final result => result.toNullable(),
+            },
+            slots: workers,
+            spacing: pause,
+            onBusy: (wait, attempt) => logger.warn(
+              'Link Import',
+              '${config.auth.url} is busy, waiting ${wait.inSeconds}s '
+                  '(attempt $attempt) before post $id',
+            ),
+          );
+        } catch (e) {
+          logger.error('Link Import', 'Could not look up post $id: $e');
+        }
+        switch (found) {
           case final post?:
             batch.add(post);
             if (batch.length >= _batchSize) flush();
           case null:
             missing++;
         }
-        if (pause > Duration.zero) await Future<void>.delayed(pause);
       }
       flush();
     }
