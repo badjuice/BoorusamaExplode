@@ -27,7 +27,7 @@ enum ImageListType {
 
   IconData get icon => switch (this) {
     standard => Symbols.grid_view,
-    masonry => Symbols.dashboard,
+    masonry => Symbols.view_quilt,
     classic => Symbols.photo_library,
     compactList => Symbols.view_list,
     detailedList => Symbols.view_agenda,

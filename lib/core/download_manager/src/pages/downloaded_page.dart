@@ -193,7 +193,7 @@ class _DownloadedPageState extends ConsumerState<DownloadedPage> {
 
 IconData _layoutIcon(DownloadedLayout layout) => switch (layout) {
   DownloadedLayout.grid => Symbols.grid_view,
-  DownloadedLayout.masonry => Symbols.dashboard,
+  DownloadedLayout.masonry => Symbols.view_quilt,
   DownloadedLayout.list => Symbols.view_list,
 };
 
