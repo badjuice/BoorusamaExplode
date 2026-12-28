@@ -1,8 +1,6 @@
-// Flutter imports:
-import 'package:flutter/material.dart' show AlertDialog, FilledButton;
-
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kurumi/material.dart' show AlertDialog, FilledButton;
 
 // Project imports:
 import 'package:boorusama/core/widgets/widgets.dart';
