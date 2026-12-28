@@ -18,6 +18,7 @@ import '../../../../settings/providers.dart';
 import '../../../../tags/metatag/providers.dart';
 import '../../../../widgets/widgets.dart';
 import '../../../histories/providers.dart';
+import '../../../queries/search_operators.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
 import '../../../suggestions/providers.dart';
@@ -111,6 +112,7 @@ class _SearchPageScaffoldState<T extends Post>
       metatagExtractor: extractor,
       textMatchers: widget.textMatchers,
       tagsController: _tagsController,
+      orSyntax: _orSyntaxOf(ref.readConfigAuth.booruType),
     );
 
     _postController = ValueNotifier(null);
@@ -492,3 +494,9 @@ class DefaultSearchSuggestions extends ConsumerWidget {
     );
   }
 }
+
+OrSyntax _orSyntaxOf(BooruType type) => type == BooruType.gelbooruV2
+    ? OrSyntax.parentheses
+    : type == BooruType.gelbooru
+    ? OrSyntax.braces
+    : OrSyntax.prefix;

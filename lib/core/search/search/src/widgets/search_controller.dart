@@ -7,6 +7,7 @@ import 'package:rich_text_controller/rich_text_controller.dart';
 import '../../../../tags/favorites/types.dart';
 import '../../../../tags/metatag/types.dart';
 import '../../../histories/types.dart';
+import '../../../queries/search_operators.dart';
 import '../../../queries/types.dart';
 import '../../../selected_tags/providers.dart';
 import '../../../selected_tags/types.dart';
@@ -17,6 +18,7 @@ class SearchPageController extends ChangeNotifier {
     required this.textMatchers,
     required this.metatagExtractor,
     this.onSearch,
+    this.orSyntax = OrSyntax.prefix,
   });
 
   final state = ValueNotifier(SearchState.initial);
@@ -31,6 +33,7 @@ class SearchPageController extends ChangeNotifier {
   final SelectedTagController tagsController;
   final List<TextMatcher>? textMatchers;
   final MetatagExtractor? metatagExtractor;
+  final OrSyntax orSyntax;
 
   final void Function()? onSearch;
 
@@ -126,9 +129,12 @@ class SearchPageController extends ChangeNotifier {
 
   /// Words separated by spaces become separate tags; booru tags use
   /// underscores, so a space never belongs inside one. Quoted text stays
-  /// whole.
+  /// whole, and AND, OR and NOT become the site's operators.
   void submit(String value) {
-    for (final word in splitSearchWords(value)) {
+    for (final word in applySearchOperators(
+      splitSearchWords(value),
+      orSyntax,
+    )) {
       tagsController.addTag(
         TagSearchItem.fromString(
           word,
