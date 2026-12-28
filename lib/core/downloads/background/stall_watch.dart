@@ -45,3 +45,29 @@ class StallWatch {
     return stalled;
   }
 }
+
+/// How long downloads may wait in the queue with nothing running before the
+/// queue is restarted.
+const kQueueStallLimit = Duration(minutes: 3);
+
+/// Notices a queue that holds downloads but has stopped starting them.
+class QueueWatch {
+  QueueWatch({this.limit = kQueueStallLimit});
+
+  final Duration limit;
+  DateTime? _idleSince;
+
+  /// Returns true once the queue has had waiting downloads and none running
+  /// for [limit]; the wait then starts over.
+  bool isStuck({required bool anyRunning, required bool anyWaiting}) {
+    if (anyRunning || !anyWaiting) {
+      _idleSince = null;
+      return false;
+    }
+    final now = clock.now();
+    final since = _idleSince ??= now;
+    if (now.difference(since) < limit) return false;
+    _idleSince = now;
+    return true;
+  }
+}

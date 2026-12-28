@@ -19,6 +19,7 @@ import '../../ddos/handler/providers.dart';
 import '../../ddos/solver/types.dart';
 import '../../download_manager/providers.dart';
 import '../../settings/providers.dart';
+import '../../settings/types.dart';
 import '../downloader/providers.dart'
     show PendingLookup, pendingLookupsProvider;
 import '../downloader/types.dart' show DownloaderMetadata;
@@ -56,6 +57,7 @@ class _BackgroundDownloadRuntimeState
   final _reconciler = DownloadReconciler();
   Timer? _reconcileTimer;
   final _stalls = StallWatch();
+  final _queue = QueueWatch();
   final _unstalling = <String>{};
   Timer? _stallTimer;
   final _keepAlive = LookupKeepAlive();
@@ -378,10 +380,42 @@ class _BackgroundDownloadRuntimeState
     return false;
   }
 
+  /// Re-applies the queue limits when downloads wait with none running,
+  /// which makes the downloader look at its queue again.
+  void _nudgeStuckQueue(Settings settings) {
+    final state = ref.read(downloadTaskUpdatesProvider);
+    final updates = state.tasks.values.expand((u) => u);
+    final waiting = updates.any(
+      (u) =>
+          u is TaskStatusUpdate &&
+          u.status == TaskStatus.enqueued &&
+          !isPreparingTask(u.task),
+    );
+    final running = updates.any(
+      (u) =>
+          u is TaskProgressUpdate ||
+          (u is TaskStatusUpdate && u.status == TaskStatus.running),
+    );
+    if (!_queue.isStuck(anyRunning: running, anyWaiting: waiting)) return;
+
+    _logger.warn(
+      'Download',
+      'Queued downloads waited ${kQueueStallLimit.inMinutes} min with none '
+          'running, restarting the queue',
+    );
+    configureDownloader(
+      maxConcurrent: settings.maxConcurrentDownloads,
+      maxPerSite: settings.maxDownloadsPerSite,
+    );
+  }
+
   /// Pauses each stuck download; its paused update then resumes it, which
   /// opens a new connection and keeps the bytes already saved.
   Future<void> _restartStalled() async {
-    if (!mounted || ref.read(settingsProvider).downloadsPaused) return;
+    if (!mounted) return;
+    final settings = ref.read(settingsProvider);
+    if (settings.downloadsPaused) return;
+    _nudgeStuckQueue(settings);
     for (final id in _stalls.takeStalled()) {
       final task = await FileDownloader().taskForId(id);
       if (task is! DownloadTask) continue;

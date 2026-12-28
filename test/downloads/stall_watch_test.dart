@@ -68,4 +68,40 @@ void main() {
       <String>[],
     ]);
   });
+
+  group('queue', () {
+    bool stuckAfter(
+      QueueWatch watch,
+      Duration elapsed, {
+      bool running = false,
+    }) => withClock(
+      Clock.fixed(start.add(elapsed)),
+      () => watch.isStuck(anyRunning: running, anyWaiting: true),
+    );
+
+    final cases = [
+      (elapsed: const Duration(minutes: 1), stuck: false),
+      (elapsed: const Duration(minutes: 4), stuck: true),
+    ];
+    for (final c in cases) {
+      test(
+        'is ${c.stuck ? '' : 'not '}stuck after ${c.elapsed.inMinutes} '
+        'minutes with downloads waiting and none running',
+        () {
+          final watch = QueueWatch();
+          stuckAfter(watch, Duration.zero);
+
+          expect(stuckAfter(watch, c.elapsed), c.stuck);
+        },
+      );
+    }
+
+    test('starts the wait over when a download runs', () {
+      final watch = QueueWatch();
+      stuckAfter(watch, Duration.zero);
+      stuckAfter(watch, const Duration(minutes: 2), running: true);
+
+      expect(stuckAfter(watch, const Duration(minutes: 4)), isFalse);
+    });
+  });
 }
