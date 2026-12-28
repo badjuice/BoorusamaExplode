@@ -31,6 +31,7 @@ import 'download_event_log.dart';
 import 'download_reconciler.dart';
 import 'lookup_keep_alive.dart';
 import 'providers.dart';
+import 'stall_watch.dart';
 import 'types.dart';
 import 'web_page_check.dart';
 
@@ -54,6 +55,9 @@ class _BackgroundDownloadRuntimeState
   final _eventLog = DownloadEventLog();
   final _reconciler = DownloadReconciler();
   Timer? _reconcileTimer;
+  final _stalls = StallWatch();
+  final _unstalling = <String>{};
+  Timer? _stallTimer;
   final _keepAlive = LookupKeepAlive();
   ProviderSubscription<Set<PendingLookup>>? _keepAliveSub;
   var _reconcileTicks = 0;
@@ -71,6 +75,7 @@ class _BackgroundDownloadRuntimeState
         sensitiveMessage: line.sensitiveMessage,
       );
     }
+    if (await _trackStall(update)) return;
     if (update case final TaskStatusUpdate status) {
       try {
         // A retry replaces this update with the ones of the retried task.
@@ -337,6 +342,56 @@ class _BackgroundDownloadRuntimeState
       const Duration(seconds: 15),
       (_) => unawaited(_reconcile()),
     );
+    // Not tied to the app being on screen: stuck downloads in the
+    // background are the ones nobody is watching.
+    _stallTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => unawaited(_restartStalled()),
+    );
+  }
+
+  /// Returns true when the update belongs to a stuck download being
+  /// restarted, so it isn't shown: the download goes on as before.
+  Future<bool> _trackStall(TaskUpdate update) async {
+    final id = update.task.taskId;
+    switch (update) {
+      case TaskProgressUpdate(:final progress) when progress >= 0:
+        _stalls.moved(id);
+      case TaskStatusUpdate(status: TaskStatus.running):
+        _stalls.moved(id);
+      case TaskStatusUpdate(status: TaskStatus.paused, :final task)
+          when _unstalling.remove(id):
+        if (task is DownloadTask) await FileDownloader().resume(task);
+        return true;
+      // The pause found nothing to resume from: start it over.
+      case TaskStatusUpdate(status: TaskStatus.failed, :final task)
+          when _unstalling.remove(id):
+        await FileDownloader().enqueueTracked(task);
+        return true;
+      case TaskStatusUpdate(:final status) when status.isFinalState:
+        _stalls.finished(id);
+      case TaskStatusUpdate():
+        _stalls.stopped(id);
+      case TaskProgressUpdate():
+        break;
+    }
+    return false;
+  }
+
+  /// Pauses each stuck download; its paused update then resumes it, which
+  /// opens a new connection and keeps the bytes already saved.
+  Future<void> _restartStalled() async {
+    if (!mounted || ref.read(settingsProvider).downloadsPaused) return;
+    for (final id in _stalls.takeStalled()) {
+      final task = await FileDownloader().taskForId(id);
+      if (task is! DownloadTask) continue;
+      _logger.warn(
+        'Download',
+        'No progress for ${kStallLimit.inMinutes} min, restarting $id',
+      );
+      _unstalling.add(id);
+      if (!await FileDownloader().pause(task)) _unstalling.remove(id);
+    }
   }
 
   /// Downloads the app still shows as queued or running are checked against
@@ -533,6 +588,7 @@ class _BackgroundDownloadRuntimeState
     // replaced this one and already subscribed.
     unawaited(downloadUpdates.cancel());
     _reconcileTimer?.cancel();
+    _stallTimer?.cancel();
     _keepAliveSub?.close();
     unawaited(_keepAlive.update(0));
     _attempts.clear();
