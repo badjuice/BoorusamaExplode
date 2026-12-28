@@ -20,30 +20,41 @@ class DownloadSelectableItem extends StatelessWidget {
       builder: (context, isSelected) {
         final controller = SelectionMode.of(context);
         final multiSelect = controller.isActive;
-        final selectedItems = controller.selection;
+        final colorScheme = Theme.of(context).colorScheme;
 
-        return Row(
+        // Drawn over the thumbnail rather than beside the tile, so entering
+        // selection mode doesn't push the rows sideways.
+        return Stack(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeInOut,
-              width: multiSelect ? 48 : 0,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 150),
-                opacity: multiSelect ? 1.0 : 0.0,
-                child: multiSelect
-                    ? Checkbox(
-                        value: selectedItems.contains(index),
+            item,
+            // Over the 60 px thumbnail, which sits 8 px in from the edge.
+            Positioned(
+              left: 8,
+              top: 12,
+              width: 60,
+              height: 60,
+              child: IgnorePointer(
+                ignoring: !multiSelect,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 150),
+                  opacity: multiSelect ? 1.0 : 0.0,
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colorScheme.surface.withValues(alpha: 0.85),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Checkbox(
+                        value: isSelected,
                         onChanged: (value) {
                           if (value == null) return;
                           controller.toggleItem(index);
                         },
-                      )
-                    : const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            Expanded(
-              child: item,
             ),
           ],
         );
