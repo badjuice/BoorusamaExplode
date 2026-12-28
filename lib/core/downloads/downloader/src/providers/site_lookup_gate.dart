@@ -41,7 +41,7 @@ class LookupPause {
   }
 
   Future<void> wait() async {
-    while (_resumed case final resumed?) {
+    for (var resumed = _resumed; resumed != null; resumed = _resumed) {
       await resumed.future;
     }
   }

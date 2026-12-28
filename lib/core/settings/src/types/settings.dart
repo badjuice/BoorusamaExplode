@@ -286,7 +286,7 @@ class Settings extends Equatable {
     pinResultsBar: true,
     downloadsPaused: false,
     lookupsPaused: false,
-    disabledBlacklistTags: const {},
+    disabledBlacklistTags: {},
     searchBarPosition: SearchBarPosition.defaultValue,
     hapticFeedbackLevel: HapticFeedbackLevel.defaultValue,
     autoBackup: AutoBackupSettings.defaultValue,
