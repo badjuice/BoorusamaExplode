@@ -9,6 +9,7 @@ import '../../../../bookmarks/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../settings/providers.dart';
 import '../../../post/types.dart';
+import '../types/blacklist_switches.dart';
 import '../types/page_mode.dart';
 import 'post_duplicate_checker.dart';
 import 'post_grid_controller.dart';
@@ -91,6 +92,20 @@ class _PostScopeState<T extends Post> extends ConsumerState<PostScope<T>> {
         } catch (_) {
           return const {};
         }
+      },
+      disabledTags: ref.read(settingsProvider).disabledBlacklistTags,
+      onFiltersChanged: (filters) {
+        final settings = ref.read(settingsProvider);
+        ref
+            .read(settingsNotifierProvider.notifier)
+            .updateSettings(
+              settings.copyWith(
+                disabledBlacklistTags: applyBlacklistSwitches(
+                  settings.disabledBlacklistTags,
+                  filters,
+                ),
+              ),
+            );
       },
       mountedChecker: () => mounted,
       forcedPageMode: widget.pageMode != null,

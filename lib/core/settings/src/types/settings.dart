@@ -89,6 +89,7 @@ class Settings extends Equatable {
     required this.pinResultsBar,
     required this.downloadsPaused,
     required this.lookupsPaused,
+    required this.disabledBlacklistTags,
     required this.searchBarPosition,
     required this.hapticFeedbackLevel,
     required this.autoBackup,
@@ -165,6 +166,13 @@ class Settings extends Equatable {
       lookupsPaused = switch (json['lookupsPaused']) {
         final bool value => value,
         _ => false,
+      },
+      disabledBlacklistTags = switch (json['disabledBlacklistTags']) {
+        final List<dynamic> tags => {
+          for (final tag in tags)
+            if (tag case final String value) value,
+        },
+        _ => const {},
       },
       searchBarPosition = SearchBarPosition.parse(
         json['searchBarPosition'],
@@ -278,6 +286,7 @@ class Settings extends Equatable {
     pinResultsBar: true,
     downloadsPaused: false,
     lookupsPaused: false,
+    disabledBlacklistTags: const {},
     searchBarPosition: SearchBarPosition.defaultValue,
     hapticFeedbackLevel: HapticFeedbackLevel.defaultValue,
     autoBackup: AutoBackupSettings.defaultValue,
@@ -389,6 +398,10 @@ class Settings extends Equatable {
   /// paused along with the downloads.
   final bool lookupsPaused;
 
+  /// Blacklisted tags switched off in a post grid; they stay off in every
+  /// grid until switched back on.
+  final Set<String> disabledBlacklistTags;
+
   final SearchBarPosition searchBarPosition;
 
   final HapticFeedbackLevel hapticFeedbackLevel;
@@ -446,6 +459,7 @@ class Settings extends Equatable {
     bool? pinResultsBar,
     bool? downloadsPaused,
     bool? lookupsPaused,
+    Set<String>? disabledBlacklistTags,
     SearchBarPosition? searchBarPosition,
     HapticFeedbackLevel? hapticFeedbackLevel,
     AutoBackupSettings? autoBackup,
@@ -515,6 +529,7 @@ class Settings extends Equatable {
     pinResultsBar: pinResultsBar ?? this.pinResultsBar,
     downloadsPaused: downloadsPaused ?? this.downloadsPaused,
     lookupsPaused: lookupsPaused ?? this.lookupsPaused,
+    disabledBlacklistTags: disabledBlacklistTags ?? this.disabledBlacklistTags,
     searchBarPosition: searchBarPosition ?? this.searchBarPosition,
     hapticFeedbackLevel: hapticFeedbackLevel ?? this.hapticFeedbackLevel,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -574,6 +589,7 @@ class Settings extends Equatable {
       'pinResultsBar': pinResultsBar,
       'downloadsPaused': downloadsPaused,
       'lookupsPaused': lookupsPaused,
+      'disabledBlacklistTags': disabledBlacklistTags.toList(),
       'searchBarPosition': searchBarPosition.toData(),
       'hapticFeedbackLevel': hapticFeedbackLevel.toData(),
       'autoBackup': autoBackup.toJson(),
@@ -630,6 +646,7 @@ class Settings extends Equatable {
     pinResultsBar,
     downloadsPaused,
     lookupsPaused,
+    disabledBlacklistTags,
     searchBarPosition,
     hapticFeedbackLevel,
     autoBackup,

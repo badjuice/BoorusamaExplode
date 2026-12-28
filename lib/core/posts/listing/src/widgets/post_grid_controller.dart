@@ -42,6 +42,8 @@ class PostGridController<T extends Post> extends ChangeNotifier {
     this.blacklistedUrlsFetcher,
     this.forcedPageMode = false,
     this.initialPage,
+    this.disabledTags = const {},
+    this.onFiltersChanged,
   }) : _pageMode = pageMode,
        _duplicateTracker = duplicateTracker,
        _eventController = StreamController<PostControllerEvent>.broadcast() {
@@ -63,6 +65,12 @@ class PostGridController<T extends Post> extends ChangeNotifier {
   List<List<TagExpression>> _cachedParsedTags = [];
   final Future<Set<String>> Function() blacklistedTagsFetcher;
   final void Function(String message) onError;
+
+  /// Blacklisted tags switched off before, so they start off here too.
+  final Set<String> disabledTags;
+
+  /// Called with this grid's blacklist switches after the user flips one.
+  final void Function(Map<String, bool> filters)? onFiltersChanged;
 
   // Terrible hack to check if the widget is mounted, should have a better way to do this
   final bool Function() mountedChecker;
@@ -153,7 +161,7 @@ class PostGridController<T extends Post> extends ChangeNotifier {
     hasBlacklist.value = tagCounts.value.values.any((e) => e.isNotEmpty);
     activeFilters.value = {
       ...activeFilters.value,
-      ...Map.fromIterable(tags, value: (_) => true),
+      for (final tag in tags) tag: !disabledTags.contains(tag),
     };
     await _filter();
 
@@ -167,6 +175,7 @@ class PostGridController<T extends Post> extends ChangeNotifier {
     data[tag] = true;
     activeFilters.value = data;
 
+    _reportDisabled();
     await _filter();
     notifyListeners();
   }
@@ -176,6 +185,7 @@ class PostGridController<T extends Post> extends ChangeNotifier {
     data[tag] = false;
     activeFilters.value = data;
 
+    _reportDisabled();
     await _filter();
     notifyListeners();
   }
@@ -185,6 +195,7 @@ class PostGridController<T extends Post> extends ChangeNotifier {
       (key, value) => MapEntry(key, true),
     );
 
+    _reportDisabled();
     await _filter();
     notifyListeners();
   }
@@ -194,9 +205,12 @@ class PostGridController<T extends Post> extends ChangeNotifier {
       (key, value) => MapEntry(key, false),
     );
 
+    _reportDisabled();
     await _filter();
     notifyListeners();
   }
+
+  void _reportDisabled() => onFiltersChanged?.call({...activeFilters.value});
 
   Future<List<List<TagExpression>>> _getBlacklistedTags() async {
     // lazy load blacklisted tags
