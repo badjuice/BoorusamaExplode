@@ -15,6 +15,7 @@ import '../premiums/routes.dart';
 import '../premiums/types.dart';
 import 'entries.dart';
 import 'providers.dart';
+import '../router.dart';
 import 'types.dart';
 
 class ChangelogDialog extends ConsumerWidget {
@@ -78,6 +79,11 @@ class ChangelogDialog extends ConsumerWidget {
                 child: _Content(data: data),
               ),
             ),
+            const Divider(
+              thickness: 1,
+              height: 0,
+            ),
+            const _FullChangelogButton(),
             // Unlocked builds have no subscription to promote or thank for.
             if (data.isSignificantUpdate() && !kForcePremium) ...[
               Builder(
@@ -421,6 +427,26 @@ class _SupportBanner extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _FullChangelogButton extends ConsumerWidget {
+  const _FullChangelogButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: TextButton.icon(
+        onPressed: () {
+          final router = ref.router;
+          Navigator.of(context).pop();
+          router.push('/changelog').ignore();
+        },
+        icon: const Icon(Symbols.history),
+        label: Text(context.t.app_update.full_changelog),
       ),
     );
   }
