@@ -893,6 +893,13 @@
     "resume_all": "Resume all downloads",
     "paused_all": "All downloads paused. Queued ones wait until you resume.",
     "resumed_all": "Downloads resumed",
+    "paused_all_lookups": "All downloads and link lookups paused",
+    "pause_lookups": {
+      "title": "Stop link lookups too?",
+      "body": "$n posts are still waiting for their file link. Lookups can keep going, so their downloads join the paused queue, or stop until you resume.",
+      "downloads_only": "Downloads only",
+      "both": "Stop both"
+    },
     "selection": {
       "resume": "Resume",
       "pause": "Pause",

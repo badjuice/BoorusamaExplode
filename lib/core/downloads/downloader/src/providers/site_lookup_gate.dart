@@ -8,11 +8,44 @@ import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+// Project imports:
+import '../../../../settings/providers.dart';
+
 /// One per site: every post lookup of every bulk download and link import
 /// for that site goes through it, so they share one request budget.
 final siteLookupGateProvider = Provider.family<SiteLookupGate, String>(
-  (ref, siteUrl) => SiteLookupGate(),
+  (ref, siteUrl) => SiteLookupGate(pause: ref.watch(lookupPauseProvider)),
 );
+
+/// Shared by every site's gate: while paused, no new lookup starts.
+final lookupPauseProvider = Provider<LookupPause>((ref) {
+  final pause = LookupPause();
+  ref.listen(
+    settingsProvider.select((s) => s.lookupsPaused),
+    (_, paused) => paused ? pause.pause() : pause.resume(),
+    fireImmediately: true,
+  );
+  return pause;
+});
+
+class LookupPause {
+  Completer<void>? _resumed;
+
+  bool get isPaused => _resumed != null;
+
+  void pause() => _resumed ??= Completer<void>();
+
+  void resume() {
+    _resumed?.complete();
+    _resumed = null;
+  }
+
+  Future<void> wait() async {
+    while (_resumed case final resumed?) {
+      await resumed.future;
+    }
+  }
+}
 
 /// Thrown by a lookup when the site answered that it is busy, so the gate
 /// waits and tries it again.
@@ -53,6 +86,9 @@ Duration busyBackoff(int attempt, Duration asked) {
 }
 
 class SiteLookupGate {
+  SiteLookupGate({LookupPause? pause}) : _pause = pause;
+
+  final LookupPause? _pause;
   var _active = 0;
   final _waiting = Queue<Completer<void>>();
   var _resumeAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -68,6 +104,7 @@ class SiteLookupGate {
     void Function(Duration wait, int attempt)? onBusy,
   }) async {
     for (var attempt = 0; ; attempt++) {
+      await _pause?.wait();
       await _acquire(math.max(slots, 1));
       try {
         await _waitTurn(spacing);
@@ -101,6 +138,7 @@ class SiteLookupGate {
 
   Future<void> _waitTurn(Duration spacing) async {
     while (true) {
+      await _pause?.wait();
       final next = _lastStart.add(spacing);
       final at = next.isAfter(_resumeAt) ? next : _resumeAt;
       final wait = at.difference(clock.now());

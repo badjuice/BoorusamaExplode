@@ -88,6 +88,7 @@ class Settings extends Equatable {
     required this.searchBarScrollBehavior,
     required this.pinResultsBar,
     required this.downloadsPaused,
+    required this.lookupsPaused,
     required this.searchBarPosition,
     required this.hapticFeedbackLevel,
     required this.autoBackup,
@@ -158,6 +159,10 @@ class Settings extends Equatable {
         _ => true,
       },
       downloadsPaused = switch (json['downloadsPaused']) {
+        final bool value => value,
+        _ => false,
+      },
+      lookupsPaused = switch (json['lookupsPaused']) {
         final bool value => value,
         _ => false,
       },
@@ -272,6 +277,7 @@ class Settings extends Equatable {
     searchBarScrollBehavior: SearchBarScrollBehavior.defaultValue,
     pinResultsBar: true,
     downloadsPaused: false,
+    lookupsPaused: false,
     searchBarPosition: SearchBarPosition.defaultValue,
     hapticFeedbackLevel: HapticFeedbackLevel.defaultValue,
     autoBackup: AutoBackupSettings.defaultValue,
@@ -379,6 +385,10 @@ class Settings extends Equatable {
   /// downloads don't start until this is cleared.
   final bool downloadsPaused;
 
+  /// Whether looking up file links for bulk downloads and link imports was
+  /// paused along with the downloads.
+  final bool lookupsPaused;
+
   final SearchBarPosition searchBarPosition;
 
   final HapticFeedbackLevel hapticFeedbackLevel;
@@ -435,6 +445,7 @@ class Settings extends Equatable {
     SearchBarScrollBehavior? searchBarScrollBehavior,
     bool? pinResultsBar,
     bool? downloadsPaused,
+    bool? lookupsPaused,
     SearchBarPosition? searchBarPosition,
     HapticFeedbackLevel? hapticFeedbackLevel,
     AutoBackupSettings? autoBackup,
@@ -503,6 +514,7 @@ class Settings extends Equatable {
         searchBarScrollBehavior ?? this.searchBarScrollBehavior,
     pinResultsBar: pinResultsBar ?? this.pinResultsBar,
     downloadsPaused: downloadsPaused ?? this.downloadsPaused,
+    lookupsPaused: lookupsPaused ?? this.lookupsPaused,
     searchBarPosition: searchBarPosition ?? this.searchBarPosition,
     hapticFeedbackLevel: hapticFeedbackLevel ?? this.hapticFeedbackLevel,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -561,6 +573,7 @@ class Settings extends Equatable {
       'searchBarScrollBehavior': searchBarScrollBehavior.toData(),
       'pinResultsBar': pinResultsBar,
       'downloadsPaused': downloadsPaused,
+      'lookupsPaused': lookupsPaused,
       'searchBarPosition': searchBarPosition.toData(),
       'hapticFeedbackLevel': hapticFeedbackLevel.toData(),
       'autoBackup': autoBackup.toJson(),
@@ -616,6 +629,7 @@ class Settings extends Equatable {
     searchBarScrollBehavior,
     pinResultsBar,
     downloadsPaused,
+    lookupsPaused,
     searchBarPosition,
     hapticFeedbackLevel,
     autoBackup,

@@ -827,14 +827,73 @@ class _PauseAllButton extends ConsumerWidget {
     return IconButton(
       icon: Icon(paused ? Symbols.play_circle : Symbols.pause_circle),
       tooltip: paused ? strings.resume_all : strings.pause_all,
-      onPressed: () {
-        unawaited(ref.read(allDownloadsPausedProvider.notifier).toggle());
-        Kurumi.showSimpleSnackBar(
-          context: context,
-          content: Text(paused ? strings.resumed_all : strings.paused_all),
-          duration: const Duration(seconds: 2),
-        );
-      },
+      onPressed: () => unawaited(
+        paused ? _resume(context, ref) : _pause(context, ref),
+      ),
+    );
+  }
+
+  Future<void> _resume(BuildContext context, WidgetRef ref) async {
+    final message = context.t.download.resumed_all;
+    await ref.read(allDownloadsPausedProvider.notifier).resumeAll();
+    if (!context.mounted) return;
+    _notify(context, message);
+  }
+
+  Future<void> _pause(BuildContext context, WidgetRef ref) async {
+    final waiting = ref.read(pendingLookupsProvider).length;
+    final lookups = switch (waiting) {
+      0 => false,
+      _ => await showDialog<bool>(
+        context: context,
+        builder: (_) => _PauseLookupsDialog(waiting: waiting),
+      ),
+    };
+    if (lookups == null || !context.mounted) return;
+
+    final strings = context.t.download;
+    final message = lookups ? strings.paused_all_lookups : strings.paused_all;
+    await ref
+        .read(allDownloadsPausedProvider.notifier)
+        .pauseAll(lookups: lookups);
+    if (!context.mounted) return;
+    _notify(context, message);
+  }
+
+  void _notify(BuildContext context, String message) =>
+      Kurumi.showSimpleSnackBar(
+        context: context,
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      );
+}
+
+class _PauseLookupsDialog extends StatelessWidget {
+  const _PauseLookupsDialog({required this.waiting});
+
+  final int waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = context.t.download.pause_lookups;
+
+    return AlertDialog(
+      title: Text(strings.title),
+      content: Text(strings.body(n: waiting)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.t.generic.action.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(strings.downloads_only),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(strings.both),
+        ),
+      ],
     );
   }
 }

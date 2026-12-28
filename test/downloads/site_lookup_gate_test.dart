@@ -56,6 +56,24 @@ void main() {
     expect(most, 2);
   });
 
+  test('starts no lookup while paused and runs it once resumed', () async {
+    final pause = LookupPause()..pause();
+    final gate = SiteLookupGate(pause: pause);
+    var ran = false;
+
+    final done = gate.run(
+      () async => ran = true,
+      slots: 1,
+      spacing: Duration.zero,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(ran, isFalse);
+
+    pause.resume();
+    await done;
+    expect(ran, isTrue);
+  });
+
   test('gives up on errors that are not busy answers', () async {
     final gate = SiteLookupGate();
     var calls = 0;

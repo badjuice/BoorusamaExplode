@@ -13,16 +13,17 @@ final allDownloadsPausedProvider =
       AllDownloadsPausedNotifier.new,
     );
 
-/// Pauses or resumes every download at once. While paused, the download
-/// queue holds back queued downloads, so nothing new starts until resumed.
+/// Pauses or resumes every download at once, and optionally the file link
+/// lookups that feed them. While paused, the download queue holds back
+/// queued downloads, so nothing new starts until resumed.
 class AllDownloadsPausedNotifier extends Notifier<bool> {
   @override
-  bool build() => ref.watch(settingsProvider.select((s) => s.downloadsPaused));
+  bool build() => ref.watch(
+    settingsProvider.select((s) => s.downloadsPaused || s.lookupsPaused),
+  );
 
-  Future<void> toggle() => state ? resumeAll() : pauseAll();
-
-  Future<void> pauseAll() async {
-    await _save(true);
+  Future<void> pauseAll({required bool lookups}) async {
+    await _save(downloads: true, lookups: lookups);
     final running = runningDownloads(
       ref.read(downloadTaskUpdatesProvider).tasks.values.expand((u) => u),
     );
@@ -31,14 +32,16 @@ class AllDownloadsPausedNotifier extends Notifier<bool> {
   }
 
   Future<void> resumeAll() async {
-    await _save(false);
+    await _save(downloads: false, lookups: false);
     await FileDownloader().resumeAll();
   }
 
-  Future<void> _save(bool paused) => ref
+  Future<void> _save({required bool downloads, required bool lookups}) => ref
       .read(settingsNotifierProvider.notifier)
       .updateSettings(
-        ref.read(settingsProvider).copyWith(downloadsPaused: paused),
+        ref
+            .read(settingsProvider)
+            .copyWith(downloadsPaused: downloads, lookupsPaused: lookups),
       );
 }
 
