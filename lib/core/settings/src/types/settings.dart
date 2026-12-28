@@ -87,6 +87,7 @@ class Settings extends Equatable {
     required this.volumeKeyViewerNavigation,
     required this.searchBarScrollBehavior,
     required this.pinResultsBar,
+    required this.downloadsPaused,
     required this.searchBarPosition,
     required this.hapticFeedbackLevel,
     required this.autoBackup,
@@ -155,6 +156,10 @@ class Settings extends Equatable {
       pinResultsBar = switch (json['pinResultsBar']) {
         final bool value => value,
         _ => true,
+      },
+      downloadsPaused = switch (json['downloadsPaused']) {
+        final bool value => value,
+        _ => false,
       },
       searchBarPosition = SearchBarPosition.parse(
         json['searchBarPosition'],
@@ -266,6 +271,7 @@ class Settings extends Equatable {
     volumeKeyViewerNavigation: false,
     searchBarScrollBehavior: SearchBarScrollBehavior.defaultValue,
     pinResultsBar: true,
+    downloadsPaused: false,
     searchBarPosition: SearchBarPosition.defaultValue,
     hapticFeedbackLevel: HapticFeedbackLevel.defaultValue,
     autoBackup: AutoBackupSettings.defaultValue,
@@ -369,6 +375,10 @@ class Settings extends Equatable {
   /// Whether the bar with the post count stays on screen while scrolling.
   final bool pinResultsBar;
 
+  /// Whether every download was paused from the download manager. Queued
+  /// downloads don't start until this is cleared.
+  final bool downloadsPaused;
+
   final SearchBarPosition searchBarPosition;
 
   final HapticFeedbackLevel hapticFeedbackLevel;
@@ -424,6 +434,7 @@ class Settings extends Equatable {
     bool? volumeKeyViewerNavigation,
     SearchBarScrollBehavior? searchBarScrollBehavior,
     bool? pinResultsBar,
+    bool? downloadsPaused,
     SearchBarPosition? searchBarPosition,
     HapticFeedbackLevel? hapticFeedbackLevel,
     AutoBackupSettings? autoBackup,
@@ -491,6 +502,7 @@ class Settings extends Equatable {
     searchBarScrollBehavior:
         searchBarScrollBehavior ?? this.searchBarScrollBehavior,
     pinResultsBar: pinResultsBar ?? this.pinResultsBar,
+    downloadsPaused: downloadsPaused ?? this.downloadsPaused,
     searchBarPosition: searchBarPosition ?? this.searchBarPosition,
     hapticFeedbackLevel: hapticFeedbackLevel ?? this.hapticFeedbackLevel,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -548,6 +560,7 @@ class Settings extends Equatable {
       'volumeKeyViewerNavigation': volumeKeyViewerNavigation,
       'searchBarScrollBehavior': searchBarScrollBehavior.toData(),
       'pinResultsBar': pinResultsBar,
+      'downloadsPaused': downloadsPaused,
       'searchBarPosition': searchBarPosition.toData(),
       'hapticFeedbackLevel': hapticFeedbackLevel.toData(),
       'autoBackup': autoBackup.toJson(),
@@ -602,6 +615,7 @@ class Settings extends Equatable {
     volumeKeyViewerNavigation,
     searchBarScrollBehavior,
     pinResultsBar,
+    downloadsPaused,
     searchBarPosition,
     hapticFeedbackLevel,
     autoBackup,

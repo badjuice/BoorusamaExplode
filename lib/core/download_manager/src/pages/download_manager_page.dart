@@ -35,6 +35,7 @@ import '../data/link_import.dart';
 import '../data/task_link_export.dart';
 import '../providers/download_task_updates_notifier.dart';
 import '../providers/internal_providers.dart';
+import '../providers/pause_all.dart';
 import '../providers/post_link_queue.dart';
 import '../widgets/download_selectable_item.dart';
 import '../widgets/import_links_dialog.dart';
@@ -167,6 +168,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                 onPressed: () => openDownloadedPage(context),
               ),
               const _SortOrderButton(),
+              const _PauseAllButton(),
               if (isDefaultGroup)
                 IconButton(
                   icon: const Icon(Icons.settings),
@@ -541,12 +543,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     ];
 
     final paused = where((s, t) => s == TaskStatus.paused && t is DownloadTask);
-    final running = where(
-      (s, t) =>
-          (s == TaskStatus.running || s == TaskStatus.enqueued) &&
-          t is DownloadTask &&
-          !isPreparingTask(t),
-    );
+    final running = runningDownloads(selected);
     final failed = where((s, _) => _isUnsuccessful(s));
     final unfinished = [
       for (final u in selected)
@@ -818,6 +815,29 @@ bool _isUnsuccessful(TaskStatus status) => switch (status) {
   TaskStatus.failed || TaskStatus.notFound || TaskStatus.canceled => true,
   _ => false,
 };
+
+class _PauseAllButton extends ConsumerWidget {
+  const _PauseAllButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final paused = ref.watch(allDownloadsPausedProvider);
+    final strings = context.t.download;
+
+    return IconButton(
+      icon: Icon(paused ? Symbols.play_circle : Symbols.pause_circle),
+      tooltip: paused ? strings.resume_all : strings.pause_all,
+      onPressed: () {
+        unawaited(ref.read(allDownloadsPausedProvider.notifier).toggle());
+        Kurumi.showSimpleSnackBar(
+          context: context,
+          content: Text(paused ? strings.resumed_all : strings.paused_all),
+          duration: const Duration(seconds: 2),
+        );
+      },
+    );
+  }
+}
 
 class _SortOrderButton extends ConsumerWidget {
   const _SortOrderButton();

@@ -308,6 +308,7 @@ class _BackgroundDownloadRuntimeState
     configureDownloader(
       maxConcurrent: settings.maxConcurrentDownloads,
       maxPerSite: settings.maxDownloadsPerSite,
+      paused: settings.downloadsPaused,
     );
 
     downloadUpdates = FileDownloader().updates.listen(
@@ -546,11 +547,16 @@ class _BackgroundDownloadRuntimeState
   Widget build(BuildContext context) {
     ref.listen(
       settingsProvider.select(
-        (s) => (s.maxConcurrentDownloads, s.maxDownloadsPerSite),
+        (s) => (
+          s.maxConcurrentDownloads,
+          s.maxDownloadsPerSite,
+          s.downloadsPaused,
+        ),
       ),
       (_, next) => configureDownloader(
         maxConcurrent: next.$1,
         maxPerSite: next.$2,
+        paused: next.$3,
       ),
     );
     ref.listen(sidecarRecoveryProvider, (_, next) {
@@ -587,13 +593,22 @@ const kInterruptedDownloadMessage =
 /// filling the storage.
 const kDownloadFreeSpaceMarginMb = 100;
 
-void configureDownloader({required int maxConcurrent, int maxPerSite = 0}) {
+void configureDownloader({
+  required int maxConcurrent,
+  int maxPerSite = 0,
+  bool paused = false,
+}) {
   unawaited(
     FileDownloader().configure(
       globalConfig: [
         (
           Config.holdingQueue,
-          (maxConcurrent, maxPerSite > 0 ? maxPerSite : null, null),
+          // A limit of 0 holds every queued download until it is raised.
+          (
+            paused ? 0 : maxConcurrent,
+            maxPerSite > 0 ? maxPerSite : null,
+            null,
+          ),
         ),
         (Config.checkAvailableSpace, kDownloadFreeSpaceMarginMb),
         // Every download runs as a foreground service. Background jobs are
