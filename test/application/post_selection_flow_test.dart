@@ -1,3 +1,6 @@
+// Flutter imports:
+import 'package:flutter/material.dart' show AlertDialog, FilledButton;
+
 // Package imports:
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,6 +40,15 @@ void main() {
           await tester.tap(
             find.widgetWithText(MultiSelectButton, strings.download.download),
           );
+          final confirmFolder = find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.widgetWithText(
+              FilledButton,
+              strings.download.download,
+            ),
+          );
+          await harness.pumpUntilFound(tester, confirmFolder);
+          await tester.tap(confirmFolder);
           await harness.pumpUntil(
             tester,
             () => service.requests.length == 2,
