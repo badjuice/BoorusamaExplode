@@ -28,6 +28,7 @@ import '../../../../widgets/widgets.dart';
 import '../../../post/types.dart';
 import '../types/grid_size.dart';
 import '../types/grid_utils.dart';
+import '../widgets/sliver_post_grid_place_holder.dart';
 import '../types/page_mode.dart';
 import '../widgets/conditional_value_listenable_builder.dart';
 import '../widgets/post_grid_controller.dart';
@@ -392,15 +393,22 @@ class _RawPostGridState<T extends Post> extends State<RawPostGrid<T>>
           ),
           _ => const SliverSizedBox.shrink(),
         },
-        trueChild: SliverPadding(
-          padding: const EdgeInsets.symmetric(vertical: 20),
-          sliver: SliverToBoxAdapter(
-            child: Center(
-              child: KurumiPulseIndicator(
-                color: colorScheme.onSurface,
-              ),
-            ),
-          ),
+        // Tiles where the next page will land, in the grid's own layout.
+        trueChild: Consumer(
+          builder: (context, ref, _) {
+            final listing = ref.watch(imageListingSettingsProvider);
+            final columns = PostGridConstraints.of(context)?.crossAxisCount;
+
+            return SliverPostGridPlaceHolder(
+              listType: listing.imageListType,
+              spacing: listing.imageGridSpacing,
+              aspectRatio: listing.imageGridAspectRatio,
+              borderRadius: BorderRadius.circular(listing.imageBorderRadius),
+              postsPerPage: listing.imageListType.isList
+                  ? 2
+                  : (columns ?? 3) * 2,
+            );
+          },
         ),
       ),
     );
