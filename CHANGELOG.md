@@ -1,3 +1,15 @@
+# 0.3.11 (2026-12-28)
+- Added: A pause button in the download manager's top bar pauses every download at once. Running downloads stop and keep what they've saved, and queued ones wait instead of starting. The same button resumes them all, and the pause is kept after the app restarts
+- Added: If posts are still waiting for their file link when you pause, the app asks whether to stop those lookups too ("Stop both") or let them continue so their downloads join the paused queue ("Downloads only")
+- Fixed: Pause for selected downloads skipped most running downloads, because they report progress rather than a "running" status
+- Added: A download that gets no data for 2 minutes is paused and resumed, which opens a new connection and keeps the part already saved. It is tried up to 3 times per download. If the site doesn't allow resuming, the download starts over
+- Changed: In the download manager, selection checkboxes appear over the thumbnails, so the rows no longer slide sideways when selecting starts
+- Changed: The masonry layout has its own icon instead of one that looked like the grid
+- Changed: Blacklisted tags switched off in a post grid stay off in every grid and after the app restarts
+- Changed: While the next page of posts loads, placeholder tiles show where it will appear instead of a dot at the bottom
+- Added: Downloading selected posts first shows the folder they'll be saved to, with "Save elsewhere" for that download and "Don't ask again". Settings > Download > "Confirm folder for selected posts" turns it back on or off
+- Added: AND, OR and NOT typed in capitals in the search bar work as operators. NOT puts a minus on the next tag, AND is dropped since tags are combined anyway, and tags joined by OR become a group in the site's syntax: "( a ~ b )" on rule34.xxx and realbooru, "{a ~ b}" on Gelbooru, "~a ~b" on Danbooru and others
+
 # 0.3.10 (2026-12-27)
 - Fixed: Finished downloads stayed at "Enqueued" or "Pending" in the download manager and never showed up in Downloaded. When a stored download was still unfinished, the downloader's own bookkeeping took over the default group's updates, and none reached the download manager for the rest of the session. Updates now reach the manager as well
 - Fixed: Finished downloads could be put back to "Enqueued" by the 15-second check. It re-checks each download just before listing it, a late update can no longer undo a finish, and downloads the manager shows as unfinished are updated from the stored result
