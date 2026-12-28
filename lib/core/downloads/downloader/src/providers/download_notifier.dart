@@ -129,6 +129,7 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
     List<Post> posts, {
     String? group,
     String? downloadPath,
+    bool confirmFolder = false,
   }) async {
     // ensure that the booru supports bulk download
     if (!arg.canDownloadMultipleFiles()) {
@@ -161,6 +162,7 @@ class DownloadNotifier extends FamilyNotifier<void, DownloadNotifierParams> {
     final location = await resolveDownloadLocation(
       ref,
       requestedPath: downloadPath ?? _profileLocation,
+      confirmCount: confirmFolder ? newPosts.length : null,
     );
     if (location == null) return;
 

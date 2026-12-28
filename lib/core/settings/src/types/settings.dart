@@ -90,6 +90,7 @@ class Settings extends Equatable {
     required this.downloadsPaused,
     required this.lookupsPaused,
     required this.disabledBlacklistTags,
+    required this.confirmBulkDownloadFolder,
     required this.searchBarPosition,
     required this.hapticFeedbackLevel,
     required this.autoBackup,
@@ -166,6 +167,10 @@ class Settings extends Equatable {
       lookupsPaused = switch (json['lookupsPaused']) {
         final bool value => value,
         _ => false,
+      },
+      confirmBulkDownloadFolder = switch (json['confirmBulkDownloadFolder']) {
+        final bool value => value,
+        _ => true,
       },
       disabledBlacklistTags = switch (json['disabledBlacklistTags']) {
         final List<dynamic> tags => {
@@ -287,6 +292,7 @@ class Settings extends Equatable {
     downloadsPaused: false,
     lookupsPaused: false,
     disabledBlacklistTags: {},
+    confirmBulkDownloadFolder: true,
     searchBarPosition: SearchBarPosition.defaultValue,
     hapticFeedbackLevel: HapticFeedbackLevel.defaultValue,
     autoBackup: AutoBackupSettings.defaultValue,
@@ -402,6 +408,9 @@ class Settings extends Equatable {
   /// grid until switched back on.
   final Set<String> disabledBlacklistTags;
 
+  /// Whether downloading selected posts first shows the folder they go to.
+  final bool confirmBulkDownloadFolder;
+
   final SearchBarPosition searchBarPosition;
 
   final HapticFeedbackLevel hapticFeedbackLevel;
@@ -460,6 +469,7 @@ class Settings extends Equatable {
     bool? downloadsPaused,
     bool? lookupsPaused,
     Set<String>? disabledBlacklistTags,
+    bool? confirmBulkDownloadFolder,
     SearchBarPosition? searchBarPosition,
     HapticFeedbackLevel? hapticFeedbackLevel,
     AutoBackupSettings? autoBackup,
@@ -530,6 +540,8 @@ class Settings extends Equatable {
     downloadsPaused: downloadsPaused ?? this.downloadsPaused,
     lookupsPaused: lookupsPaused ?? this.lookupsPaused,
     disabledBlacklistTags: disabledBlacklistTags ?? this.disabledBlacklistTags,
+    confirmBulkDownloadFolder:
+        confirmBulkDownloadFolder ?? this.confirmBulkDownloadFolder,
     searchBarPosition: searchBarPosition ?? this.searchBarPosition,
     hapticFeedbackLevel: hapticFeedbackLevel ?? this.hapticFeedbackLevel,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -590,6 +602,7 @@ class Settings extends Equatable {
       'downloadsPaused': downloadsPaused,
       'lookupsPaused': lookupsPaused,
       'disabledBlacklistTags': disabledBlacklistTags.toList(),
+      'confirmBulkDownloadFolder': confirmBulkDownloadFolder,
       'searchBarPosition': searchBarPosition.toData(),
       'hapticFeedbackLevel': hapticFeedbackLevel.toData(),
       'autoBackup': autoBackup.toJson(),
@@ -647,6 +660,7 @@ class Settings extends Equatable {
     downloadsPaused,
     lookupsPaused,
     disabledBlacklistTags,
+    confirmBulkDownloadFolder,
     searchBarPosition,
     hapticFeedbackLevel,
     autoBackup,

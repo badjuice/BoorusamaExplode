@@ -60,7 +60,10 @@ class DefaultMultiSelectionActions<T extends Post> extends ConsumerWidget {
                       if (onBulkDownload != null) {
                         onBulkDownload!(selectedPosts);
                       } else {
-                        notifier.bulkDownload(selectedPosts);
+                        notifier.bulkDownload(
+                          selectedPosts,
+                          confirmFolder: true,
+                        );
                       }
 
                       controller.disable();

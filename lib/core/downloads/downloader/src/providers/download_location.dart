@@ -18,10 +18,12 @@ enum _LocationChoice { useDefault, choose }
 /// Makes sure downloads have somewhere they can be written to.
 ///
 /// Returns the folder to download into, an empty string for the default
-/// folder, or null when the user backed out.
+/// folder, or null when the user backed out. With [confirmCount], the user
+/// confirms the folder for that many posts first, unless they turned it off.
 Future<String?> resolveDownloadLocation(
   Ref ref, {
   String? requestedPath,
+  int? confirmCount,
 }) async {
   if (!isAndroid()) return requestedPath;
 
@@ -34,8 +36,9 @@ Future<String?> resolveDownloadLocation(
 
   final settings = ref.read(settingsProvider);
   var path = requestedPath ?? settings.downloadPath ?? '';
+  final firstTime = path.isEmpty && !settings.downloadPathPrompted;
 
-  if (path.isEmpty && !settings.downloadPathPrompted) {
+  if (firstTime) {
     final choice = await showDialog<_LocationChoice>(
       context: context,
       builder: (context) => AlertDialog(
@@ -91,6 +94,15 @@ Future<String?> resolveDownloadLocation(
 
   if (!context.mounted) return null;
 
+  // The first-time prompt above already asked where these go.
+  if (confirmCount != null &&
+      !firstTime &&
+      settings.confirmBulkDownloadFolder) {
+    final confirmed = await _confirmFolder(ref, context, path, confirmCount);
+    if (confirmed == null || !context.mounted) return null;
+    path = confirmed;
+  }
+
   final granted = await ensureDownloadFolderAccess(
     context,
     path,
@@ -98,6 +110,85 @@ Future<String?> resolveDownloadLocation(
   );
 
   return granted ? path : null;
+}
+
+enum _FolderChoice { download, elsewhere }
+
+/// Returns the folder to use, which the user may have changed for this
+/// download only, or null when they cancelled.
+Future<String?> _confirmFolder(
+  Ref ref,
+  BuildContext context,
+  String path,
+  int count,
+) async {
+  var dontAsk = false;
+  final choice = await showDialog<_FolderChoice>(
+    context: context,
+    builder: (context) {
+      final strings = context.t.download.location.confirm;
+
+      return StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text(strings.title(n: count)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(path.isEmpty ? kDefaultAndroidDownloadPath : path),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: dontAsk,
+                onChanged: (value) => setState(() => dontAsk = value ?? false),
+                title: Text(strings.dont_ask),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(context.t.generic.action.cancel),
+            ),
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(_FolderChoice.elsewhere),
+              child: Text(strings.elsewhere),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(_FolderChoice.download),
+              child: Text(context.t.download.download),
+            ),
+          ],
+        ),
+      );
+    },
+  );
+  if (choice == null || !context.mounted) return null;
+
+  if (dontAsk) {
+    await ref
+        .read(settingsNotifierProvider.notifier)
+        .updateSettings(
+          ref.read(settingsProvider).copyWith(confirmBulkDownloadFolder: false),
+        );
+  }
+  if (!context.mounted) return null;
+
+  switch (choice) {
+    case _FolderChoice.download:
+      return path;
+    case _FolderChoice.elsewhere:
+      String? picked;
+      await pickDirectoryPathToastOnError(
+        context: context,
+        picker: ref.read(appFilePickerProvider),
+        onPick: (p) => picked = p,
+      );
+      return picked;
+  }
 }
 
 /// Asks for "All files access" when [path] is outside the shared folders on

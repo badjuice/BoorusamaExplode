@@ -612,6 +612,8 @@
       "clear_description": "Deletes the logs shown here and the ones saved on the device."
     },
     "download": {
+      "confirm_folder": "Confirm folder for selected posts",
+      "confirm_folder_description": "Before downloading posts you selected, show where they'll be saved and offer another folder.",
       "max_concurrent": "Simultaneous downloads",
       "max_concurrent_description": "How many files download at the same time. Lower it if the site starts refusing or the connection is slow.",
       "throttling": "Request pacing",
@@ -931,7 +933,12 @@
       "all_files_title": "Allow access to this folder",
       "all_files_description": "{path} is outside the shared folders (Download, Pictures, Documents). Android only lets the app save there with \"All files access\". The next screen opens that setting.",
       "all_files_continue": "Continue",
-      "all_files_denied": "Can't save to {path} without All files access. Pick a folder inside Download, Pictures or Documents, or allow access."
+      "all_files_denied": "Can't save to {path} without All files access. Pick a folder inside Download, Pictures or Documents, or allow access.",
+      "confirm": {
+        "title": "Save $n posts here?",
+        "elsewhere": "Save elsewhere",
+        "dont_ask": "Don't ask again"
+      }
     },
     "notification": {
       "started": "Download started",

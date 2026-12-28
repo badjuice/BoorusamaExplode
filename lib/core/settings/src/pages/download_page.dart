@@ -185,6 +185,15 @@ class _DownloadPageState extends ConsumerState<DownloadPage> {
         if (isAndroid()) const _BackgroundSection(),
         const SizedBox(height: 4),
         KurumiSwitchListTile(
+          title: Text(strings.confirm_folder),
+          subtitle: Text(strings.confirm_folder_description),
+          value: settings.confirmBulkDownloadFolder,
+          onChanged: (value) => notifer.updateSettings(
+            settings.copyWith(confirmBulkDownloadFolder: value),
+          ),
+        ),
+        const SizedBox(height: 4),
+        KurumiSwitchListTile(
           title: Text(context.t.bulk_downloads.options.enable_notification),
           value: settings.downloadNotificationsEnabled,
           onChanged: (value) async {
