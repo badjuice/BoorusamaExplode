@@ -91,6 +91,7 @@ class Settings extends Equatable {
     required this.lookupsPaused,
     required this.disabledBlacklistTags,
     required this.confirmBulkDownloadFolder,
+    required this.showFavoriteTagCounts,
     required this.searchBarPosition,
     required this.hapticFeedbackLevel,
     required this.autoBackup,
@@ -169,6 +170,10 @@ class Settings extends Equatable {
         _ => false,
       },
       confirmBulkDownloadFolder = switch (json['confirmBulkDownloadFolder']) {
+        final bool value => value,
+        _ => true,
+      },
+      showFavoriteTagCounts = switch (json['showFavoriteTagCounts']) {
         final bool value => value,
         _ => true,
       },
@@ -293,6 +298,7 @@ class Settings extends Equatable {
     lookupsPaused: false,
     disabledBlacklistTags: {},
     confirmBulkDownloadFolder: true,
+    showFavoriteTagCounts: true,
     searchBarPosition: SearchBarPosition.defaultValue,
     hapticFeedbackLevel: HapticFeedbackLevel.defaultValue,
     autoBackup: AutoBackupSettings.defaultValue,
@@ -411,6 +417,9 @@ class Settings extends Equatable {
   /// Whether downloading selected posts first shows the folder they go to.
   final bool confirmBulkDownloadFolder;
 
+  /// Whether favorite tags show how many posts they have on the site.
+  final bool showFavoriteTagCounts;
+
   final SearchBarPosition searchBarPosition;
 
   final HapticFeedbackLevel hapticFeedbackLevel;
@@ -470,6 +479,7 @@ class Settings extends Equatable {
     bool? lookupsPaused,
     Set<String>? disabledBlacklistTags,
     bool? confirmBulkDownloadFolder,
+    bool? showFavoriteTagCounts,
     SearchBarPosition? searchBarPosition,
     HapticFeedbackLevel? hapticFeedbackLevel,
     AutoBackupSettings? autoBackup,
@@ -542,6 +552,7 @@ class Settings extends Equatable {
     disabledBlacklistTags: disabledBlacklistTags ?? this.disabledBlacklistTags,
     confirmBulkDownloadFolder:
         confirmBulkDownloadFolder ?? this.confirmBulkDownloadFolder,
+    showFavoriteTagCounts: showFavoriteTagCounts ?? this.showFavoriteTagCounts,
     searchBarPosition: searchBarPosition ?? this.searchBarPosition,
     hapticFeedbackLevel: hapticFeedbackLevel ?? this.hapticFeedbackLevel,
     autoBackup: autoBackup ?? this.autoBackup,
@@ -603,6 +614,7 @@ class Settings extends Equatable {
       'lookupsPaused': lookupsPaused,
       'disabledBlacklistTags': disabledBlacklistTags.toList(),
       'confirmBulkDownloadFolder': confirmBulkDownloadFolder,
+      'showFavoriteTagCounts': showFavoriteTagCounts,
       'searchBarPosition': searchBarPosition.toData(),
       'hapticFeedbackLevel': hapticFeedbackLevel.toData(),
       'autoBackup': autoBackup.toJson(),
@@ -661,6 +673,7 @@ class Settings extends Equatable {
     lookupsPaused,
     disabledBlacklistTags,
     confirmBulkDownloadFolder,
+    showFavoriteTagCounts,
     searchBarPosition,
     hapticFeedbackLevel,
     autoBackup,

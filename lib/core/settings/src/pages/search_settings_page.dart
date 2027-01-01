@@ -54,6 +54,18 @@ class _SearchSettingsPageState extends ConsumerState<SearchSettingsPage> {
           },
         ),
         KurumiSwitchListTile(
+          title: Text(context.t.settings.search.favorite_tag_counts),
+          subtitle: Text(
+            context.t.settings.search.favorite_tag_counts_description,
+          ),
+          value: settings.showFavoriteTagCounts,
+          onChanged: (value) {
+            notifer.updateSettings(
+              settings.copyWith(showFavoriteTagCounts: value),
+            );
+          },
+        ),
+        KurumiSwitchListTile(
           title: Text(
             context.t.settings.search.search_bar.scroll_behavior.persistent,
           ),

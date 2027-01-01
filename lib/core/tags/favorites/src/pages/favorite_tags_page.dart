@@ -19,6 +19,7 @@ import '../types/favorite_tag.dart';
 import '../types/favorite_tag_filter_type.dart';
 import '../types/favorite_tag_group_type.dart';
 import '../types/favorite_tags_sort_type.dart';
+import '../widgets/favorite_tag_count.dart';
 import '../widgets/favorite_tag_label_chip.dart';
 import '../widgets/favorite_tags_filter_scope.dart';
 import 'edit_favorite_tag_sheet.dart';
@@ -610,22 +611,29 @@ class _FavoriteTagTile extends ConsumerWidget {
                 ),
               )
             : null,
-        trailing: KurumiPopupMenuButton(
-          items: [
-            KurumiPopupMenuItem(
-              title: Text(context.t.generic.action.edit),
-              icon: const Icon(Symbols.edit),
-              onTap: () => _edit(context, ref),
-            ),
-            KurumiPopupMenuItem(
-              title: Text(context.t.favorite_tags.copy_exact_value),
-              icon: const Icon(Symbols.content_copy),
-              onTap: () => AppClipboard.copyWithDefaultToast(context, tag.name),
-            ),
-            KurumiPopupMenuItem(
-              title: Text(context.t.generic.action.delete),
-              icon: const Icon(Symbols.delete),
-              onTap: () => _delete(context, ref),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FavoriteTagCount(tag: tag),
+            KurumiPopupMenuButton(
+              items: [
+                KurumiPopupMenuItem(
+                  title: Text(context.t.generic.action.edit),
+                  icon: const Icon(Symbols.edit),
+                  onTap: () => _edit(context, ref),
+                ),
+                KurumiPopupMenuItem(
+                  title: Text(context.t.favorite_tags.copy_exact_value),
+                  icon: const Icon(Symbols.content_copy),
+                  onTap: () =>
+                      AppClipboard.copyWithDefaultToast(context, tag.name),
+                ),
+                KurumiPopupMenuItem(
+                  title: Text(context.t.generic.action.delete),
+                  icon: const Icon(Symbols.delete),
+                  onTap: () => _delete(context, ref),
+                ),
+              ],
             ),
           ],
         ),

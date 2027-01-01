@@ -76,11 +76,24 @@ class FavoriteTagsSection extends ConsumerWidget {
                   color: colors?.foregroundColor,
                 )
               : null,
-          label: Text(
-            tag.name,
-            style: TextStyle(
-              color: colors?.foregroundColor,
-            ),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  tag.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors?.foregroundColor,
+                  ),
+                ),
+              ),
+              FavoriteTagCount(
+                tag: tag,
+                fontSize: 11,
+                color: colors?.foregroundColor.withValues(alpha: 0.7),
+              ),
+            ],
           ),
           backgroundColor: colors?.backgroundColor,
           side: colors != null

@@ -384,7 +384,9 @@
       },
       "hide_bookmarked_posts_from_search_results": "Hide bookmarked posts from search results",
       "history_tap_searches": "Tapping a past search runs it",
-      "history_tap_searches_description": "Off: the tags are added to the search bar so you can change them first"
+      "history_tap_searches_description": "Off: the tags are added to the search bar so you can change them first",
+      "favorite_tag_counts": "Post counts on favorite tags",
+      "favorite_tag_counts_description": "Looks up how many posts each favorite tag has on the current site"
     },
     "information": "Information",
     "about": {
