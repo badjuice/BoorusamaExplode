@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dio/dio.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' show parse;
@@ -432,21 +434,9 @@ GelbooruV2Posts parseRbPostsHtml(
       .nonNulls
       .toList();
 
-  final lastPagePidStr = _parseLastPagePid(document);
-  final lastPageOffset = lastPagePidStr != null
-      ? int.tryParse(lastPagePidStr)
-      : null;
-
-  final estimatedCount = lastPageOffset != null
-      ? estimateTotalPagesFromOffset(
-          lastPageOffset: lastPageOffset,
-          fixedLimit: 42,
-        )
-      : null;
-
   return GelbooruV2Posts(
     posts: posts,
-    count: estimatedCount ?? posts.length,
+    count: estimateRbPostCount(document, pageLength: posts.length),
   );
 }
 
@@ -478,6 +468,29 @@ List<String> rbTitleTags(String? title) {
 
 const _rbVideoTags = {'webm', 'mp4', 'video', 'sound', 'has_audio'};
 const _rbGifTags = {'animated_gif', 'gif'};
+
+/// Pagination links carry `pid`, the offset of the page's first post, so the
+/// last page's offset plus one page is the most posts the search can have.
+int estimateRbPostCount(Document document, {required int pageLength}) {
+  final offsets = {
+    for (final link in document.querySelectorAll('.pagination a[href]'))
+      if (RegExp(r'pid=(\d+)').firstMatch(link.attributes['href'] ?? '')
+          case final m?)
+        int.parse(m.group(1)!),
+  }.toList()..sort();
+  final last = switch (_parseLastPagePid(document)) {
+    final pid? => int.tryParse(pid),
+    null => null,
+  };
+  if (last == null || offsets.isEmpty) return pageLength;
+
+  final gaps = [
+    for (var i = 1; i < offsets.length; i++) offsets[i] - offsets[i - 1],
+    offsets.first,
+  ].where((g) => g > 0);
+  final pageSize = gaps.isEmpty ? pageLength : gaps.reduce(math.min);
+  return last + math.max(pageSize, pageLength);
+}
 
 String? _parseLastPagePid(Document document) {
   final lastPageLink = document.querySelector('a[alt="last page"]');

@@ -161,4 +161,42 @@ void main() {
   test('estimates the rule34.xxx post count from the last page link', () {
     expect(r34Posts.count, greaterThan(r34Posts.posts.length));
   });
+
+  String pages(List<int> offsets, int last) =>
+      '<div class="pagination"><b>1</b>'
+      '${offsets.map((o) => '<a href="?page=post&amp;s=list&amp;pid=$o">x</a>').join()}'
+      '<a href="?page=post&amp;s=list&amp;pid=$last" alt="last page">&gt;&gt;</a></div>';
+
+  final counts = [
+    (pageSize: 21, last: 1596, expected: 1617),
+    (pageSize: 42, last: 420, expected: 462),
+  ];
+  for (final c in counts) {
+    test(
+      'estimates ${c.expected} posts when pages hold ${c.pageSize} and the '
+      'last one starts at ${c.last}',
+      () {
+        final result = parseRbPostsHtml(
+          Response(
+            data: _html + pages([c.pageSize, c.pageSize * 2], c.last),
+            requestOptions: RequestOptions(),
+          ),
+          {},
+        );
+
+        expect(result.count, c.expected);
+      },
+    );
+  }
+
+  test('counts the posts on the page when there is only one page', () {
+    expect(posts.length, 3);
+    expect(
+      parseRbPostsHtml(
+        Response(data: _html, requestOptions: RequestOptions()),
+        {},
+      ).count,
+      3,
+    );
+  });
 }
