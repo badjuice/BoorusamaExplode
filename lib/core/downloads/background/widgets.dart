@@ -18,6 +18,7 @@ import '../../configs/config/providers.dart';
 import '../../ddos/handler/providers.dart';
 import '../../ddos/solver/types.dart';
 import '../../download_manager/providers.dart';
+import '../../download_manager/types.dart';
 import '../../settings/providers.dart';
 import '../../settings/types.dart';
 import '../downloader/providers.dart'
