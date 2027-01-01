@@ -136,6 +136,7 @@
       "file_format": "File format",
       "duration": "Duration",
       "uploader": "Uploader",
+      "uploader_post_count": "Uploader · $n posts",
       "approver": "Approver",
       "artist": "Artist",
       "share": {

@@ -25,6 +25,16 @@ final exactTagCountProvider = Provider.family<int?, (BooruConfigAuth, String)>(
   (ref, arg) => ref.watch(exactTagCountsProvider)[_key(arg.$1, arg.$2)],
 );
 
+/// The exact count of a tag, fetched from the search pages when no count
+/// from the last day is stored.
+final autoExactTagCountProvider = FutureProvider.autoDispose
+    .family<int?, (BooruConfigAuth, String)>((ref, arg) {
+      if (ref.watch(exactTagCountProvider(arg)) case final count?) {
+        return count;
+      }
+      return ref.read(exactTagCountsProvider.notifier).fetch(arg.$1, arg.$2);
+    });
+
 class ExactTagCountsNotifier extends Notifier<Map<String, int>> {
   @override
   Map<String, int> build() {

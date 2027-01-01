@@ -25,12 +25,16 @@ class SliverDetailsPostList extends ConsumerWidget {
     required this.onTap,
     required this.child,
     super.key,
+    this.header,
   });
 
   final String tag;
   final String subtitle;
   final Widget child;
   final VoidCallback onTap;
+
+  /// Wraps the header, for example in a long-press menu.
+  final Widget Function(Widget header)? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,28 +50,32 @@ class SliverDetailsPostList extends ConsumerWidget {
                   horizontal: 4,
                   vertical: 8,
                 ),
-                child: InkWell(
-                  onTap: onTap,
-                  customBorder: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: RemoveLeftPaddingOnLargeScreen(
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-                      visualDensity: VisualDensity.compact,
-                      minVerticalPadding: 0,
-                      trailing: const Icon(
-                        Symbols.arrow_right_alt,
-                      ),
-                      title: Text(
-                        tag.replaceAll('_', ' '),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
+                child: (header ?? (h) => h)(
+                  InkWell(
+                    onTap: onTap,
+                    customBorder: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: RemoveLeftPaddingOnLargeScreen(
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
                         ),
-                      ),
-                      subtitle: Text(
-                        subtitle,
+                        visualDensity: VisualDensity.compact,
+                        minVerticalPadding: 0,
+                        trailing: const Icon(
+                          Symbols.arrow_right_alt,
+                        ),
+                        title: Text(
+                          tag.replaceAll('_', ' '),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        subtitle: Text(
+                          subtitle,
+                        ),
                       ),
                     ),
                   ),

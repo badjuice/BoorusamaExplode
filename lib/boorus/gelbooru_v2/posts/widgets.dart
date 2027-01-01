@@ -142,6 +142,7 @@ class GelbooruV2UploaderPostsSection extends ConsumerWidget {
     final post = InheritedPost.of<GelbooruV2Post>(context);
 
     return UploaderPostsSection<GelbooruV2Post>(
+      countPosts: true,
       query: ref.watch(
         gelbooruV2UploaderQueryProvider(post),
       ),

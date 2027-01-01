@@ -2,12 +2,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
+import 'package:intl/intl.dart';
 import 'package:kurumi/material.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 // Project imports:
 import '../../../configs/config/providers.dart';
 import '../../../search/search/routes.dart';
+import '../../../tags/tag/providers.dart';
+import '../../../tags/tag/widgets.dart';
 import '../../../widgets/booru_visibility_detector.dart';
 import '../../details/providers.dart';
 import '../../details/types.dart';
@@ -21,11 +24,15 @@ class UploaderPostsSection<T extends Post> extends ConsumerStatefulWidget {
     this.limit,
     this.filterQuery,
     required this.query,
+    this.countPosts = false,
   });
 
   final PreviewLimit? limit;
   final UploaderQuery? query;
   final PostFilterQuery<T>? filterQuery;
+
+  /// Counts the uploader's posts from the site's search pages.
+  final bool countPosts;
 
   @override
   ConsumerState<UploaderPostsSection<T>> createState() =>
@@ -35,16 +42,24 @@ class UploaderPostsSection<T extends Post> extends ConsumerStatefulWidget {
 class _UploaderPostsSectionState<T extends Post>
     extends ConsumerState<UploaderPostsSection<T>> {
   late final VisibilityController _visController;
+  var _seen = false;
 
   @override
   void initState() {
     super.initState();
-    _visController = VisibilityController();
+    _visController = VisibilityController()..addListener(_onVisibility);
+  }
+
+  void _onVisibility() {
+    if (_seen || !_visController.isVisible) return;
+    setState(() => _seen = true);
   }
 
   @override
   void dispose() {
-    _visController.dispose();
+    _visController
+      ..removeListener(_onVisibility)
+      ..dispose();
     super.dispose();
   }
 
@@ -71,7 +86,20 @@ class _UploaderPostsSectionState<T extends Post>
               _goToUploaderPage(q);
             },
             tag: q.resolveDisplayName(),
-            subtitle: context.t.post.detail.uploader,
+            subtitle: switch (widget.countPosts && _seen) {
+              true => switch (ref.watch(
+                autoExactTagCountProvider((auth, q.resolveTag())),
+              )) {
+                AsyncData(value: final n?) =>
+                  context.t.post.detail.uploader_post_count(
+                    n: NumberFormat.decimalPattern().format(n),
+                  ),
+                _ => context.t.post.detail.uploader,
+              },
+              false => context.t.post.detail.uploader,
+            },
+            header: (header) =>
+                GeneralTagContextMenu(tag: q.resolveTag(), child: header),
             child: ListenableBuilder(
               listenable: _visController,
               builder: (context, child) => _visController.isVisible
