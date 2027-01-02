@@ -167,3 +167,37 @@ class DemoPost extends SimplePost {
         uploaderName: null,
       );
 }
+
+/// A post known only by its id, for building its page link when nothing else
+/// about it is at hand, such as from a download record.
+class PostIdOnly extends SimplePost {
+  PostIdOnly(int id)
+    : super(
+        id: id,
+        thumbnailImageUrl: '',
+        sampleImageUrl: '',
+        originalImageUrl: '',
+        tags: const {},
+        rating: Rating.unknown,
+        hasComment: false,
+        isTranslated: false,
+        hasParentOrChildren: false,
+        source: PostSource.none(),
+        score: 0,
+        duration: kNoduration,
+        fileSize: 0,
+        format: '',
+        hasSound: null,
+        height: 0,
+        md5: '',
+        videoThumbnailUrl: '',
+        videoUrl: '',
+        width: 0,
+        uploaderId: null,
+        metadata: null,
+        createdAt: null,
+        parentId: null,
+        downvotes: null,
+        uploaderName: null,
+      );
+}

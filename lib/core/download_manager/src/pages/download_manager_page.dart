@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 // Package imports:
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
@@ -20,8 +21,10 @@ import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
 import '../../../posts/post/providers.dart';
+import '../../../posts/post/types.dart' show PostIdOnly;
 import '../../../../foundation/filesystem.dart';
 import '../../../../foundation/platform.dart';
+import '../../../../foundation/url_launcher.dart';
 import '../../../downloads/background/types.dart';
 import '../../../downloads/downloader/types.dart' show DownloaderMetadata;
 import '../../../downloads/downloader/providers.dart';
@@ -693,6 +696,25 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     );
   }
 
+  void _openPostPage(TaskUpdate task, BooruConfig current) {
+    final meta = DownloaderMetadata.fromJsonString(task.task.metaData);
+    final config = switch (meta.siteUrl) {
+      final url? when url != current.url =>
+        ref.read(booruConfigProvider).firstWhereOrNull((c) => c.url == url),
+      _ => current,
+    };
+    final link = switch ((meta.postId, config)) {
+      (final id?, final c?) =>
+        ref.read(postLinkGeneratorProvider(c.auth)).getLink(PostIdOnly(id)),
+      _ => '',
+    };
+
+    launchExternalUrlString(
+      link.isNotEmpty ? link : task.task.url,
+      launcher: ref.read(externalUrlLauncherProvider),
+    );
+  }
+
   Widget _buildList(
     List<TaskUpdate> tasks,
     BooruConfig config,
@@ -721,6 +743,8 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                   status: TaskStatus.complete,
                 )) {
                   unawaited(_openCompleted(tasks, task));
+                } else {
+                  _openPostPage(task, config);
                 }
               },
               onResume: () {
