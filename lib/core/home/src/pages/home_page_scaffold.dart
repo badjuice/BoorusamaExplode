@@ -1,4 +1,5 @@
 // Package imports:
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/widgets.dart';
 import 'package:i18n/i18n.dart';
@@ -21,6 +22,7 @@ import '../../../premiums/providers.dart';
 import '../../../premiums/routes.dart';
 import '../../../premiums/types.dart';
 import '../../../search/search/widgets.dart';
+import '../../../settings/providers.dart';
 import '../../../settings/routes.dart';
 import '../../../tags/favorites/widgets.dart';
 import '../../constants.dart';
@@ -72,20 +74,60 @@ class _HomePageScaffoldState extends ConsumerState<HomePageScaffold> {
           builder: (context) {
             final menuWidth = ref.watch(miscDataProvider(kMenuWidthCacheKey));
 
-            return BooruScope(
-              controller: controller,
-              menu: HomeSideMenu(
-                desktopMenuBuilder: widget.desktopMenuBuilder,
+            return _ConfirmExit(
+              child: BooruScope(
+                controller: controller,
+                menu: HomeSideMenu(
+                  desktopMenuBuilder: widget.desktopMenuBuilder,
+                ),
+                content: HomeContent(
+                  desktopViews: widget.desktopViews,
+                ),
+                mobileMenu: widget.mobileMenu ?? [],
+                menuWidth: double.tryParse(menuWidth),
               ),
-              content: HomeContent(
-                desktopViews: widget.desktopViews,
-              ),
-              mobileMenu: widget.mobileMenu ?? [],
-              menuWidth: double.tryParse(menuWidth),
             );
           },
         ),
       ),
+    );
+  }
+}
+
+/// Asks before the back button closes the app from the home screen.
+class _ConfirmExit extends ConsumerWidget {
+  const _ConfirmExit({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final confirm = ref.watch(settingsProvider.select((s) => s.confirmExit));
+
+    return PopScope(
+      canPop: !confirm,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final t = context.t.home.exit_dialog;
+        final exit = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(t.title),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(context.t.generic.action.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(t.exit),
+              ),
+            ],
+          ),
+        );
+        if (exit ?? false) await SystemNavigator.pop();
+      },
+      child: child,
     );
   }
 }

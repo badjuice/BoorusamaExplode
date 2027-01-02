@@ -30,6 +30,16 @@ class _AccessibilityPageState extends ConsumerState<AccessibilityPage> {
       title: Text(context.t.settings.accessibility.accessibility),
       children: [
         KurumiSwitchListTile(
+          title: Text(context.t.settings.accessibility.confirm_exit),
+          subtitle: Text(
+            context.t.settings.accessibility.confirm_exit_description,
+          ),
+          value: settings.confirmExit,
+          onChanged: (value) => notifer.updateSettings(
+            settings.copyWith(confirmExit: value),
+          ),
+        ),
+        KurumiSwitchListTile(
           title: Text(
             context
                 .t

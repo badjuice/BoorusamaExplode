@@ -850,6 +850,8 @@
     },
     "accessibility": {
       "accessibility": "Accessibility",
+      "confirm_exit": "Confirm before exiting",
+      "confirm_exit_description": "Pressing back on the home screen asks before closing the app.",
       "reverseBooruConfigSelectorScrollDirection": "Reverse scroll direction of booru profiles",
       "swipeAreaToOpenSidebar": "Sidebar's swiping area",
       "swipeAreaToOpenSidebarDescription": "The amount of area on the left side of the screen that can be used to trigger a swipe. Large values will block all horizontal gestures like the pagination swipe gesture.",
@@ -892,6 +894,12 @@
     "blacklisted_header_title": "Blacklisted",
     "disable_all": "Disable all",
     "reenable_all": "Re-enable all"
+  },
+  "home": {
+    "exit_dialog": {
+      "title": "Close the app?",
+      "exit": "Close"
+    }
   },
   "download": {
     "download": "Download",
