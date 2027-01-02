@@ -133,6 +133,7 @@
     }
   },
   "post": {
+    "no_preview": "No preview",
     "detail": {
       "file_details": "File details",
       "size": "Size",

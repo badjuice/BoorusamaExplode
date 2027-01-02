@@ -3,8 +3,10 @@ import 'package:cache_manager/cache_manager.dart';
 import 'package:extended_image/extended_image.dart'
     show ExtendedImageController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:i18n/i18n.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 import 'package:selection_mode/selection_mode.dart';
 
@@ -116,6 +118,7 @@ class DefaultImageGridItem<T extends Post> extends StatelessWidget {
                           ),
                           score: post.score,
                           image: _Image(
+                            post: post,
                             media: media,
                             imageCacheManager: imageCacheManager,
                             config: imageConfig,
@@ -153,12 +156,14 @@ class DefaultImageGridItem<T extends Post> extends StatelessWidget {
 
 class _Image<T extends Post> extends ConsumerWidget {
   const _Image({
+    required this.post,
     required this.media,
     super.key,
     this.imageCacheManager,
     this.config,
   });
 
+  final Post post;
   final GridThumbnailMedia media;
   final ImageCacheManager? imageCacheManager;
   final BooruConfigAuth? config;
@@ -171,6 +176,18 @@ class _Image<T extends Post> extends ConsumerWidget {
     final imageListType = ref.watch(
       imageListingSettingsProvider.select((v) => v.imageListType),
     );
+
+    // Without a url the tile would stay an empty box for good, which on
+    // dark themes reads as a gap in the results.
+    if (media.url.isEmpty) {
+      return _NoPreviewTile(
+        post: post,
+        aspectRatio: imageListType.isCropped || imageListType.isList
+            ? null
+            : media.aspectRatio ?? 1,
+        borderRadius: BorderRadius.circular(imageBorderRadius),
+      );
+    }
 
     if (imageListType == ImageListType.masonry && media.aspectRatio == null) {
       return _MeasuredMasonryImage(
@@ -269,5 +286,61 @@ class _MeasuredMasonryImageState extends State<_MeasuredMasonryImage> {
         controller: _controller,
       ),
     );
+  }
+}
+
+class _NoPreviewTile extends StatelessWidget {
+  const _NoPreviewTile({
+    required this.post,
+    required this.aspectRatio,
+    required this.borderRadius,
+  });
+
+  final Post post;
+  final double? aspectRatio;
+  final BorderRadius borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Kurumi.themeOf(context).colorScheme;
+    final muted = scheme.onSurface.withValues(alpha: 0.6);
+    final tile = DecoratedBox(
+      decoration: BoxDecoration(
+        // Tinted from the text colour, so it shows on AMOLED black too.
+        color: scheme.onSurface.withValues(alpha: 0.08),
+        borderRadius: borderRadius,
+        border: Border.all(color: scheme.onSurface.withValues(alpha: 0.12)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Symbols.hide_image, color: muted),
+            const SizedBox(height: 4),
+            Text(
+              context.t.post.no_preview,
+              style: TextStyle(color: muted, fontWeight: FontWeight.w600),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 2),
+            Flexible(
+              child: Text(
+                post.tags.take(4).join(' '),
+                style: TextStyle(color: muted, fontSize: 11),
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return switch (aspectRatio) {
+      final ratio? => AspectRatio(aspectRatio: ratio, child: tile),
+      null => tile,
+    };
   }
 }
