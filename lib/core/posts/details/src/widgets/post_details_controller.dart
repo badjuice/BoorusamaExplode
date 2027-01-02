@@ -29,7 +29,7 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
     required this.doubleTapSeekDuration,
   }) : currentPage = ValueNotifier(initialPage),
        _initialPage = initialPage,
-       currentPost = ValueNotifier(posts[initialPage]),
+       currentPost = IdentityValueNotifier(posts[initialPage]),
        _playback = VideoPlaybackManager(),
        currentSettledPage = ValueNotifier(null);
   final AutoScrollController? scrollController;
@@ -42,7 +42,7 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
 
   late ValueNotifier<int?> currentSettledPage;
   late ValueNotifier<int> currentPage;
-  late ValueNotifier<T> currentPost;
+  final IdentityValueNotifier<T> currentPost;
   final VideoPlaybackManager _playback;
 
   int get initialPage =>
@@ -242,5 +242,24 @@ class PostDetailsController<T extends Post> extends ChangeNotifier {
     currentSettledPage.dispose();
 
     super.dispose();
+  }
+}
+
+/// Notifies when the value is a different instance, even one that compares
+/// equal. Posts compare by id, so a fuller copy of the same post fetched after
+/// its page opened would otherwise never reach the widgets showing it.
+class IdentityValueNotifier<T> extends ValueNotifier<T> {
+  IdentityValueNotifier(this._current) : super(_current);
+
+  T _current;
+
+  @override
+  T get value => _current;
+
+  @override
+  set value(T newValue) {
+    if (identical(_current, newValue)) return;
+    _current = newValue;
+    notifyListeners();
   }
 }
