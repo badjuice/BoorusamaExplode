@@ -56,17 +56,35 @@ class _GifSeekPlayerState extends ConsumerState<GifSeekPlayer>
   var _loading = false;
   var _disposed = false;
   Timer? _retry;
+  Timer? _release;
   var _attempts = 0;
+
+  /// How long a hidden GIF keeps its decoded frames, which can take up to
+  /// 96 MB, before giving them back. It decodes again from the local copy
+  /// when shown, so the site isn't asked again.
+  static const _kReleaseAfter = Duration(seconds: 15);
 
   void _onVisibility(VisibilityInfo info) {
     final visible = info.visibleFraction > 0.5;
     if (visible == _visible) return;
     _visible = visible;
     if (visible) {
+      _release?.cancel();
       if (_frames == null) _load();
       _syncTicker();
     } else {
       _ticker.stop();
+      _release?.cancel();
+      _release = Timer(_kReleaseAfter, _releaseFrames);
+    }
+  }
+
+  void _releaseFrames() {
+    final frames = _frames;
+    if (_visible || frames == null || _disposed) return;
+    setState(() => _frames = null);
+    for (final f in frames) {
+      f.dispose();
     }
   }
 
@@ -186,6 +204,7 @@ class _GifSeekPlayerState extends ConsumerState<GifSeekPlayer>
   void dispose() {
     _disposed = true;
     _retry?.cancel();
+    _release?.cancel();
     _ticker.dispose();
     _position.dispose();
     for (final f in _frames ?? const <ui.Image>[]) {
