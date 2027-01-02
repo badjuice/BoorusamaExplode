@@ -18,6 +18,7 @@ import '../../../post/tags.dart';
 import '../../../post/types.dart';
 import '../../../post/widgets.dart';
 import '../types/image_list_type.dart';
+import '../types/thumbnail_index_style.dart';
 
 class BlockOverlayItem {
   const BlockOverlayItem({
@@ -86,6 +87,9 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
     final imageListType = ref.watch(
       imageListingSettingsProvider.select((v) => v.imageListType),
     );
+    final indexStyle = ref.watch(
+      imageListingSettingsProvider.select((v) => v.thumbnailIndexStyle),
+    );
 
     return GestureDetector(
       onLongPress: gestures.canLongPress && booruRepo != null
@@ -134,6 +138,18 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
             duration: post.duration,
             scoreWidget: scoreWidget,
           ),
+          if (!multiSelectEnabled && indexStyle != ThumbnailIndexStyle.none)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: _IndexLabel(
+                  number: index + 1,
+                  style: indexStyle,
+                  radius: imageBorderRadius,
+                ),
+              ),
+            ),
           if (overlay != null) ...[
             Positioned.fill(
               child: InkWell(
@@ -195,6 +211,57 @@ class _DownloadedBadge extends ConsumerWidget {
         icon: Symbols.downloading,
       ),
       PostDownloadStatus.none => const SizedBox.shrink(),
+    };
+  }
+}
+
+class _IndexLabel extends StatelessWidget {
+  const _IndexLabel({
+    required this.number,
+    required this.style,
+    required this.radius,
+  });
+
+  final int number;
+  final ThumbnailIndexStyle style;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    const text = TextStyle(
+      color: Colors.white,
+      fontSize: 12,
+      fontWeight: FontWeight.w700,
+      fontFeatures: [FontFeature.tabularFigures()],
+    );
+
+    return switch (style) {
+      ThumbnailIndexStyle.badge => Container(
+        margin: const EdgeInsets.all(3),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: Kurumi.themeOf(context).colorScheme.primary,
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
+        ),
+        child: Text(
+          '$number',
+          style: text.copyWith(
+            color: Kurumi.themeOf(context).colorScheme.onPrimary,
+          ),
+        ),
+      ),
+      _ => Container(
+        padding: const EdgeInsets.fromLTRB(10, 3, 6, 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.only(topRight: Radius.circular(radius)),
+          gradient: const RadialGradient(
+            center: Alignment.topRight,
+            radius: 1.4,
+            colors: [Color(0xB3000000), Color(0x00000000)],
+          ),
+        ),
+        child: Text('$number', style: text),
+      ),
     };
   }
 }

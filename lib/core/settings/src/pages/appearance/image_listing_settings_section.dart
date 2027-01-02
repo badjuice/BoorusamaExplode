@@ -149,6 +149,14 @@ class _ImageListingSettingsSectionState
             value.toString(),
           ),
         ),
+        KurumiSettingsTile(
+          title: Text(context.t.settings.thumbnail_index.title),
+          selectedOption: settings.thumbnailIndexStyle,
+          items: const [...ThumbnailIndexStyle.values],
+          onChanged: (value) =>
+              _onUpdate(settings.copyWith(thumbnailIndexStyle: value)),
+          optionBuilder: (value) => Text(value.localize(context)),
+        ),
         KurumiSwitchListTile(
           title: Text(context.t.settings.appearance.show_scores),
           value: settings.showScoresInGrid,

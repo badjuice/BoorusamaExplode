@@ -833,6 +833,12 @@
         "ui_overlay": "UI overlay"
       }
     },
+    "thumbnail_index": {
+      "title": "Result number on thumbnails",
+      "none": "Off",
+      "shade": "On a dark shade",
+      "badge": "Badge"
+    },
     "page_indicator": {
       "page_indicator": "Page indicator position",
       "top": "Top",

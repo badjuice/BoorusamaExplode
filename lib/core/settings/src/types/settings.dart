@@ -932,6 +932,7 @@ class ImageListingSettings extends Equatable {
     required this.pageMode,
     required this.pageIndicatorPosition,
     required this.showScoresInGrid,
+    this.thumbnailIndexStyle = ThumbnailIndexStyle.none,
     required this.showPostListConfigHeader,
     required this.mediaBlurCondition,
     required this.imageGridSpacing,
@@ -951,6 +952,9 @@ class ImageListingSettings extends Equatable {
         json['contentOrganizationCategory'],
       ),
       showScoresInGrid = json['showScoresInGrid'] ?? false,
+      thumbnailIndexStyle = ThumbnailIndexStyle.parse(
+        json['thumbnailIndexStyle'],
+      ),
       showPostListConfigHeader = json['showPostListConfigHeader'] ?? true,
       imageBorderRadius = json['imageBorderRadius'],
       pageIndicatorPosition = PageIndicatorPosition.parse(
@@ -977,6 +981,7 @@ class ImageListingSettings extends Equatable {
   final PageMode pageMode;
   final PageIndicatorPosition pageIndicatorPosition;
   final bool showScoresInGrid;
+  final ThumbnailIndexStyle thumbnailIndexStyle;
   final bool showPostListConfigHeader;
   final MediaBlurCondition mediaBlurCondition;
   final double imageGridSpacing;
@@ -996,6 +1001,7 @@ class ImageListingSettings extends Equatable {
     PageMode? pageMode,
     PageIndicatorPosition? pageIndicatorPosition,
     bool? showScoresInGrid,
+    ThumbnailIndexStyle? thumbnailIndexStyle,
     bool? showPostListConfigHeader,
     MediaBlurCondition? mediaBlurCondition,
     bool? enableDynamicColoring,
@@ -1017,6 +1023,7 @@ class ImageListingSettings extends Equatable {
       pageIndicatorPosition:
           pageIndicatorPosition ?? this.pageIndicatorPosition,
       showScoresInGrid: showScoresInGrid ?? this.showScoresInGrid,
+      thumbnailIndexStyle: thumbnailIndexStyle ?? this.thumbnailIndexStyle,
       showPostListConfigHeader:
           showPostListConfigHeader ?? this.showPostListConfigHeader,
       mediaBlurCondition: mediaBlurCondition ?? this.mediaBlurCondition,
@@ -1037,6 +1044,7 @@ class ImageListingSettings extends Equatable {
     'contentOrganizationCategory': pageMode.toData(),
     'pageIndicatorPosition': pageIndicatorPosition.toData(),
     'showScoresInGrid': showScoresInGrid,
+    'thumbnailIndexStyle': thumbnailIndexStyle.toData(),
     'showPostListConfigHeader': showPostListConfigHeader,
     'mediaBlurCondition': mediaBlurCondition.toData(),
     'imageGridSpacing': imageGridSpacing,
@@ -1056,6 +1064,7 @@ class ImageListingSettings extends Equatable {
     pageMode,
     pageIndicatorPosition,
     showScoresInGrid,
+    thumbnailIndexStyle,
     showPostListConfigHeader,
     mediaBlurCondition,
     imageGridSpacing,
