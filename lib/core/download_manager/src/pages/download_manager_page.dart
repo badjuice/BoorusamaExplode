@@ -726,6 +726,13 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
       interactive: true,
       child: ListView.builder(
         controller: scrollController,
+        // Equal on both sides, so the rows stay centred and clear the thumb.
+        padding: EdgeInsets.fromLTRB(
+          10,
+          0,
+          10,
+          MediaQuery.paddingOf(context).bottom + 16,
+        ),
         itemCount: tasks.length,
         itemBuilder: (context, index) {
           final task = tasks[index];

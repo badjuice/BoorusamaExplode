@@ -148,6 +148,7 @@ class KurumiMaterialTheme {
     ),
     scrollbarTheme: ScrollbarThemeData(
       thickness: WidgetStateProperty.all(4),
+      crossAxisMargin: 3,
     ),
     sliderTheme: SliderThemeData(
       trackHeight: 1,
