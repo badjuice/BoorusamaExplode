@@ -12,6 +12,7 @@ class FavoriteTagHiveObject extends HiveObject {
     required this.updatedAt,
     required this.labels,
     this.queryType,
+    this.profileIds,
   });
 
   String name;
@@ -19,6 +20,7 @@ class FavoriteTagHiveObject extends HiveObject {
   DateTime? updatedAt;
   List<String>? labels;
   String? queryType;
+  List<int>? profileIds;
 }
 
 FavoriteTag favoriteTagHiveObjectToFavoriteTag(FavoriteTagHiveObject obj) {
@@ -28,6 +30,7 @@ FavoriteTag favoriteTagHiveObjectToFavoriteTag(FavoriteTagHiveObject obj) {
     updatedAt: obj.updatedAt,
     labels: obj.labels,
     queryType: parseQueryType(obj.queryType),
+    profileIds: obj.profileIds,
   );
 }
 
@@ -38,5 +41,6 @@ FavoriteTagHiveObject favoriteTagToFavoriteTagHiveObject(FavoriteTag tag) {
     updatedAt: tag.updatedAt,
     labels: tag.labels,
     queryType: tag.queryType?.name,
+    profileIds: tag.profileIds,
   );
 }

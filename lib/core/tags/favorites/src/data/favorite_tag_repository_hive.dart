@@ -55,6 +55,7 @@ class FavoriteTagRepositoryHive implements FavoriteTagRepository {
     required String name,
     List<String>? labels,
     QueryType? queryType,
+    List<int>? profileIds,
   }) async {
     final now = DateTime.now();
     final obj = FavoriteTagHiveObject(
@@ -63,6 +64,7 @@ class FavoriteTagRepositoryHive implements FavoriteTagRepository {
       updatedAt: now,
       labels: labels,
       queryType: queryType?.name,
+      profileIds: profileIds,
     );
 
     await box.put(obj.name, obj);
@@ -108,6 +110,7 @@ class FavoriteTagRepositoryHive implements FavoriteTagRepository {
           name: tag.name,
           labels: tag.labels,
           queryType: tag.queryType,
+          profileIds: tag.profileIds,
         ),
       );
     }

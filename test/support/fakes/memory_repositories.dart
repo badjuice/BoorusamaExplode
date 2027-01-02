@@ -271,6 +271,7 @@ final class MemoryFavoriteTagRepository implements FavoriteTagRepository {
     required String name,
     List<String>? labels,
     QueryType? queryType,
+    List<int>? profileIds,
   }) async {
     final now = DateTime.now();
     final tag = FavoriteTag(
@@ -279,6 +280,7 @@ final class MemoryFavoriteTagRepository implements FavoriteTagRepository {
       updatedAt: now,
       labels: labels,
       queryType: queryType,
+      profileIds: profileIds,
     );
     _tags.add(tag);
     return tag;

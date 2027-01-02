@@ -18,6 +18,7 @@ class InMemoryFavoriteTagRepository implements FavoriteTagRepository {
     required String name,
     List<String>? labels,
     QueryType? queryType,
+    List<int>? profileIds,
   }) async {
     final now = DateTime.now();
     final tag = FavoriteTag(
@@ -26,6 +27,7 @@ class InMemoryFavoriteTagRepository implements FavoriteTagRepository {
       updatedAt: now,
       labels: labels,
       queryType: queryType,
+      profileIds: profileIds,
     );
     _tags.add(tag);
     return tag;
@@ -222,5 +224,86 @@ void main() {
     final tags = container.read(favoriteTagsProvider);
     expect(tags, hasLength(2));
     expect(tags.every((tag) => tag.labels == null), isTrue);
+  });
+
+  group('with profiles', () {
+    late ProviderContainer scoped;
+    late FavoriteTagsNotifier onFirst;
+
+    ProviderContainer containerFor(int profile) => ProviderContainer(
+      overrides: [
+        favoriteTagRepoProvider.overrideWith((ref) => repository),
+        favoriteTagProfilesProvider.overrideWithValue(
+          (current: profile, all: const [1, 2]),
+        ),
+      ],
+    );
+
+    Future<FavoriteTagsNotifier> notifierFor(int profile) async {
+      final c = containerFor(profile);
+      addTearDown(c.dispose);
+      final n = c.read(favoriteTagsProvider.notifier);
+      await n.load();
+      return n;
+    }
+
+    setUp(() async {
+      scoped = containerFor(1);
+      addTearDown(scoped.dispose);
+      onFirst = scoped.read(favoriteTagsProvider.notifier);
+      await onFirst.load();
+    });
+
+    test('a tag saved on one profile is hidden on another', () async {
+      await onFirst.add('solo');
+      final onSecond = await notifierFor(2);
+
+      expect(scoped.read(favoriteTagsProvider).map((t) => t.name), ['solo']);
+      expect(onSecond.state, isEmpty);
+    });
+
+    test('saving the same tag on a second profile shares it', () async {
+      await onFirst.add('solo');
+      final onSecond = await notifierFor(2);
+
+      final added = await onSecond.add('solo');
+
+      expect(added, isTrue);
+      expect((await repository.getFirst('solo'))!.profileIds, [1, 2]);
+    });
+
+    test('tags saved before profiles existed show on every profile', () async {
+      await repository.restore(
+        FavoriteTag(
+          name: 'legacy',
+          createdAt: DateTime.utc(2020),
+          updatedAt: null,
+          labels: null,
+        ),
+      );
+      final onSecond = await notifierFor(2);
+
+      expect(onSecond.state.map((t) => t.name), ['legacy']);
+    });
+
+    test('removing a shared tag keeps it for the other profile', () async {
+      await repository.restore(
+        FavoriteTag(
+          name: 'legacy',
+          createdAt: DateTime.utc(2020),
+          updatedAt: null,
+          labels: null,
+        ),
+      );
+      await onFirst.load();
+
+      final removed = await onFirst.remove('legacy');
+
+      expect(scoped.read(favoriteTagsProvider), isEmpty);
+      expect((await repository.getFirst('legacy'))!.profileIds, [2]);
+
+      await onFirst.restore(removed!);
+      expect((await repository.getFirst('legacy'))!.profileIds, isNull);
+    });
   });
 }

@@ -1097,6 +1097,13 @@
     "duplicate_error": "This favorite already exists",
     "search_hint": "Find saved tags",
     "unknown_type": "Unknown type",
+    "verify": {
+      "title": "Verify tags",
+      "checking": "Searching $n of $total tags",
+      "summary": "$n tags find no posts. $skipped couldn't be checked and stay.",
+      "remove": "Remove $n",
+      "removed": "Removed $n tags from this profile"
+    },
     "unlabelled": "Unlabelled",
     "copy_exact_value": "Copy exact value",
     "deleted": "Favorite deleted",

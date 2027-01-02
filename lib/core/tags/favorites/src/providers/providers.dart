@@ -22,3 +22,11 @@ final favoriteTagRepoProvider = FutureProvider<FavoriteTagRepository>((
 
   return repository;
 });
+
+typedef FavoriteTagProfiles = ({int? current, List<int> all});
+
+/// The profile saved tags are shown for, and every profile id. The app root
+/// points this at the current profile; left alone, nothing is filtered.
+final favoriteTagProfilesProvider = Provider<FavoriteTagProfiles>(
+  (_) => (current: null, all: const <int>[]),
+);

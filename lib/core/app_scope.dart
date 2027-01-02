@@ -135,6 +135,14 @@ List<Override> buildBoorusamaOverrides(
     favoriteTagRepositoryFactoryProvider.overrideWithValue(
       dependencies.favoriteTagRepositoryFactory,
     ),
+    favoriteTagProfilesProvider.overrideWith(
+      (ref) => (
+        current: ref.watch(
+          currentReadOnlyBooruConfigProvider.select((c) => c.id),
+        ),
+        all: [for (final c in ref.watch(booruConfigProvider)) c.id],
+      ),
+    ),
     searchHistoryRepositoryFactoryProvider.overrideWithValue(
       dependencies.searchHistoryRepositoryFactory,
     ),

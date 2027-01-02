@@ -28,6 +28,7 @@ import '../widgets/favorite_tag_label_chip.dart';
 import '../widgets/favorite_tags_filter_scope.dart';
 import 'edit_favorite_tag_sheet.dart';
 import 'favorite_tag_labels_page.dart';
+import 'verify_favorite_tags_dialog.dart';
 
 const kFavoriteTagsSelectedLabelKey = 'favorite_tags_selected_label';
 
@@ -50,6 +51,16 @@ class FavoriteTagsPage extends ConsumerWidget {
           ),
           KurumiPopupMenuButton(
             items: [
+              if (allTags.isNotEmpty)
+                KurumiPopupMenuItem(
+                  title: Text(context.t.favorite_tags.verify.title),
+                  icon: const Icon(Symbols.fact_check),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => VerifyFavoriteTagsDialog(tags: allTags),
+                  ),
+                ),
               KurumiPopupMenuItem(
                 title: Text(context.t.settings.backup_and_restore.import),
                 icon: const Icon(Symbols.upload),

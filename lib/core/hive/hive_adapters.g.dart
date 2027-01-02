@@ -22,13 +22,14 @@ class FavoriteTagHiveObjectAdapter extends TypeAdapter<FavoriteTagHiveObject> {
       updatedAt: fields[2] as DateTime?,
       labels: (fields[3] as List?)?.cast<String>(),
       queryType: fields[4] as String?,
+      profileIds: (fields[5] as List?)?.cast<int>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, FavoriteTagHiveObject obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
@@ -38,7 +39,9 @@ class FavoriteTagHiveObjectAdapter extends TypeAdapter<FavoriteTagHiveObject> {
       ..writeByte(3)
       ..write(obj.labels)
       ..writeByte(4)
-      ..write(obj.queryType);
+      ..write(obj.queryType)
+      ..writeByte(5)
+      ..write(obj.profileIds);
   }
 
   @override

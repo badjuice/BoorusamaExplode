@@ -11,6 +11,7 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
     required this.updatedAt,
     required this.labels,
     this.queryType,
+    this.profileIds,
   });
 
   factory FavoriteTag.fromJson(Map<String, dynamic> json) => FavoriteTag(
@@ -23,6 +24,10 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
         ?.map((e) => e as String)
         .toList(),
     queryType: parseQueryType(json['queryType'] as String?),
+    profileIds: switch (json['profileIds']) {
+      final List<dynamic> ids => ids.whereType<int>().toList(),
+      _ => null,
+    },
   );
 
   factory FavoriteTag.empty() => FavoriteTag(
@@ -36,6 +41,15 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
   final DateTime createdAt;
   final DateTime? updatedAt;
   final List<String>? labels;
+
+  /// Profiles the tag was saved from; null means every profile, which is
+  /// what tags saved before profiles were tracked read as.
+  final List<int>? profileIds;
+
+  bool visibleIn(int? profileId) =>
+      profileId == null ||
+      profileIds == null ||
+      profileIds!.contains(profileId);
 
   @override
   String get query => name;
@@ -52,12 +66,14 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
     DateTime? Function()? updatedAt,
     List<String>? Function()? labels,
     QueryType? Function()? queryType,
+    List<int>? Function()? profileIds,
   }) => FavoriteTag(
     name: name ?? this.name,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt != null ? updatedAt() : this.updatedAt,
     labels: labels != null ? labels() : this.labels,
     queryType: queryType != null ? queryType() : this.queryType,
+    profileIds: profileIds != null ? profileIds() : this.profileIds,
   );
 
   Map<String, dynamic> toJson() => {
@@ -66,6 +82,7 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
     'updatedAt': updatedAt?.toIso8601String(),
     'labels': labels,
     'queryType': queryType.toString(),
+    'profileIds': profileIds,
   };
 
   @override
@@ -75,6 +92,7 @@ class FavoriteTag extends Equatable with QueryTypeMixin {
     updatedAt,
     labels,
     queryType,
+    profileIds,
   ];
 }
 
@@ -114,6 +132,7 @@ abstract class FavoriteTagRepository {
     List<String>? labels,
     // if null then it's a single tag
     QueryType? queryType,
+    List<int>? profileIds,
   });
 
   /// Restores an exact record only when its name is not already present.

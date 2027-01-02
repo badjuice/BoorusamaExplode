@@ -24,9 +24,17 @@ final favoriteTagLabelsProvider = Provider<List<String>>((ref) {
   return labels;
 });
 
+/// Saved tags of the current profile. Tags keep the profiles they were saved
+/// from; removing one here only takes it off this profile while others
+/// still have it.
 class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
+  int? _profile;
+
   @override
   List<FavoriteTag> build() {
+    _profile = ref.watch(
+      favoriteTagProfilesProvider.select((p) => p.current),
+    );
     load();
     return [];
   }
@@ -34,10 +42,22 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
   Future<FavoriteTagRepository> get repo =>
       ref.read(favoriteTagRepoProvider.future);
 
-  Future<void> load() async {
-    final tags = await (await repo).getAll();
+  List<int>? get _newTagProfiles => switch (_profile) {
+    final id? => [id],
+    null => null,
+  };
 
-    state = tags..sort((a, b) => a.name.compareTo(b.name));
+  Future<void> load() => _refresh(null);
+
+  /// Adds this profile to a tag saved from other profiles.
+  Future<bool> _share(FavoriteTagRepository repo, FavoriteTag tag) async {
+    final id = _profile;
+    if (id == null || tag.visibleIn(id)) return false;
+    await repo.updateFirst(
+      tag.name,
+      tag.copyWith(profileIds: () => {...?tag.profileIds, id}.toList()),
+    );
+    return true;
   }
 
   Future<bool> add(
@@ -52,15 +72,18 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
     // This is a limitation of Hive.
     if (tag.length > 255) return false;
 
-    // check for existing tag
-    final existing = state.firstWhereOrNull((e) => e.name == tag);
+    final repo = await this.repo;
+    final existing = await repo.getFirst(tag);
 
     if (existing != null) {
+      if (await _share(repo, existing)) {
+        await _refresh(repo);
+        return true;
+      }
       onDuplicate?.call(existing.name);
       return false;
     }
 
-    final repo = await this.repo;
     await repo.create(
       name: tag,
       labels: labels != null && labels.isNotEmpty
@@ -71,6 +94,7 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
                 .toList()
           : null,
       queryType: (isRaw ?? false) ? QueryType.simple : null,
+      profileIds: _newTagProfiles,
     );
 
     await _refresh(repo);
@@ -89,11 +113,14 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
 
     final repo = await this.repo;
     final targetTag = await repo.getFirst(tag);
+    if (newTag.name != tag && await repo.getFirst(newTag.name) != null) {
+      return false;
+    }
 
     if (targetTag != null) {
       await repo.updateFirst(
         tag,
-        newTag.ensureValid(),
+        newTag.copyWith(profileIds: () => targetTag.profileIds).ensureValid(),
       );
 
       await _refresh(repo);
@@ -109,6 +136,20 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
     final repo = await this.repo;
     final tag = await repo.getFirst(name);
 
+    final others = switch ((tag, _profile)) {
+      (final t?, final id?) => [
+        for (final p
+            in t.profileIds ?? ref.read(favoriteTagProfilesProvider).all)
+          if (p != id) p,
+      ],
+      _ => const <int>[],
+    };
+    if (tag != null && others.isNotEmpty) {
+      await repo.updateFirst(tag.name, tag.copyWith(profileIds: () => others));
+      await _refresh(repo);
+      return tag;
+    }
+
     if (tag != null) {
       final deleted = await repo.deleteFirst(tag.name);
 
@@ -123,6 +164,16 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
 
   Future<bool> restore(FavoriteTag tag) async {
     final repo = await this.repo;
+    // Removed from this profile only: the same record is still there for
+    // the others, so put this profile back on it.
+    if (await repo.getFirst(tag.name) case final current?
+        when _profile != null &&
+            !current.visibleIn(_profile) &&
+            current.createdAt == tag.createdAt) {
+      await repo.updateFirst(tag.name, tag);
+      await _refresh(repo);
+      return true;
+    }
     final restored = await repo.restore(tag);
     await _refresh(repo);
     return restored != null;
@@ -190,9 +241,14 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
     if (tagString.isEmpty) return;
 
     final repo = await this.repo;
-    final tags = tagString.split(' ');
+    final tags = tagString.split(' ').where((t) => t.isNotEmpty);
     for (final t in tags) {
-      await repo.create(name: t);
+      switch (await repo.getFirst(t)) {
+        case final existing?:
+          await _share(repo, existing);
+        case null:
+          await repo.create(name: t, profileIds: _newTagProfiles);
+      }
     }
 
     await _refresh(repo);
@@ -201,15 +257,22 @@ class FavoriteTagsNotifier extends Notifier<List<FavoriteTag>> {
   Future<void> export({
     required void Function(String tagString) onDone,
   }) async {
-    final repo = await this.repo;
-    final tags = await repo.getAll();
-    final tagString = tags.map((e) => e.name).join(' ');
+    final tagString = state.map((e) => e.name).join(' ');
 
     onDone(tagString);
   }
 
-  Future<void> _refresh(FavoriteTagRepository repo) async {
-    final tags = await repo.getAll();
-    state = tags..sort((a, b) => a.name.compareTo(b.name));
+  Future<void> _refresh(FavoriteTagRepository? repo) async {
+    final tags = await (repo ?? await this.repo).getAll();
+    state = [
+      for (final t in tags)
+        if (t.visibleIn(_profile)) t,
+    ]..sort((a, b) => a.name.compareTo(b.name));
+  }
+
+  Future<void> removeAll(Iterable<FavoriteTag> tags) async {
+    for (final tag in tags) {
+      await remove(tag.name);
+    }
   }
 }

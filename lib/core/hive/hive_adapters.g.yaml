@@ -5,7 +5,7 @@ nextTypeId: 5
 types:
   FavoriteTagHiveObject:
     typeId: 2
-    nextIndex: 5
+    nextIndex: 6
     fields:
       name:
         index: 0
@@ -17,6 +17,8 @@ types:
         index: 3
       queryType:
         index: 4
+      profileIds:
+        index: 5
   BlacklistedTagHiveObject:
     typeId: 3
     nextIndex: 4
