@@ -1,4 +1,5 @@
 // Dart imports:
+import 'dart:async';
 import 'dart:io';
 
 // Package imports:
@@ -12,6 +13,7 @@ import '../types/data_usage.dart';
 import '../types/download_stats.dart';
 
 const _kDataUsageKey = 'stats_data_usage';
+const _kDataUsageSinceKey = 'stats_data_usage_since';
 
 final dataUsageProvider = NotifierProvider<DataUsageNotifier, DataUsage>(
   DataUsageNotifier.new,
@@ -23,9 +25,23 @@ class DataUsageNotifier extends Notifier<DataUsage> {
     ref.watch(miscDataStoreProvider).get(_kDataUsageKey),
   );
 
+  /// When counting began: the first time this was read, which is the first
+  /// run of a version that counts.
+  DateTime since() {
+    final store = ref.read(miscDataStoreProvider);
+    if (DateTime.tryParse(store.get(_kDataUsageSinceKey) ?? '')
+        case final since?) {
+      return since;
+    }
+    final now = DateTime.now();
+    unawaited(store.put(_kDataUsageSinceKey, now.toIso8601String()));
+    return now;
+  }
+
   /// Adds a finished download's file to this month's tally, under the
   /// connection in use as it finished.
   Future<void> recordFile(String? path) async {
+    since();
     if (path == null) return;
 
     final bytes = await _lengthOf(path);

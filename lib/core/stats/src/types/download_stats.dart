@@ -45,6 +45,7 @@ class DownloadStats extends Equatable {
     required this.bytesByKind,
     required this.bySite,
     required this.byMonth,
+    this.since,
   });
 
   /// Groups [posts]; [sizeOf] gives a post's file size, null when the file
@@ -59,9 +60,13 @@ class DownloadStats extends Equatable {
     final byMonth = <String, int>{};
     var total = 0;
     var totalBytes = 0;
+    DateTime? since;
 
     for (final post in posts) {
       final kind = mediaKindOf(post);
+      if (since == null || post.downloadedAt.isBefore(since)) {
+        since = post.downloadedAt;
+      }
       final size = sizeOf(post) ?? 0;
       total++;
       totalBytes += size;
@@ -82,6 +87,7 @@ class DownloadStats extends Equatable {
       bytesByKind: bytesByKind,
       bySite: bySite,
       byMonth: byMonth,
+      since: since,
     );
   }
 
@@ -91,6 +97,9 @@ class DownloadStats extends Equatable {
   final Map<MediaKind, int> bytesByKind;
   final Map<String, int> bySite;
   final Map<String, int> byMonth;
+
+  /// When the oldest download in the history finished.
+  final DateTime? since;
 
   /// Sites by download count, most first.
   List<MapEntry<String, int>> get sitesRanked =>
@@ -104,5 +113,6 @@ class DownloadStats extends Equatable {
     bytesByKind,
     bySite,
     byMonth,
+    since,
   ];
 }

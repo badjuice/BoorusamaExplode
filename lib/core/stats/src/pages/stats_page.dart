@@ -14,6 +14,7 @@ import '../../../posts/post/widgets.dart' show MediaTypeColors;
 import '../../../tags/favorites/providers.dart';
 import '../providers/data_usage_notifier.dart';
 import '../providers/download_stats_provider.dart';
+import '../providers/folder_stats_provider.dart';
 import '../types/data_usage.dart';
 import '../types/download_stats.dart';
 
@@ -63,6 +64,7 @@ class StatsPage extends ConsumerWidget {
               ),
             ],
           },
+          const _FolderCard(),
           const _DataUsageCard(),
           const _LibraryCard(),
         ],
@@ -189,6 +191,12 @@ class _DownloadsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return _Section(
       title: context.t.usage_stats.downloads,
+      note: switch (stats.since) {
+        final since? => context.t.usage_stats.history_since(
+          date: _dateTime.format(since),
+        ),
+        null => null,
+      },
       child: Column(
         spacing: 8,
         children: [
@@ -473,6 +481,60 @@ extension on ConnectionKind {
   };
 }
 
+final _dateTime = DateFormat.yMMMd().add_Hm();
+
+class _FolderCard extends ConsumerWidget {
+  const _FolderCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.usage_stats;
+
+    return _Section(
+      title: t.folder,
+      note: t.folder_note,
+      child: switch (ref.watch(folderStatsProvider)) {
+        AsyncData(:final value) when value.files > 0 => Column(
+          spacing: 8,
+          children: [
+            _Figure(
+              icon: Symbols.folder,
+              label: t.files,
+              value: _numbers.format(value.files),
+            ),
+            _Figure(
+              icon: Symbols.hard_drive,
+              label: t.on_disk,
+              value: Filesize.parse(value.bytes, round: 1),
+            ),
+            for (final kind in MediaKind.values)
+              if (value.byKind[kind] case final n?)
+                _LegendRow(
+                  icon: kind.icon,
+                  color: kind.color,
+                  label: kind.label(context),
+                  value: _numbers.format(n),
+                ),
+            for (final MapEntry(key: folder, value: n) in value.foldersRanked)
+              _LegendRow(
+                icon: Symbols.folder_open,
+                color: Kurumi.themeOf(context).colorScheme.primary,
+                label: folder.isEmpty ? t.folder_top_level : folder,
+                value:
+                    '${_numbers.format(n)} · ${Filesize.parse(value.bytesByFolder[folder] ?? 0, round: 1)}',
+              ),
+          ],
+        ),
+        AsyncData() || AsyncError() => Text(t.no_data),
+        _ => const SizedBox(
+          height: 96,
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      },
+    );
+  }
+}
+
 class _DataUsageCard extends ConsumerWidget {
   const _DataUsageCard();
 
@@ -482,9 +544,13 @@ class _DataUsageCard extends ConsumerWidget {
     final scheme = Kurumi.themeOf(context).colorScheme;
     final months = lastMonths(DateTime.now(), 6);
 
+    final since = ref.read(dataUsageProvider.notifier).since();
+
     return _Section(
       title: context.t.usage_stats.data_usage,
-      note: context.t.usage_stats.data_usage_note,
+      note: context.t.usage_stats.data_usage_since(
+        date: _dateTime.format(since),
+      ),
       child: Column(
         children: [
           for (final kind in ConnectionKind.values)
