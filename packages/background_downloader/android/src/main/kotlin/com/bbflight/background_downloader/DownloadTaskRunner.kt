@@ -390,9 +390,18 @@ class DownloadTaskRunner(context: TaskJobContext) : TaskRunner(context) {
             // HTTP response code not OK
             Log.i(
                 TAG,
-                "Response code ${connection.responseCode} for taskId ${task.taskId}"
+                "Response code ${connection.responseCode} for taskId ${task.taskId} from ${connection.url.host}"
             )
             val errorContent = responseErrorContent(connection)
+            if (connection.responseCode == 403) {
+                // Tells a challenge page from a plain refusal.
+                Log.i(
+                    TAG,
+                    "403 body for taskId ${task.taskId}: ${
+                        errorContent?.replace(Regex("\\s+"), " ")?.take(160) ?: "(none)"
+                    }"
+                )
+            }
             taskException = TaskException(
                 ExceptionType.httpResponse, httpResponseCode = connection.responseCode,
                 description = if (errorContent?.isNotEmpty() == true) errorContent else connection.responseMessage

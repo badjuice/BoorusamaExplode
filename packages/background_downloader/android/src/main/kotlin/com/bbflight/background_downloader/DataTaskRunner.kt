@@ -32,7 +32,7 @@ class DataTaskRunner(context: TaskJobContext) : TaskRunner(context) {
             // HTTP response code not OK
             Log.i(
                 TAG,
-                "Response code ${connection.responseCode} for taskId ${task.taskId}"
+                "Response code ${connection.responseCode} for taskId ${task.taskId} from ${connection.url.host}"
             )
             val errorContent = responseErrorContent(connection)
             taskException = TaskException(
