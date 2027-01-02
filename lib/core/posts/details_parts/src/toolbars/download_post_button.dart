@@ -101,9 +101,6 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
 
                   final button = IconButton(
                     padding: split ? EdgeInsets.zero : null,
-                    constraints: split
-                        ? const BoxConstraints.tightFor(width: 40, height: 48)
-                        : null,
                     onPressed: () {
                       _onTap(notifier, key);
                     },
@@ -124,7 +121,9 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
                     true => Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        button,
+                        // Tight, so the button's 48 px tap-size minimum
+                        // can't push the arrow out of the slot.
+                        SizedBox(width: 40, height: 48, child: button),
                         InkResponse(
                           radius: 20,
                           onTap: _controller.show,
