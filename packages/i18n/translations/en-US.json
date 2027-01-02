@@ -311,7 +311,9 @@
       "saved_toast": "Search saved. Find it under Saved searches on the search page",
       "unsaved": "Removed from saved searches",
       "reorder_saved": "Reorder saved searches",
-      "reorder_saved_hint": "Drag to change the order"
+      "reorder_saved_hint": "Drag to change the order, or tap a sort to apply it",
+      "sort_most_searched": "Most searched",
+      "sort_recently_searched": "Recently searched"
     },
     "trending": "Trending",
     "remove_all_selected": "Remove all selected tags",
