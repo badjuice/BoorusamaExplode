@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 // Project imports:
 import '../../../downloads/background/types.dart';
+import 'download_filter.dart';
 
 class DownloadTaskUpdateState extends Equatable {
   const DownloadTaskUpdateState({
@@ -44,6 +45,16 @@ extension DownloadTaskStateX on DownloadTaskUpdateState {
   }
 
   List<TaskUpdate> all(String group) => _tasks[group] ?? [];
+
+  List<TaskUpdate> byFilter(String group, DownloadFilter filter) =>
+      switch (filter) {
+        DownloadFilter.pending => pending(group),
+        DownloadFilter.paused => paused(group),
+        DownloadFilter.inProgress => inProgress(group),
+        DownloadFilter.completed => completed(group),
+        DownloadFilter.failed => failed(group),
+        DownloadFilter.canceled => canceled(group),
+      };
 
   Map<String, List<TaskUpdate>> get tasks => {..._tasks};
 

@@ -42,22 +42,25 @@ final downloadTasksByFilterProvider =
           settingsProvider.select((s) => s.downloadsNewestFirst),
         );
 
-        final tasks = switch (filter) {
-          DownloadFilter.pending => state.pending(group),
-          DownloadFilter.paused => state.paused(group),
-          DownloadFilter.inProgress => state.inProgress(group),
-          DownloadFilter.completed => state.completed(group),
-          DownloadFilter.failed => state.failed(group),
-          DownloadFilter.canceled => state.canceled(group),
-        };
-
-        return sortTaskUpdatesByDate(tasks, newestFirst: newestFirst);
+        return sortTaskUpdatesByDate(
+          state.byFilter(group, filter),
+          newestFirst: newestFirst,
+        );
       },
       dependencies: [
         downloadGroupProvider,
         settingsProvider,
       ],
     );
+
+/// How many downloads a tab holds, without sorting them, for the tab bar.
+final downloadCountByFilterProvider = Provider.family<int, DownloadFilter>(
+  (ref, filter) => ref
+      .watch(downloadTaskUpdatesProvider)
+      .byFilter(ref.watch(downloadGroupProvider), filter)
+      .length,
+  dependencies: [downloadGroupProvider],
+);
 
 List<TaskUpdate> sortTaskUpdatesByDate(
   List<TaskUpdate> tasks, {

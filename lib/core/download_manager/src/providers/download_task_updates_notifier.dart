@@ -150,10 +150,14 @@ class DownloadTaskUpdatesNotifier extends Notifier<DownloadTaskUpdateState> {
       for (final MapEntry(:key, :value) in state.tasks.entries) key: [...value],
     };
 
+    final listed = {
+      for (final MapEntry(:key, :value) in tasks.entries)
+        key: {for (final u in value) u.task.taskId},
+    };
     for (final update in updates) {
-      final group = tasks.putIfAbsent(update.task.group, () => []);
-      if (group.any((e) => e.task == update.task)) continue;
-      group.add(update);
+      final group = update.task.group;
+      if (!(listed[group] ??= {}).add(update.task.taskId)) continue;
+      (tasks[group] ??= []).add(update);
     }
 
     state = DownloadTaskUpdateState(tasks: tasks);

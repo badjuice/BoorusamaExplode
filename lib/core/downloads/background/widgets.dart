@@ -557,7 +557,10 @@ class _BackgroundDownloadRuntimeState
     try {
       await FileDownloader().trackTasks();
       final records = await FileDownloader().database.allRecords();
-      final active = await FileDownloader().allTasks(allGroups: true);
+      final active = {
+        for (final t in await FileDownloader().allTasks(allGroups: true))
+          t.taskId,
+      };
       if (!mounted) return;
 
       // Records left running or enqueued by a killed session are stale unless
@@ -567,7 +570,7 @@ class _BackgroundDownloadRuntimeState
         for (final r in records)
           if (!r.status.isFinalState &&
               r.status != TaskStatus.paused &&
-              !active.contains(r.task))
+              !active.contains(r.taskId))
             TaskRecord(
               r.task,
               TaskStatus.failed,
@@ -584,25 +587,29 @@ class _BackgroundDownloadRuntimeState
                 '(${active.length} held by the downloader, '
                 '${interrupted.length} interrupted)',
           );
-      final notifications = ref.read(downloadNotificationsProvider);
-      for (final r in interrupted) {
-        await FileDownloader().database.updateRecord(r);
-        unawaited(notifications.cancelNativeTaskNotification(r.taskId));
-      }
-      if (!mounted) return;
-
       ref.read(downloadTaskUpdatesProvider.notifier).restore([
         for (final r in records)
           if (r.status.isFinalState || r.status == TaskStatus.paused)
             TaskStatusUpdate(r.task, r.status, r.exception)
-          else if (active.contains(r.task) &&
+          else if (active.contains(r.taskId) &&
               r.status == TaskStatus.running &&
               r.progress >= 0)
             TaskProgressUpdate(r.task, r.progress, r.expectedFileSize)
-          else if (active.contains(r.task))
+          else if (active.contains(r.taskId))
             TaskStatusUpdate(r.task, TaskStatus.enqueued),
         for (final r in interrupted)
           TaskStatusUpdate(r.task, r.status, r.exception),
+      ]);
+      ref.read(downloadsRestoredProvider.notifier).markRestored();
+
+      // Written after the list is shown, so a long history doesn't keep the
+      // download manager on its loading screen.
+      final notifications = ref.read(downloadNotificationsProvider);
+      await Future.wait([
+        for (final r in interrupted) ...[
+          FileDownloader().database.updateRecord(r),
+          notifications.cancelNativeTaskNotification(r.taskId),
+        ],
       ]);
     } catch (error) {
       ref
