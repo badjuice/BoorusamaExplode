@@ -22,6 +22,7 @@ import '../../../posts/post/providers.dart';
 import '../../../../foundation/filesystem.dart';
 import '../../../../foundation/platform.dart';
 import '../../../downloads/background/types.dart';
+import '../../../downloads/downloader/types.dart' show DownloaderMetadata;
 import '../../../downloads/downloader/providers.dart';
 import '../../../downloads/history/providers.dart';
 import '../../../settings/providers.dart';
@@ -684,7 +685,9 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
 
     openDownloadedFiles(
       context,
-      [for (final path in paths) DownloadedFile(path)],
+      [
+        for (final (i, path) in paths.indexed) _fileOf(path, completed[i]),
+      ],
       index < 0 ? 0 : index,
     );
   }
@@ -959,4 +962,9 @@ class _MenuDivider extends StatelessWidget {
     indent: 12,
     endIndent: 12,
   );
+}
+
+DownloadedFile _fileOf(String path, TaskUpdate update) {
+  final meta = DownloaderMetadata.fromJsonString(update.task.metaData);
+  return DownloadedFile(path, siteUrl: meta.siteUrl, postId: meta.postId);
 }

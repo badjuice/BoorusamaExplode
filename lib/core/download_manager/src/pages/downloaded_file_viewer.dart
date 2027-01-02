@@ -16,13 +16,22 @@ import '../../../settings/providers.dart';
 import '../../../videos/engines/types.dart';
 import '../../../videos/player/providers.dart';
 import '../../../videos/player/widgets.dart';
+import 'downloaded_file_info_sheet.dart';
 
 const _videoExtensions = {'.mp4', '.webm', '.mkv', '.mov', '.m4v'};
 
 class DownloadedFile {
-  const DownloadedFile(this.path);
+  const DownloadedFile(
+    this.path, {
+    this.siteUrl,
+    this.postId,
+    this.downloadedAt,
+  });
 
   final String path;
+  final String? siteUrl;
+  final int? postId;
+  final DateTime? downloadedAt;
 
   String get name => p.basename(path);
   bool get isVideo =>
@@ -61,6 +70,7 @@ class DownloadedFileViewer extends ConsumerStatefulWidget {
 class _DownloadedFileViewerState extends ConsumerState<DownloadedFileViewer> {
   late final _controller = PageController(initialPage: widget.initialIndex);
   late var _page = widget.initialIndex;
+  final _videoSizes = <String, Size>{};
 
   @override
   void dispose() {
@@ -93,6 +103,15 @@ class _DownloadedFileViewerState extends ConsumerState<DownloadedFileViewer> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: context.t.download.file_info.title,
+            icon: const Icon(Symbols.info),
+            onPressed: () => showDownloadedFileInfo(
+              context,
+              current,
+              videoSize: _videoSizes[current.path],
+            ),
+          ),
           // Kept in place when the file is missing, so the title doesn't move.
           IconButton(
             icon: const Icon(Symbols.share),
@@ -114,16 +133,9 @@ class _DownloadedFileViewerState extends ConsumerState<DownloadedFileViewer> {
             key: ValueKey(f.path),
             path: f.path,
             active: index == _page,
+            onSize: (size) => _videoSizes[f.path] = size,
           ),
-          final f => InteractiveViewer(
-            maxScale: 5,
-            child: Center(
-              child: Image.file(
-                File(f.path),
-                errorBuilder: (_, _, _) => const _MissingFile(),
-              ),
-            ),
-          ),
+          final f => _ZoomableImage(key: ValueKey(f.path), path: f.path),
         },
       ),
     );
@@ -151,11 +163,72 @@ class _MissingFile extends StatelessWidget {
 
 /// A downloaded video with play/pause and a seek bar. It plays while its page
 /// is the one on screen and pauses when swiped away.
+class _ZoomableImage extends StatefulWidget {
+  const _ZoomableImage({required this.path, super.key});
+
+  final String path;
+
+  @override
+  State<_ZoomableImage> createState() => _ZoomableImageState();
+}
+
+/// Pinch to zoom, or double-tap to zoom 2.5x on the tapped spot and back.
+class _ZoomableImageState extends State<_ZoomableImage> {
+  final _transform = TransformationController();
+  var _tap = Offset.zero;
+
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _toggleZoom() {
+    if (_transform.value.getMaxScaleOnAxis() > 1.01) {
+      _transform.value = Matrix4.identity();
+      return;
+    }
+    const scale = 2.5;
+    _transform.value = Matrix4.identity()
+      ..translateByDouble(
+        -_tap.dx * (scale - 1),
+        -_tap.dy * (scale - 1),
+        0,
+        1,
+      )
+      ..scaleByDouble(scale, scale, 1, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onDoubleTapDown: (d) => _tap = d.localPosition,
+    onDoubleTap: _toggleZoom,
+    child: InteractiveViewer(
+      transformationController: _transform,
+      maxScale: 5,
+      child: Center(
+        child: Image.file(
+          File(widget.path),
+          errorBuilder: (_, _, _) => const _MissingFile(),
+        ),
+      ),
+    ),
+  );
+}
+
+const _kSpeeds = [0.25, 0.5, 1.0, 1.5, 2.0];
+
 class _FileVideo extends ConsumerStatefulWidget {
-  const _FileVideo({required this.path, required this.active, super.key});
+  const _FileVideo({
+    required this.path,
+    required this.active,
+    required this.onSize,
+    super.key,
+  });
 
   final String path;
   final bool active;
+  final ValueChanged<Size> onSize;
 
   @override
   ConsumerState<_FileVideo> createState() => _FileVideoState();
@@ -168,6 +241,7 @@ class _FileVideoState extends ConsumerState<_FileVideo> {
   var _duration = Duration.zero;
   var _playing = false;
   var _dragging = false;
+  var _speed = 1.0;
 
   void _attach(BooruPlayer player) {
     for (final s in _subscriptions) {
@@ -187,6 +261,9 @@ class _FileVideoState extends ConsumerState<_FileVideo> {
         }),
       ]);
     _player = player;
+    if ((player.width, player.height) case (final w?, final h?)) {
+      widget.onSize(Size(w.toDouble(), h.toDouble()));
+    }
     setState(() {
       _duration = player.duration;
       _playing = player.isPlaying;
@@ -217,11 +294,31 @@ class _FileVideoState extends ConsumerState<_FileVideo> {
     unawaited(_playing ? player.pause() : player.play());
   }
 
+  void _skip(int seconds) {
+    final player = _player;
+    if (player == null) return;
+    final target = _position + Duration(seconds: seconds);
+    final clamped = target < Duration.zero
+        ? Duration.zero
+        : target > _duration
+        ? _duration
+        : target;
+    setState(() => _position = clamped);
+    unawaited(player.seek(clamped));
+  }
+
+  void _setSpeed(double speed) {
+    setState(() => _speed = speed);
+    unawaited(_player?.setPlaybackSpeed(speed));
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = ref.watch(
       imageViewerSettingsProvider.select((s) => s.seekBarColors),
     );
+    final sound = ref.watch(globalSoundStateProvider);
+    final ready = _player != null;
 
     return Stack(
       children: [
@@ -253,8 +350,18 @@ class _FileVideoState extends ConsumerState<_FileVideo> {
                 children: [
                   IconButton(
                     color: Colors.white,
+                    icon: const Icon(Symbols.replay_5),
+                    onPressed: ready ? () => _skip(-5) : null,
+                  ),
+                  IconButton(
+                    color: Colors.white,
                     icon: Icon(_playing ? Symbols.pause : Symbols.play_arrow),
-                    onPressed: _player == null ? null : _toggle,
+                    onPressed: ready ? _toggle : null,
+                  ),
+                  IconButton(
+                    color: Colors.white,
+                    icon: const Icon(Symbols.forward_5),
+                    onPressed: ready ? () => _skip(5) : null,
                   ),
                   // Fixed width, so the bar doesn't move as the time changes.
                   SizedBox(
@@ -291,6 +398,33 @@ class _FileVideoState extends ConsumerState<_FileVideo> {
                         handleColor: colors.played,
                       ),
                     ),
+                  ),
+                  PopupMenuButton<double>(
+                    tooltip: context.t.download.file_info.speed,
+                    initialValue: _speed,
+                    onSelected: _setSpeed,
+                    itemBuilder: (_) => [
+                      for (final s in _kSpeeds)
+                        PopupMenuItem(value: s, child: Text('${s}x')),
+                    ],
+                    child: SizedBox(
+                      width: 44,
+                      child: Text(
+                        '${_speed}x',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    color: Colors.white,
+                    icon: Icon(sound ? Symbols.volume_up : Symbols.volume_off),
+                    onPressed: () =>
+                        ref.read(globalSoundStateProvider.notifier).toggle(),
                   ),
                 ],
               ),

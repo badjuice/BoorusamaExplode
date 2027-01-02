@@ -121,7 +121,15 @@ class _DownloadedPageState extends ConsumerState<DownloadedPage> {
 
     void open(int index) => openDownloadedFiles(
       context,
-      [for (final p in shown) DownloadedFile(p.filePath ?? '')],
+      [
+        for (final p in shown)
+          DownloadedFile(
+            p.filePath ?? '',
+            siteUrl: p.siteUrl,
+            postId: p.postId,
+            downloadedAt: p.downloadedAt,
+          ),
+      ],
       index,
     );
 
