@@ -16,6 +16,12 @@ import '../../../../themes/colors/providers.dart';
 import '../../../selected_tags/types.dart';
 import 'constants.dart';
 
+// Sorts worked out on the phone; post-count sorts would query the site for
+// every tag each time search opens.
+final _kLocalSorts = FavoriteTagsSortType.values
+    .where((t) => !t.byPostCount)
+    .toList();
+
 class FavoriteTagsSection extends ConsumerWidget {
   const FavoriteTagsSection({
     required this.selectedLabel,
@@ -31,6 +37,11 @@ class FavoriteTagsSection extends ConsumerWidget {
     final notifier = ref.watch(
       miscDataProvider(kSearchSelectedFavoriteTagLabelKey).notifier,
     );
+    final sortData = miscDataProvider(kSearchFavoriteTagSortKey);
+    final sortName = ref.watch(sortData);
+    final sortType =
+        _kLocalSorts.firstWhereOrNull((t) => t.name == sortName) ??
+        FavoriteTagsSortType.nameAZ;
 
     return Padding(
       padding: const EdgeInsets.only(
@@ -40,13 +51,34 @@ class FavoriteTagsSection extends ConsumerWidget {
       ),
       child: FavoriteTagsFilterScope(
         initialValue: selectedLabel,
-        sortType: FavoriteTagsSortType.nameAZ,
+        sortType: sortType,
         builder: (_, tags, labels, selected) => OptionTagsArenaNoEdit(
           title: context.t.favorite_tags.favorites,
-          titleTrailing: FavoriteTagLabelSelectorField(
-            selected: selected,
-            labels: labels,
-            onSelect: (value) => notifier.put(value),
+          titleTrailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: FavoriteTagLabelSelectorField(
+                  selected: selected,
+                  labels: labels,
+                  onSelect: (value) => notifier.put(value),
+                ),
+              ),
+              PopupMenuButton<FavoriteTagsSortType>(
+                tooltip: favoriteTagsSortLabel(sortType, context),
+                icon: const Icon(Symbols.sort, size: 20),
+                onSelected: (value) =>
+                    ref.read(sortData.notifier).put(value.name),
+                itemBuilder: (context) => [
+                  for (final type in _kLocalSorts)
+                    CheckedPopupMenuItem(
+                      value: type,
+                      checked: type == sortType,
+                      child: Text(favoriteTagsSortLabel(type, context)),
+                    ),
+                ],
+              ),
+            ],
           ),
           children: _buildFavoriteTags(ref, tags),
         ),

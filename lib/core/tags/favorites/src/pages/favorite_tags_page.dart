@@ -369,7 +369,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                   selectedItemFlexible: false,
                   showSelectedCheckmark: true,
                   selectedItemBuilder: (type) => Text(
-                    _sortLabel(type, context),
+                    favoriteTagsSortLabel(type, context),
                     maxLines: 1,
                     style: Kurumi.themeOf(context).textTheme.bodyMedium,
                   ),
@@ -380,7 +380,7 @@ class _SearchAndFilterControls extends StatelessWidget {
                     for (final type in FavoriteTagsSortType.values)
                       DropdownMenuItem(
                         value: type,
-                        child: Text(_sortLabel(type, context)),
+                        child: Text(favoriteTagsSortLabel(type, context)),
                       ),
                   ],
                 ),
@@ -391,19 +391,6 @@ class _SearchAndFilterControls extends StatelessWidget {
       ],
     );
   }
-
-  String _sortLabel(FavoriteTagsSortType type, BuildContext context) =>
-      switch (type) {
-        FavoriteTagsSortType.recentlyAdded => context.t.sort.recently_added,
-        FavoriteTagsSortType.recentlyUpdated => context.t.sort.recently_updated,
-        FavoriteTagsSortType.nameAZ => context.t.sort.name_asc,
-        FavoriteTagsSortType.nameZA => context.t.sort.name_desc,
-        FavoriteTagsSortType.oldestAdded => context.t.sort.oldest_added,
-        FavoriteTagsSortType.mostPosts => context.t.sort.most_posts,
-        FavoriteTagsSortType.fewestPosts => context.t.sort.fewest_posts,
-        FavoriteTagsSortType.shortestName => context.t.sort.shortest_name,
-        FavoriteTagsSortType.longestName => context.t.sort.longest_name,
-      };
 
   String _typeLabel(FavoriteTagFilterType type, BuildContext context) =>
       switch (type) {
@@ -820,3 +807,18 @@ class _EmptyFavoriteTagsView extends StatelessWidget {
     );
   }
 }
+
+String favoriteTagsSortLabel(
+  FavoriteTagsSortType type,
+  BuildContext context,
+) => switch (type) {
+  FavoriteTagsSortType.recentlyAdded => context.t.sort.recently_added,
+  FavoriteTagsSortType.recentlyUpdated => context.t.sort.recently_updated,
+  FavoriteTagsSortType.nameAZ => context.t.sort.name_asc,
+  FavoriteTagsSortType.nameZA => context.t.sort.name_desc,
+  FavoriteTagsSortType.oldestAdded => context.t.sort.oldest_added,
+  FavoriteTagsSortType.mostPosts => context.t.sort.most_posts,
+  FavoriteTagsSortType.fewestPosts => context.t.sort.fewest_posts,
+  FavoriteTagsSortType.shortestName => context.t.sort.shortest_name,
+  FavoriteTagsSortType.longestName => context.t.sort.longest_name,
+};
