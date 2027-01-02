@@ -44,6 +44,7 @@ import '../providers/internal_providers.dart';
 import '../providers/pause_all.dart';
 import '../providers/post_link_queue.dart';
 import '../widgets/download_selectable_item.dart';
+import '../widgets/download_source_filter_button.dart';
 import '../widgets/import_links_dialog.dart';
 import '../widgets/retry_all_failed_button.dart';
 import '../widgets/simple_download_tile.dart';
@@ -173,6 +174,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                 icon: const Icon(Symbols.photo_library),
                 onPressed: () => openDownloadedPage(context),
               ),
+              const DownloadSourceFilterButton(),
               const _SortOrderButton(),
               const _PauseAllButton(),
               if (isDefaultGroup)

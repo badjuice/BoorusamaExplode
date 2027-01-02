@@ -16,6 +16,7 @@ class DownloaderMetadata extends Equatable {
     this.sidecarId,
     this.mediaHostOverridden = false,
     this.postId,
+    this.profileId,
   });
 
   factory DownloaderMetadata.fromJson(Map<String, dynamic> json) {
@@ -29,6 +30,10 @@ class DownloaderMetadata extends Equatable {
       sidecarId: json['sidecarId'] as String?,
       mediaHostOverridden: json['mediaHostOverridden'] as bool? ?? false,
       postId: switch (json['postId']) {
+        final int id => id,
+        _ => null,
+      },
+      profileId: switch (json['profileId']) {
         final int id => id,
         _ => null,
       },
@@ -63,6 +68,9 @@ class DownloaderMetadata extends Equatable {
   final bool mediaHostOverridden;
   final int? postId;
 
+  /// The profile that queued the download. Older tasks don't have it.
+  final int? profileId;
+
   static const empty = DownloaderMetadata(
     thumbnailUrl: null,
     fileSize: null,
@@ -81,6 +89,7 @@ class DownloaderMetadata extends Equatable {
       if (sidecarId != null) 'sidecarId': sidecarId,
       if (mediaHostOverridden) 'mediaHostOverridden': true,
       if (postId != null) 'postId': postId,
+      if (profileId != null) 'profileId': profileId,
     };
   }
 
@@ -99,5 +108,6 @@ class DownloaderMetadata extends Equatable {
     sidecarId,
     mediaHostOverridden,
     postId,
+    profileId,
   ];
 }

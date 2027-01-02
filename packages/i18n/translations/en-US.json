@@ -895,6 +895,13 @@
   },
   "download": {
     "download": "Download",
+    "source_filter": {
+      "title": "Show downloads from",
+      "show_all": "Show all",
+      "sites": "Sites",
+      "profiles": "Profiles",
+      "profiles_note": "Downloads queued before this version only know their site. They are counted under a profile when it is the only one for that site."
+    },
     "item_options": {
       "open_post_page": "Open post page",
       "copy_post_link": "Copy post link",

@@ -54,6 +54,7 @@ final _downloadProvider =
               auth: auth,
               download: download,
               profileIconUrl: null,
+              profileId: null,
               downloadFileUrlExtractor: ref.watch(
                 downloadFileUrlExtractorProvider(auth),
               ),

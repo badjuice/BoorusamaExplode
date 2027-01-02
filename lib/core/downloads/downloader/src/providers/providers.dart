@@ -28,6 +28,9 @@ final downloadNotifierParamsProvider =
               (value) => value.profileIcon?.url,
             ),
           ),
+          profileId: ref.watch(
+            currentReadOnlyBooruConfigProvider.select((value) => value.id),
+          ),
           downloadFileUrlExtractor: ref.watch(
             downloadFileUrlExtractorProvider(auth),
           ),
