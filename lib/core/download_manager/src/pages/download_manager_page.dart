@@ -1,6 +1,7 @@
 // Dart imports:
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -757,38 +758,139 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
   }
 }
 
-class _DownloadTabBar extends ConsumerWidget {
+// Every tab fits on screen: the open one is wide enough for its name, the
+// others show only their icon and count. The name slides in as a tab opens.
+class _DownloadTabBar extends StatelessWidget {
   const _DownloadTabBar({required this.controller});
 
   final TabController controller;
 
+  static const _narrow = 52.0;
+  static const _height = 52.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final animation = controller.animation;
+
+    return SizedBox(
+      height: _height,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = math.max(
+            _narrow,
+            constraints.maxWidth - _narrow * (kFilterOptions.length - 1),
+          );
+
+          return AnimatedBuilder(
+            animation: animation ?? controller,
+            builder: (context, _) {
+              final selected = switch (animation) {
+                final a? => a.value.round(),
+                null => controller.index,
+              };
+
+              return Row(
+                children: [
+                  for (final (i, filter) in kFilterOptions.indexed)
+                    _FilterTab(
+                      filter: filter,
+                      selected: i == selected,
+                      width: i == selected ? wide : _narrow,
+                      onTap: () => controller.animateTo(i),
+                    ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FilterTab extends ConsumerWidget {
+  const _FilterTab({
+    required this.filter,
+    required this.selected,
+    required this.width,
+    required this.onTap,
+  });
+
+  final DownloadFilter filter;
+  final bool selected;
+  final double width;
+  final VoidCallback onTap;
+
+  static const _duration = Duration(milliseconds: 250);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return TabBar(
-      controller: controller,
-      isScrollable: true,
-      tabAlignment: TabAlignment.start,
-      tabs: [
-        for (final filter in kFilterOptions)
-          Tab(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(_filterIcon(filter), size: 18),
-                const SizedBox(width: 6),
-                Text(filter.localize(context)),
-                const SizedBox(width: 6),
-                _CountPill(
-                  count: ref.watch(
-                    downloadTasksByFilterProvider(filter).select(
-                      (tasks) => tasks.length,
+    final colorScheme = Theme.of(context).colorScheme;
+    final color = selected ? colorScheme.primary : colorScheme.onSurfaceVariant;
+    final label = filter.localize(context);
+
+    return AnimatedContainer(
+      duration: _duration,
+      curve: Curves.easeOutCubic,
+      width: width,
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: selected ? colorScheme.primary : Colors.transparent,
+            width: 3,
+          ),
+        ),
+      ),
+      child: Tooltip(
+        message: label,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(_filterIcon(filter), size: 18, color: color),
+                  Flexible(
+                    child: AnimatedSwitcher(
+                      duration: _duration,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SizeTransition(
+                          sizeFactor: animation,
+                          axis: Axis.horizontal,
+                          child: child,
+                        ),
+                      ),
+                      child: selected
+                          ? Padding(
+                              key: ValueKey(filter),
+                              padding: const EdgeInsets.only(left: 6),
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                softWrap: false,
+                                overflow: TextOverflow.fade,
+                                style: TextStyle(
+                                  color: color,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              _CountPill(
+                count: ref.watch(downloadCountByFilterProvider(filter)),
+              ),
+            ],
           ),
-      ],
+        ),
+      ),
     );
   }
 }

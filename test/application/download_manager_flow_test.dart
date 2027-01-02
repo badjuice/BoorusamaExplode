@@ -431,9 +431,9 @@ final class _DownloadFlow {
     final pageFinder = find.byType(DownloadManagerPage);
     await harness.pumpUntilFound(tester, pageFinder);
     final label = filter.localize(tester.element(pageFinder));
-    // The first match is the tab; the tab view may repeat the label below.
+    // Closed tabs show only their icon, so they are found by tooltip.
     final tab = find
-        .descendant(of: pageFinder, matching: find.text(label))
+        .descendant(of: pageFinder, matching: find.byTooltip(label))
         .first;
 
     await tester.ensureVisible(tab);
