@@ -1,3 +1,7 @@
+// Dart imports:
+import 'dart:io';
+import 'dart:isolate';
+
 // Package imports:
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,22 +56,19 @@ class DownloadHistoryNotifier extends AsyncNotifier<DownloadHistoryState> {
 
     // A post whose file was deleted, or saved as something that had to be
     // thrown away, is no longer downloaded and may be downloaded again.
-    // Checked off the UI thread and in batches: a library of thousands of
-    // files on shared storage took seconds of blocking stat calls, long
-    // enough for Android to report the app as not responding.
-    final fs = ref.read(appFileSystemProvider);
-    Future<bool> onDisk(DownloadedPost post) async => switch (post.filePath) {
-      final path? when path.isNotEmpty => fs.fileExists(path),
-      _ => true,
+    // Checked in a background isolate: a library of thousands of files on
+    // shared storage took seconds of blocking stat calls on the main thread,
+    // long enough for Android to report the app as not responding.
+    final paths = [for (final p in posts) p.filePath ?? ''];
+    final present = paths.every((p) => p.isEmpty)
+        ? [for (final _ in paths) true]
+        : await Isolate.run(
+            () => [for (final p in paths) p.isEmpty || File(p).existsSync()],
+          );
+    final downloaded = {
+      for (final (i, post) in posts.indexed)
+        if (present[i]) post.key,
     };
-    final downloaded = <DownloadedPostKey>{};
-    for (var i = 0; i < posts.length; i += 64) {
-      final batch = posts.skip(i).take(64).toList();
-      final present = await Future.wait(batch.map(onDisk));
-      for (final (j, post) in batch.indexed) {
-        if (present[j]) downloaded.add(post.key);
-      }
-    }
 
     return DownloadHistoryState(downloaded: downloaded, pending: const {});
   }
