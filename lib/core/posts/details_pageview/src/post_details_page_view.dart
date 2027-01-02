@@ -550,7 +550,10 @@ class _PostDetailsPageViewState extends ConsumerState<PostDetailsPageView>
     return ValueListenableBuilder(
       valueListenable: _controller.sheetState,
       builder: (_, state, _) {
-        final blockSwipe = !swipe || state.isExpanded || interacting;
+        // On phones the info sheet sits below the media and follows the
+        // current post, so swiping the media stays on while it is open.
+        final blockSwipe =
+            !swipe || (state.isExpanded && !isPortrait) || interacting;
 
         return PageView.builder(
           scrollDirection: useVerticalLayout ? Axis.vertical : Axis.horizontal,

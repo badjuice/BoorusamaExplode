@@ -48,9 +48,6 @@ class VolumeKeyPageNavigator with KeyboardListenerMixin {
     // only handle key event when the page is visible
     if (!visibilityNotifier.value) return false;
 
-    // make sure not in expand state
-    if (pageViewController.isExpanded) return false;
-
     if (isKeyPressed(
       LogicalKeyboardKey.audioVolumeUp,
       event: event,
