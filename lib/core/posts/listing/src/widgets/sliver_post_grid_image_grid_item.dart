@@ -4,15 +4,12 @@ import 'package:foundation/foundation.dart';
 import 'package:foundation/widgets.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../configs/gesture/types.dart';
-import '../../../../downloads/history/providers.dart';
-import '../../../../downloads/history/types.dart';
 import '../../../../settings/providers.dart';
 import '../../../post/tags.dart';
 import '../../../post/types.dart';
