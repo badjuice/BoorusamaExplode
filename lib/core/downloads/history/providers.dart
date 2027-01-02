@@ -26,6 +26,24 @@ final postDownloadStatusProvider =
       ),
     );
 
+/// The downloaded file of a post, when it is still on the device.
+final downloadedFilePathProvider = FutureProvider.autoDispose
+    .family<String?, DownloadedPostKey>((ref, key) async {
+      if (ref.watch(postDownloadStatusProvider(key)) !=
+          PostDownloadStatus.downloaded) {
+        return null;
+      }
+      final repo = await ref.watch(downloadedPostRepoProvider.future);
+      final path = (await repo.get(key))?.filePath;
+      return switch (path) {
+        final p?
+            when p.isNotEmpty &&
+                ref.read(appFileSystemProvider).fileExistsSync(p) =>
+          p,
+        _ => null,
+      };
+    });
+
 class DownloadHistoryNotifier extends AsyncNotifier<DownloadHistoryState> {
   @override
   Future<DownloadHistoryState> build() async {

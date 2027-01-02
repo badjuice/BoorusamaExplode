@@ -42,11 +42,19 @@ class DownloadedPostRepositorySqlite implements DownloadedPostRepository {
   }
 
   @override
-  Future<List<DownloadedPost>> getAll() async {
-    final rows = db.select(
-      'SELECT * FROM $_kTable ORDER BY downloaded_at DESC',
-    );
+  Future<List<DownloadedPost>> getAll() async => _read(
+    db.select('SELECT * FROM $_kTable ORDER BY downloaded_at DESC'),
+  );
 
+  @override
+  Future<DownloadedPost?> get(DownloadedPostKey key) async => _read(
+    db.select(
+      'SELECT * FROM $_kTable WHERE site_url = ? AND post_id = ?',
+      [key.siteUrl, key.postId],
+    ),
+  ).firstOrNull;
+
+  List<DownloadedPost> _read(ResultSet rows) {
     return [
       for (final row in rows)
         if ((row['site_url'], row['post_id'], row['downloaded_at']) case (

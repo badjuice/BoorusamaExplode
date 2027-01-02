@@ -488,6 +488,12 @@ class _BooruVideoState extends ConsumerState<BooruVideo> {
   /// Creates a VideoSource, preferring a valid cached file
   Future<VideoSource> _createVideoSource() async {
     _servedByProxy = false;
+    if (Uri.tryParse(widget.url) case final uri? when uri.isScheme('file')) {
+      return CachedVideoSource(
+        filePath: uri.toFilePath(),
+        originalUrl: widget.url,
+      );
+    }
     final cacheManager = widget.cacheManager;
     if (cacheManager == null) {
       return StreamingVideoSource(widget.url);

@@ -1,3 +1,6 @@
+// Dart imports:
+import 'dart:io';
+
 // Package imports:
 import 'package:cache_manager/cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +10,7 @@ import 'package:kurumi/material.dart';
 
 // Project imports:
 import '../../../../configs/config/types.dart';
+import '../../../../downloads/history/providers.dart';
 import '../../../../images/booru_image.dart';
 import '../../../../notes/note/providers.dart';
 import '../../../../notes/note/types.dart';
@@ -165,7 +169,16 @@ class RawPostDetailsImage<T extends Post> extends ConsumerWidget {
         : placeholderMedia.placeholderAspectRatio ??
               placeholderMedia.aspectRatio;
 
-    final image = BooruImage(
+    final localFile = ref
+        .watch(
+          downloadedFilePathProvider((siteUrl: config.url, postId: post.id)),
+        )
+        .value;
+    final size = MediaQuery.sizeOf(context);
+    final maxPixels =
+        (size.longestSide * MediaQuery.devicePixelRatioOf(context) * 2).round();
+
+    final network = BooruImage(
       config: config,
       imageUrl: imageUrl,
       placeholderUrl: placeholderImageUrl,
@@ -184,6 +197,20 @@ class RawPostDetailsImage<T extends Post> extends ConsumerWidget {
       loadingIndicator: ImageLoadingIndicator.ring,
       retryOnError: true,
     );
+    // A downloaded post is shown from the phone instead of the site.
+    final image = switch (localFile) {
+      final path? => Image(
+        image: ResizeImage.resizeIfNeeded(
+          post.width >= post.height ? maxPixels : null,
+          post.width >= post.height ? null : maxPixels,
+          FileImage(File(path)),
+        ),
+        fit: fit ?? BoxFit.contain,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => network,
+      ),
+      null => network,
+    };
 
     return KurumiHero(
       tag: heroTag,

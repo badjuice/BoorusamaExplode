@@ -8,6 +8,7 @@ import '../../../../../foundation/loggers.dart';
 import '../../../../configs/config/types.dart';
 import '../../../../configs/network/providers.dart';
 import '../../../../ddos/handler/providers.dart';
+import '../../../../downloads/history/providers.dart';
 import '../../../../developer_options/blocked_media_placeholder.dart';
 import '../../../../developer_options/providers.dart';
 import '../../../../http/client/providers.dart';
@@ -73,6 +74,11 @@ class PostMedia<T extends Post> extends ConsumerWidget {
     }
 
     final headers = ref.watch(httpHeadersProvider(config));
+    final localFile = post.isVideo
+        ? ref.watch(
+            downloadedFilePathProvider((siteUrl: config.url, postId: post.id)),
+          )
+        : null;
 
     return post.isVideo
         ? Stack(
@@ -93,9 +99,18 @@ class PostMedia<T extends Post> extends ConsumerWidget {
                     final request = ref
                         .watch(networkSettingsProvider(config))
                         .resolveMedia(videoUrl, headers: headers);
+                    // Wait for the history lookup, so a downloaded video
+                    // doesn't start streaming before its file is found.
+                    if (localFile case AsyncLoading()) {
+                      return const SizedBox.shrink();
+                    }
+                    final local = localFile?.value;
                     return BooruVideo(
                       heroTag: heroTag,
-                      url: request.url,
+                      url: switch (local) {
+                        final path? => Uri.file(path).toString(),
+                        null => request.url,
+                      },
                       aspectRatio:
                           videoAspectRatioBuilder?.call(post) ??
                           post.effectiveVideoAspectRatio,

@@ -40,6 +40,7 @@ abstract interface class DownloadedPostRepository {
 
   /// Newest first.
   Future<List<DownloadedPost>> getAll();
+  Future<DownloadedPost?> get(DownloadedPostKey key);
   Future<void> add(DownloadedPost post);
   Future<void> remove(DownloadedPostKey key);
 }
@@ -54,6 +55,9 @@ class InMemoryDownloadedPostRepository implements DownloadedPostRepository {
   Future<List<DownloadedPost>> getAll() async =>
       _posts.values.toList()
         ..sort((a, b) => b.downloadedAt.compareTo(a.downloadedAt));
+
+  @override
+  Future<DownloadedPost?> get(DownloadedPostKey key) async => _posts[key];
 
   @override
   Future<void> add(DownloadedPost post) async => _posts[post.key] = post;
