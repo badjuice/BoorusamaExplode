@@ -38,7 +38,7 @@ final downloadedFilePathProvider = FutureProvider.autoDispose
       return switch (path) {
         final p?
             when p.isNotEmpty &&
-                ref.read(appFileSystemProvider).fileExistsSync(p) =>
+                await ref.read(appFileSystemProvider).fileExists(p) =>
           p,
         _ => null,
       };
@@ -52,19 +52,24 @@ class DownloadHistoryNotifier extends AsyncNotifier<DownloadHistoryState> {
 
     // A post whose file was deleted, or saved as something that had to be
     // thrown away, is no longer downloaded and may be downloaded again.
-    late final fs = ref.read(appFileSystemProvider);
-    bool onDisk(DownloadedPost post) => switch (post.filePath) {
-      final path? when path.isNotEmpty => fs.fileExistsSync(path),
+    // Checked off the UI thread and in batches: a library of thousands of
+    // files on shared storage took seconds of blocking stat calls, long
+    // enough for Android to report the app as not responding.
+    final fs = ref.read(appFileSystemProvider);
+    Future<bool> onDisk(DownloadedPost post) async => switch (post.filePath) {
+      final path? when path.isNotEmpty => fs.fileExists(path),
       _ => true,
     };
+    final downloaded = <DownloadedPostKey>{};
+    for (var i = 0; i < posts.length; i += 64) {
+      final batch = posts.skip(i).take(64).toList();
+      final present = await Future.wait(batch.map(onDisk));
+      for (final (j, post) in batch.indexed) {
+        if (present[j]) downloaded.add(post.key);
+      }
+    }
 
-    return DownloadHistoryState(
-      downloaded: {
-        for (final post in posts)
-          if (onDisk(post)) post.key,
-      },
-      pending: const {},
-    );
+    return DownloadHistoryState(downloaded: downloaded, pending: const {});
   }
 
   Future<PostDownloadStatus> statusOf(DownloadedPostKey key) async =>
@@ -111,69 +116,59 @@ class DownloadHistoryNotifier extends AsyncNotifier<DownloadHistoryState> {
   }
 }
 
+typedef _ActiveDownload = ({double progress, Task task});
+
+/// Each post's queued or running download, worked out once per change of the
+/// download list. Grid tiles watch only their own entry, so one post's
+/// progress doesn't make every visible tile scan every task.
+final _activeDownloadsProvider =
+    Provider<Map<DownloadedPostKey, _ActiveDownload?>>((ref) {
+      final state = ref.watch(downloadTaskUpdatesProvider);
+      final byPost = <DownloadedPostKey, _ActiveDownload?>{};
+
+      for (final updates in state.tasks.values) {
+        for (final update in updates.reversed) {
+          final metadata = DownloaderMetadata.fromJsonString(
+            update.task.metaData,
+          );
+          final (siteUrl, postId) = (metadata.siteUrl, metadata.postId);
+          if (siteUrl == null || postId == null) continue;
+
+          // The newest update of a post decides, as before.
+          byPost.putIfAbsent(
+            (siteUrl: siteUrl, postId: postId),
+            () => switch (update) {
+              TaskProgressUpdate(:final progress)
+                  when progress >= 0 && progress < 1 =>
+                (progress: progress, task: update.task),
+              TaskStatusUpdate(
+                status: TaskStatus.enqueued ||
+                    TaskStatus.running ||
+                    TaskStatus.waitingToRetry,
+              ) =>
+                (progress: 0.0, task: update.task),
+              _ => null,
+            },
+          );
+        }
+      }
+
+      return byPost;
+    });
+
 /// Progress of a post's active download: null when nothing runs, 0 while it
 /// waits in the queue, and up to 1 as bytes arrive.
 final postDownloadProgressProvider = Provider.autoDispose
-    .family<double?, DownloadedPostKey>((ref, key) {
-      final state = ref.watch(downloadTaskUpdatesProvider);
-
-      for (final updates in state.tasks.values) {
-        for (final update in updates.reversed) {
-          final metadata = DownloaderMetadata.fromJsonString(
-            update.task.metaData,
-          );
-          if (metadata.postId != key.postId ||
-              metadata.siteUrl != key.siteUrl) {
-            continue;
-          }
-
-          return switch (update) {
-            TaskProgressUpdate(:final progress)
-                when progress >= 0 && progress < 1 =>
-              progress,
-            TaskStatusUpdate(
-              status: TaskStatus.enqueued ||
-                  TaskStatus.running ||
-                  TaskStatus.waitingToRetry,
-            ) =>
-              0,
-            _ => null,
-          };
-        }
-      }
-
-      return null;
-    });
+    .family<double?, DownloadedPostKey>(
+      (ref, key) => ref.watch(
+        _activeDownloadsProvider.select((m) => m[key]?.progress),
+      ),
+    );
 
 /// The post's download that is queued or running, if any.
 final postActiveDownloadProvider = Provider.autoDispose
-    .family<Task?, DownloadedPostKey>((ref, key) {
-      final state = ref.watch(downloadTaskUpdatesProvider);
-
-      for (final updates in state.tasks.values) {
-        for (final update in updates.reversed) {
-          final metadata = DownloaderMetadata.fromJsonString(
-            update.task.metaData,
-          );
-          if (metadata.postId != key.postId ||
-              metadata.siteUrl != key.siteUrl) {
-            continue;
-          }
-
-          return switch (update) {
-            TaskProgressUpdate(:final progress)
-                when progress >= 0 && progress < 1 =>
-              update.task,
-            TaskStatusUpdate(
-              status: TaskStatus.enqueued ||
-                  TaskStatus.running ||
-                  TaskStatus.waitingToRetry,
-            ) =>
-              update.task,
-            _ => null,
-          };
-        }
-      }
-
-      return null;
-    });
+    .family<Task?, DownloadedPostKey>(
+      (ref, key) => ref.watch(
+        _activeDownloadsProvider.select((m) => m[key]?.task),
+      ),
+    );

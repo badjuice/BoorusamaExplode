@@ -35,12 +35,23 @@ class DownloaderMetadata extends Equatable {
     );
   }
 
+  /// Parsed once per distinct string: a task keeps the same metadata for
+  /// life, and grids and the download manager ask for it on every update.
   factory DownloaderMetadata.fromJsonString(String jsonString) {
-    return tryDecodeJson(jsonString).fold(
+    if (_parsed[jsonString] case final cached?) return cached;
+
+    final parsed = tryDecodeJson(jsonString).fold(
       (l) => DownloaderMetadata.empty,
       (r) => DownloaderMetadata.fromJson(r),
     );
+    if (_parsed.length >= _kParsedCacheSize) {
+      _parsed.remove(_parsed.keys.first);
+    }
+    return _parsed[jsonString] = parsed;
   }
+
+  static const _kParsedCacheSize = 8192;
+  static final _parsed = <String, DownloaderMetadata>{};
 
   final String? thumbnailUrl;
   final int? fileSize;
