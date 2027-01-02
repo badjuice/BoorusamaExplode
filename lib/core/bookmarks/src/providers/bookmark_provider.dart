@@ -401,6 +401,46 @@ extension BookmarkCubitToastX on BookmarkNotifier {
     );
   }
 
+  Future<void> removeBookmarksOfPostsWithToast(
+    int booruId,
+    Iterable<Post> posts,
+  ) async {
+    final context = _navigationContext;
+
+    if (context == null || !context.mounted) {
+      return;
+    }
+
+    final ids = posts.map((p) => BookmarkUniqueId.fromPost(p, booruId)).toSet();
+    final bookmarks = (await (await bookmarkRepository).getAllBookmarksOrEmpty(
+      imageUrlResolver: (booruId) =>
+          ref.read(bookmarkUrlResolverProvider(booruId)),
+    )).where((b) => ids.contains(b.uniqueId)).toList();
+
+    if (!context.mounted) return;
+
+    if (bookmarks.isEmpty) {
+      Kurumi.showErrorToast(
+        context,
+        context.t.bookmark.none_selected_bookmarked,
+      );
+      return;
+    }
+
+    await removeBookmarks(
+      bookmarks,
+      onSuccess: () => Kurumi.showSuccessToast(
+        context,
+        context.t.bookmark.many_removed.replaceAll(
+          '{0}',
+          '${bookmarks.length}',
+        ),
+      ),
+      onError: () =>
+          Kurumi.showErrorToast(context, context.t.bookmark.failed_to_remove),
+    );
+  }
+
   Future<void> removeBookmarkWithToast(
     BookmarkUniqueId bookmarkId, {
     void Function()? onSuccess,

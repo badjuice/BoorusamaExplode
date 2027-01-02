@@ -89,6 +89,22 @@ class DefaultMultiSelectionActions<T extends Post> extends ConsumerWidget {
                     : null,
                 icon: const Icon(Symbols.bookmark_add),
               ),
+            if (bookmark)
+              MultiSelectButton(
+                name: context.t.post.action.unbookmark,
+                onPressed: selectedPosts.isNotEmpty
+                    ? () {
+                        unawaited(
+                          ref.bookmarks.removeBookmarksOfPostsWithToast(
+                            booruConfig.booruIdHint,
+                            selectedPosts,
+                          ),
+                        );
+                        controller.disable();
+                      }
+                    : null,
+                icon: const Icon(Symbols.bookmark_remove),
+              ),
             if (extraActions != null) ...extraActions!(selectedPosts),
           ],
         );
