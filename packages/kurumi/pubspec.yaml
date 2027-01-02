@@ -11,7 +11,6 @@ resolution: workspace
 dependencies:
   animated_list_plus: ^0.5.2
   anchor_ui: ^0.0.6
-  clock: ^1.1.1
   collection: ^1.17.0
   dynamic_color: ^2.1.0
   equatable: ^2.0.8

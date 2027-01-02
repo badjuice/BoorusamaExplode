@@ -582,27 +582,27 @@ void showDownloadStartToast(BuildContext context, {String? message}) {
       ).read(toastDurationProvider) ??
       const Duration(seconds: 2);
 
-  showToast(
-    infoToastBurst.label(
-      message ?? context.t.download.notification.started,
-      duration,
-    ),
-    dismissOtherToast: true,
-    position: ToastPosition.bottom,
-    margin: const EdgeInsets.symmetric(
-      horizontal: 20,
-      vertical: 60,
-    ),
-    textPadding: const EdgeInsets.symmetric(
-      horizontal: 8,
-      vertical: 4,
-    ),
-    duration: duration,
-    backgroundColor: colorScheme.surfaceContainerHigh,
-    textStyle: TextStyle(
-      color: colorScheme.onSurfaceVariant,
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
+  showInfoToastOnce(
+    message ?? context.t.download.notification.started,
+    (label) => showToast(
+      label,
+      dismissOtherToast: true,
+      position: ToastPosition.bottom,
+      margin: const EdgeInsets.symmetric(
+        horizontal: 20,
+        vertical: 60,
+      ),
+      textPadding: const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 4,
+      ),
+      duration: duration,
+      backgroundColor: colorScheme.surfaceContainerHigh,
+      textStyle: TextStyle(
+        color: colorScheme.onSurfaceVariant,
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+      ),
     ),
   );
 }

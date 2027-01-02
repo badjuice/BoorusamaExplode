@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oktoast/oktoast.dart';
 
@@ -6,24 +5,11 @@ import 'package:oktoast/oktoast.dart';
 /// screen. Only one toast shows at a time, so a burst reads as one toast with
 /// a count instead of a pile of toasts covering each other.
 class ToastBurst {
-  ToastBurst({DateTime Function()? now}) : _now = now ?? clock.now;
-
-  final DateTime Function() _now;
-  DateTime? _last;
-  DateTime? _until;
   String? _first;
   var _count = 0;
 
-  String label(String message, Duration visibleFor) {
-    final now = _now();
-    // A clock that went back (a restarted test clock) starts a new burst.
-    final inBurst = switch ((_last, _until)) {
-      (final last?, final until?) => !now.isBefore(last) && now.isBefore(until),
-      _ => false,
-    };
-    _last = now;
-    _until = now.add(visibleFor);
-    if (!inBurst) {
+  String label(String message, {required bool previousShowing}) {
+    if (!previousShowing) {
       _first = message;
       _count = 1;
       return message;
@@ -38,10 +24,42 @@ class ToastBurst {
   }
 }
 
-final infoToastBurst = ToastBurst();
+final _infoBurst = ToastBurst();
 final _errorBurst = ToastBurst();
+_ShownToast? _infoToast;
+_ShownToast? _errorToast;
 
-const _kDefaultInfoDuration = Duration(seconds: 2);
+/// A toast enters the overlay on the next frame, so until then it counts as
+/// on screen. After that, the overlay says whether it still is; it also stops
+/// being mounted when the whole overlay goes away.
+class _ShownToast {
+  _ShownToast(this.future) {
+    WidgetsBinding.instance.addPostFrameCallback((_) => _inserting = false);
+  }
+
+  final ToastFuture future;
+  var _inserting = true;
+
+  bool get showing => !future.dismissed && (_inserting || future.mounted);
+}
+
+bool _showing(_ShownToast? toast) => toast?.showing ?? false;
+
+/// While an error is on screen, info toasts are skipped so they can't
+/// replace it before it is read.
+bool isErrorToastShowing() => _showing(_errorToast);
+
+/// Shows an info toast in place of the one on screen, counting bursts.
+/// [display] receives the label to show and returns the toast it showed.
+void showInfoToastOnce(
+  String message,
+  ToastFuture Function(String label) display,
+) {
+  if (isErrorToastShowing()) return;
+  _infoToast = _ShownToast(
+    display(_infoBurst.label(message, previousShowing: _showing(_infoToast))),
+  );
+}
 
 void kurumiShowSuccessToast(
   BuildContext context,
@@ -49,39 +67,44 @@ void kurumiShowSuccessToast(
   Duration? duration,
   Color? backgroundColor,
   TextStyle? textStyle,
-}) => showToast(
-  infoToastBurst.label(message, duration ?? _kDefaultInfoDuration),
-  dismissOtherToast: true,
-  position: ToastPosition.bottom,
-  margin: const EdgeInsets.all(100),
-  textPadding: const EdgeInsets.all(8),
-  backgroundColor: backgroundColor,
-  textStyle: textStyle,
-  duration: duration,
+}) => showInfoToastOnce(
+  message,
+  (label) => showToast(
+    label,
+    dismissOtherToast: true,
+    position: ToastPosition.bottom,
+    margin: const EdgeInsets.all(100),
+    textPadding: const EdgeInsets.all(8),
+    backgroundColor: backgroundColor,
+    textStyle: textStyle,
+    duration: duration,
+  ),
 );
 
 void kurumiShowErrorToast(
   BuildContext context,
   String message, {
   Duration? duration,
-}) => showToast(
-  _errorBurst.label(message, duration ?? const Duration(seconds: 4)),
-  dismissOtherToast: true,
-  position: ToastPosition.bottom,
-  margin: const EdgeInsets.symmetric(
-    horizontal: 20,
-    vertical: 60,
-  ),
-  textPadding: const EdgeInsets.symmetric(
-    horizontal: 8,
-    vertical: 4,
-  ),
-  duration: duration ?? const Duration(seconds: 4),
-  backgroundColor: Theme.of(context).colorScheme.error,
-  textStyle: TextStyle(
-    color: Theme.of(context).colorScheme.onError,
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
+}) => _errorToast = _ShownToast(
+  showToast(
+    _errorBurst.label(message, previousShowing: isErrorToastShowing()),
+    dismissOtherToast: true,
+    position: ToastPosition.bottom,
+    margin: const EdgeInsets.symmetric(
+      horizontal: 20,
+      vertical: 60,
+    ),
+    textPadding: const EdgeInsets.symmetric(
+      horizontal: 8,
+      vertical: 4,
+    ),
+    duration: duration ?? const Duration(seconds: 4),
+    backgroundColor: Theme.of(context).colorScheme.error,
+    textStyle: TextStyle(
+      color: Theme.of(context).colorScheme.onError,
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+    ),
   ),
 );
 
