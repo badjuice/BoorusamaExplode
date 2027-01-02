@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/material.dart';
 
 // Project imports:
+import '../widgets/connection_test_button.dart';
 import '../widgets/enable_proxy_switch.dart';
 import '../widgets/http_protocol_option_tile.dart';
 import '../widgets/media_host_overrides_section.dart';
@@ -28,6 +29,7 @@ class BooruConfigNetworkView extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SizedBox(height: 12),
+          ConnectionTestButton(),
           HttpProtocolOptionTile(),
           SkipCertificateVerificationTile(),
           Divider(),

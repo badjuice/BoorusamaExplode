@@ -1297,6 +1297,15 @@
     },
     "network": {
       "title": "Network",
+      "connection_test": {
+        "action": "Test connection",
+        "testing": "Testing...",
+        "ok": "Connected in $ms ms, posts load",
+        "empty": "Connected in $ms ms, but the site listed no posts",
+        "http_error": "The site answered HTTP $code after $ms ms",
+        "failed": "Could not connect: $error",
+        "timeout": "No answer after $s seconds"
+      },
       "media_hosts": {
         "title": "Media host overrides",
         "description": "Replace media hosts for this profile. Only use hosts you trust, file paths and query parameters are sent to them.",
