@@ -260,6 +260,7 @@ class _VideoControlsContent<T extends Post> extends ConsumerWidget {
                         post.videoUrl,
                       ) ??
                   const [],
+              buffered: progress.buffered,
             ),
             onDragStart: () {
               controller.pauseVideo(post.id);
@@ -321,18 +322,25 @@ class VideoTimeText extends StatelessWidget {
   }
 }
 
-/// What the seek bar shows as loaded: only the pieces saved on the phone,
-/// which map to time by their share of the file. The player's own buffer is
-/// left out, since after a jump it reports parts that aren't saved yet.
+/// What the seek bar shows as loaded: the pieces saved on the phone, which
+/// map to time by their share of the file. The player's own buffer is only
+/// used when nothing is known about saved pieces, since after a jump it
+/// reports parts that aren't saved yet.
 List<DurationRange> loadedRanges({
   required Duration duration,
   required List<(double, double)> saved,
+  Duration buffered = Duration.zero,
 }) {
   if (duration <= Duration.zero) return const [];
-  return [
-    for (final (start, end) in saved)
-      DurationRange(duration * start, duration * end),
-  ];
+  return switch (saved) {
+    [] when buffered > Duration.zero => [
+      DurationRange(Duration.zero, buffered),
+    ],
+    _ => [
+      for (final (start, end) in saved)
+        DurationRange(duration * start, duration * end),
+    ],
+  };
 }
 
 const _kSkipSteps = [-30, -10, -5, 5, 10, 30];

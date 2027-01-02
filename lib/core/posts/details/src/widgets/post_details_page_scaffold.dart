@@ -539,14 +539,16 @@ class _PostDetailPageScaffoldState<T extends Post>
   }
 }
 
-class _MiniVideoProgress extends StatelessWidget {
+class _MiniVideoProgress extends ConsumerWidget {
   const _MiniVideoProgress({required this.controller});
 
   final PostDetailsController controller;
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Kurumi.themeOf(context).colorScheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(
+      imageViewerSettingsProvider.select((s) => s.seekBarColors),
+    );
 
     return IgnorePointer(
       child: ValueListenableBuilder(
@@ -566,13 +568,13 @@ class _MiniVideoProgress extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   widthFactor: fraction(progress.buffered),
                   child: ColoredBox(
-                    color: Colors.white.withValues(alpha: 0.35),
+                    color: colors.loaded.withValues(alpha: 0.85),
                   ),
                 ),
                 FractionallySizedBox(
                   alignment: Alignment.centerLeft,
                   widthFactor: fraction(progress.position),
-                  child: ColoredBox(color: colorScheme.primary),
+                  child: ColoredBox(color: colors.played),
                 ),
               ],
             ),

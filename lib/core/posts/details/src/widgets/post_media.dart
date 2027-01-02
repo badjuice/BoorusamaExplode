@@ -105,6 +105,13 @@ class PostMedia<T extends Post> extends ConsumerWidget {
                       return const SizedBox.shrink();
                     }
                     final local = localFile?.value;
+                    if (local != null) {
+                      ref
+                          .read(videoRangeProxyProvider)
+                          ?.markSaved(
+                            post.videoUrl,
+                          );
+                    }
                     return BooruVideo(
                       heroTag: heroTag,
                       url: switch (local) {
