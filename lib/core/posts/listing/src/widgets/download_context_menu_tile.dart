@@ -14,7 +14,8 @@ import '../../../post/types.dart';
 
 /// Download entry of a post's long-press menu. While the post downloads it
 /// reads "Downloading (NN%)", updated as bytes arrive, and tapping it asks
-/// whether to cancel; once saved it offers to download again.
+/// whether to cancel; once saved it reads "Already downloaded" and asks
+/// before downloading a second copy.
 class DownloadContextMenuTile extends ConsumerWidget {
   const DownloadContextMenuTile({
     required this.post,
@@ -50,8 +51,8 @@ class DownloadContextMenuTile extends ConsumerWidget {
       (null, PostDownloadStatus.downloaded) => KurumiContextMenuTile(
         icon: Symbols.download_done,
         iconColor: Colors.greenAccent,
-        title: strings.download_again,
-        onTap: onDownload,
+        title: strings.already_downloaded,
+        onTap: () => _confirmDownloadAgain(context),
       ),
       (null, PostDownloadStatus.none) => KurumiContextMenuTile(
         icon: Symbols.download,
@@ -59,5 +60,27 @@ class DownloadContextMenuTile extends ConsumerWidget {
         onTap: onDownload,
       ),
     };
+  }
+
+  Future<void> _confirmDownloadAgain(BuildContext context) async {
+    final strings = context.t.download;
+    final again = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.download_again_title),
+        content: Text(strings.download_again_body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.t.generic.action.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(strings.download_again),
+          ),
+        ],
+      ),
+    );
+    if (again ?? false) onDownload();
   }
 }
