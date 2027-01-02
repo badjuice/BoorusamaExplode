@@ -19,6 +19,7 @@ import '../../../listing/providers.dart';
 import '../../../listing/types.dart';
 import '../../../post/types.dart';
 import '../providers/note_overlay_provider.dart';
+import 'gif_seek_player.dart';
 
 typedef PostDetailsPlaceholderMediaBuilder<T extends Post> =
     GridThumbnailMedia Function(T post);
@@ -62,6 +63,7 @@ class PostDetailsImage<T extends Post> extends StatelessWidget {
                     mediaAspectRatioBuilder: mediaAspectRatioBuilder,
                     placeholderMediaBuilder: placeholderMediaBuilder,
                     imageCacheManager: imageCacheManager,
+                    seekableGif: true,
                   ),
                   ..._buildNotes(ref),
                 ],
@@ -76,6 +78,7 @@ class PostDetailsImage<T extends Post> extends StatelessWidget {
             mediaAspectRatioBuilder: mediaAspectRatioBuilder,
             placeholderMediaBuilder: placeholderMediaBuilder,
             imageCacheManager: imageCacheManager,
+            seekableGif: true,
           );
   }
 
@@ -120,6 +123,7 @@ class RawPostDetailsImage<T extends Post> extends ConsumerWidget {
     this.placeholderMediaBuilder,
     this.imageCacheManager,
     this.fit,
+    this.seekableGif = false,
   });
 
   final BooruConfigAuth config;
@@ -130,6 +134,9 @@ class RawPostDetailsImage<T extends Post> extends ConsumerWidget {
   final ImageCacheManager? imageCacheManager;
   final T post;
   final BoxFit? fit;
+
+  /// GIFs get play/pause and a seek bar.
+  final bool seekableGif;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -198,7 +205,7 @@ class RawPostDetailsImage<T extends Post> extends ConsumerWidget {
       retryOnError: true,
     );
     // A downloaded post is shown from the phone instead of the site.
-    final image = switch (localFile) {
+    final still = switch (localFile) {
       final path? => Image(
         image: ResizeImage.resizeIfNeeded(
           post.width >= post.height ? maxPixels : null,
@@ -211,6 +218,15 @@ class RawPostDetailsImage<T extends Post> extends ConsumerWidget {
       ),
       null => network,
     };
+    final image = seekableGif && post.isGif
+        ? GifSeekPlayer(
+            url: imageUrl,
+            localPath: localFile,
+            imageCacheManager: imageCacheManager,
+            fit: fit ?? BoxFit.contain,
+            child: still,
+          )
+        : still;
 
     return KurumiHero(
       tag: heroTag,

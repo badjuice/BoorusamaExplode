@@ -141,6 +141,8 @@
       "file_format": "File format",
       "duration": "Duration",
       "uploader": "Uploader",
+      "gif_play": "Play",
+      "gif_pause": "Pause",
       "uploader_post_count": "Uploader · $n posts",
       "approver": "Approver",
       "artist": "Artist",
