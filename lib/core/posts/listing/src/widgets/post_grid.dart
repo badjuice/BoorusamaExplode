@@ -267,13 +267,27 @@ class PostGridScrollToTopButton extends StatelessWidget {
                   controller.fetchMore();
                 }
               },
-              child: KurumiScrollToTop(
-                scrollController: autoScrollController,
-                child: KurumiScrollToTopButton(
-                  onPressed: () {
-                    autoScrollController.jumpTo(0);
-                  },
-                ),
+              // Scrolling up shows the top button, scrolling down the bottom
+              // one, so they share a spot.
+              child: Stack(
+                children: [
+                  KurumiScrollToTop(
+                    scrollController: autoScrollController,
+                    child: KurumiScrollToTopButton(
+                      onPressed: () {
+                        autoScrollController.jumpTo(0);
+                      },
+                    ),
+                  ),
+                  KurumiScrollToBottom(
+                    scrollController: autoScrollController,
+                    child: KurumiScrollToBottomButton(
+                      onPressed: () => autoScrollController.jumpTo(
+                        autoScrollController.position.maxScrollExtent,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           );

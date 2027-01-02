@@ -192,9 +192,14 @@ class _HideWhenDismissed extends StatelessWidget {
         scale: animation,
         child: AnimatedBuilder(
           animation: animation,
-          builder: (context, child) => ExcludeFocus(
-            excluding: animation.isDismissed,
-            child: child!,
+          // Hidden buttons stay in place, so they must not take taps meant
+          // for what shows through them.
+          builder: (context, child) => IgnorePointer(
+            ignoring: animation.isDismissed,
+            child: ExcludeFocus(
+              excluding: animation.isDismissed,
+              child: child!,
+            ),
           ),
           child: child,
         ),
