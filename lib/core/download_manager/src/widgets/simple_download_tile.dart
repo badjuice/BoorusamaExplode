@@ -15,7 +15,10 @@ import '../../../../foundation/url_launcher.dart';
 import '../../../downloads/background/types.dart';
 import '../../../downloads/configs/widgets.dart';
 import '../../../downloads/downloader/types.dart';
+import '../../../../foundation/clipboard.dart';
+import '../../../../foundation/filesystem.dart';
 import '../data/file_downloader_task_client.dart';
+import '../data/task_post_link.dart';
 import '../providers/task_update_ex.dart';
 import '../types/preparing_task.dart';
 
@@ -254,55 +257,97 @@ class _ModalOptions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final navigator = Navigator.of(context);
-    final path = ref.watch(_filePathProvider(task.task)).valueOrNull;
+    // The destination path exists before the download does; only a file on
+    // disk can be shared or opened.
+    final path = switch (ref.watch(_existingFileProvider(task.task))) {
+      AsyncData(:final value?) => value,
+      _ => null,
+    };
+    final postLink = taskPostLink(ref, task.task);
+    final t = context.t.download.item_options;
+
+    Widget option(IconData icon, String title, VoidCallback onTap) => ListTile(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      leading: Icon(icon),
+      title: Text(title),
+      onTap: () {
+        navigator.pop();
+        onTap();
+      },
+    );
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            const KurumiDragLine(),
-            const SizedBox(height: 8),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              title: Text(context.t.post.action.view_in_browser),
-              onTap: () {
-                launchExternalUrlString(
-                  task.task.url,
-                  launcher: launcher,
-                );
-                navigator.pop();
-              },
-            ),
-            if (path != null)
-              ListTile(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              const KurumiDragLine(),
+              const SizedBox(height: 8),
+              if (postLink != null) ...[
+                option(
+                  Symbols.article,
+                  t.open_post_page,
+                  () => launchExternalUrlString(postLink, launcher: launcher),
                 ),
-                title: Text(context.t.post.detail.share.file),
-                onTap: () {
-                  navigator.pop();
-
-                  SharePlus.instance.share(
+                option(
+                  Symbols.link,
+                  t.copy_post_link,
+                  () => AppClipboard.copyWithDefaultToast(context, postLink),
+                ),
+              ],
+              option(
+                Symbols.open_in_browser,
+                t.open_file_link,
+                () =>
+                    launchExternalUrlString(task.task.url, launcher: launcher),
+              ),
+              option(
+                Symbols.content_copy,
+                t.copy_file_link,
+                () => AppClipboard.copyWithDefaultToast(context, task.task.url),
+              ),
+              if (path != null)
+                option(
+                  Symbols.share,
+                  context.t.post.detail.share.file,
+                  () => SharePlus.instance.share(
                     ShareParams(
                       files: [XFile(path)],
                       subject: task.task.filename,
                     ),
-                  );
-                },
-              ),
-          ],
+                  ),
+                ),
+              if (task case TaskStatusUpdate(:final exception?))
+                option(
+                  Symbols.error,
+                  t.copy_error,
+                  () => AppClipboard.copyWithDefaultToast(
+                    context,
+                    [
+                      task.task.url,
+                      ?exception.getErrorDescription(),
+                      exception.description,
+                    ].join('\n'),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+final _existingFileProvider = FutureProvider.autoDispose.family<String?, Task>((
+  ref,
+  task,
+) async {
+  final path = await ref.watch(_filePathProvider(task).future);
+  return await ref.read(appFileSystemProvider).fileExists(path) ? path : null;
+});
 
 extension TaskCancelX on TaskUpdate {
   bool get isCanceled => switch (this) {

@@ -554,6 +554,8 @@
     },
     "privacy": {
       "privacy": "Privacy",
+      "open_links_in_app": "Open links inside the app",
+      "open_links_in_app_description": "Web links open in a browser tab over the app. When off, they open in your browser app.",
       "enable_incognito_keyboard": "Enable incognito keyboard",
       "enable_incognito_keyboard_notice": "Only affects Android.",
       "enable_biometric_lock": "Enable biometric lock",
@@ -893,6 +895,13 @@
   },
   "download": {
     "download": "Download",
+    "item_options": {
+      "open_post_page": "Open post page",
+      "copy_post_link": "Copy post link",
+      "open_file_link": "Open file link",
+      "copy_file_link": "Copy file link",
+      "copy_error": "Copy error details"
+    },
     "downloads": "Downloads",
     "retry_all": "Retry all",
     "export_tab_links": "Export links from this tab",

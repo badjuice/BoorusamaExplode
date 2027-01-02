@@ -37,6 +37,7 @@ import '../../types.dart';
 import '../l10n.dart';
 import '../data/file_downloader_task_client.dart';
 import '../data/link_import.dart';
+import '../data/task_post_link.dart';
 import '../data/task_link_export.dart';
 import '../providers/download_task_updates_notifier.dart';
 import '../providers/internal_providers.dart';
@@ -696,21 +697,9 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
     );
   }
 
-  void _openPostPage(TaskUpdate task, BooruConfig current) {
-    final meta = DownloaderMetadata.fromJsonString(task.task.metaData);
-    final config = switch (meta.siteUrl) {
-      final url? when url != current.url =>
-        ref.read(booruConfigProvider).firstWhereOrNull((c) => c.url == url),
-      _ => current,
-    };
-    final link = switch ((meta.postId, config)) {
-      (final id?, final c?) =>
-        ref.read(postLinkGeneratorProvider(c.auth)).getLink(PostIdOnly(id)),
-      _ => '',
-    };
-
+  void _openPostPage(TaskUpdate task) {
     launchExternalUrlString(
-      link.isNotEmpty ? link : task.task.url,
+      taskPostLink(ref, task.task) ?? task.task.url,
       launcher: ref.read(externalUrlLauncherProvider),
     );
   }
@@ -751,7 +740,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                 )) {
                   unawaited(_openCompleted(tasks, task));
                 } else {
-                  _openPostPage(task, config);
+                  _openPostPage(task);
                 }
               },
               onResume: () {
