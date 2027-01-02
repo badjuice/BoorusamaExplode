@@ -23,6 +23,10 @@
 - Fixed: Downloaded badges no longer sit under the zoom button
 - Fixed: Space below the last item of settings lists, and scrollbars keep a gap from the edge
 - Changed: Failing images retry three times instead of five
+- Added: The Downloaded page has a search box (post number, site or tag), type and site filters with counts, newest/oldest/largest/smallest sorting, date sections, a fast scrollbar, and a long-press menu to open the post page, copy its link or tags, share, remove from the list or delete the file
+- Added: Downloads keep the post's tags from this version on, so the Downloaded page can search them
+- Added: Back buttons show how many screens deep you are, and long-pressing back lists the trail by level
+- Changed: A GIF hidden for 15 seconds frees its decoded frames
 
 # 0.3.12 (2027-01-02)
 - Fixed: Opening a post you already downloaded plays or shows the file on the phone instead of downloading it again
