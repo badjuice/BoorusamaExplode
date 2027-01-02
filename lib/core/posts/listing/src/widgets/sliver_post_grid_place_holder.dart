@@ -6,6 +6,7 @@ import 'package:sliver_masonry_grid/sliver_masonry_grid.dart';
 
 // Project imports:
 import '../../../../images/utils.dart';
+import '../_internal/post_list_row.dart';
 import '../_internal/raw_post_grid.dart';
 import '../types/image_list_type.dart';
 
@@ -48,13 +49,14 @@ class SliverPostGridPlaceHolder extends ConsumerWidget {
 
           return switch (imageListType) {
             ImageListType.compactList ||
-            ImageListType.detailedList => SliverList.separated(
+            ImageListType.detailedList ||
+            ImageListType.minimalList => SliverList.separated(
               itemCount: perPage,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => SizedBox(
+                height: imageListType == ImageListType.minimalList ? 4 : 8,
+              ),
               itemBuilder: (context, index) {
-                final size = imageListType == ImageListType.detailedList
-                    ? 140.0
-                    : 84.0;
+                final size = postListRowHeight(imageListType);
 
                 return Row(
                   children: [
@@ -90,7 +92,9 @@ class SliverPostGridPlaceHolder extends ConsumerWidget {
             ),
             _ => SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                childAspectRatio: imageGridAspectRatio,
+                childAspectRatio: imageListType == ImageListType.squares
+                    ? 1
+                    : imageGridAspectRatio,
                 crossAxisCount: crossAxisCount,
                 mainAxisSpacing: imageGridSpacing,
                 crossAxisSpacing: imageGridSpacing,

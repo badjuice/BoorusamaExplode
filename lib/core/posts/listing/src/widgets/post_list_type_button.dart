@@ -76,6 +76,8 @@ class _PostListTypeSheet extends ConsumerWidget {
                 selected: type == current,
                 onTap: () => select(type),
               ),
+            const Divider(height: 16),
+            _ColumnsRow(enabled: !current.isList),
           ],
         ),
       ),
@@ -132,6 +134,58 @@ class _LayoutRow extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+const _kColumnChoices = [0, 2, 3, 4];
+
+/// Auto, 2, 3 or 4 columns for grid layouts. Lists have one column, so the
+/// row stays in place but greyed out while a list is picked.
+class _ColumnsRow extends ConsumerWidget {
+  const _ColumnsRow({required this.enabled});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = context.t.settings.image_list;
+    final current = ref.watch(
+      imageListingSettingsProvider.select((v) => v.gridColumns),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      child: Row(
+        children: [
+          const SizedBox.square(
+            dimension: 24,
+            child: Icon(Symbols.view_column, size: 24),
+          ),
+          const SizedBox(width: 16),
+          Expanded(child: Text(strings.columns)),
+          SegmentedButton<int>(
+            showSelectedIcon: false,
+            segments: [
+              for (final n in _kColumnChoices)
+                ButtonSegment(
+                  value: n,
+                  label: Text(n == 0 ? strings.columns_auto : '$n'),
+                ),
+            ],
+            selected: {current},
+            onSelectionChanged: enabled
+                ? (value) => ref
+                      .read(settingsNotifierProvider.notifier)
+                      .updateWith(
+                        (s) => s.copyWith(
+                          listing: s.listing.copyWith(gridColumns: value.first),
+                        ),
+                      )
+                : null,
+          ),
+        ],
       ),
     );
   }

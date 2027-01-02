@@ -940,6 +940,7 @@ class ImageListingSettings extends Equatable {
     required this.imageGridAspectRatio,
     required this.postsPerPage,
     required this.animatedPostsDefaultState,
+    this.gridColumns = 0,
   });
 
   ImageListingSettings.fromJson(Map<String, dynamic> json)
@@ -964,7 +965,11 @@ class ImageListingSettings extends Equatable {
       imageGridSpacing = json['imageGridSpacing'] ?? 4,
       animatedPostsDefaultState = AnimatedPostsDefaultState.parse(
         json['animatedPostsDefaultState'],
-      );
+      ),
+      gridColumns = switch (json['gridColumns']) {
+        final int n when n >= 0 && n <= 6 => n,
+        _ => 0,
+      };
 
   final GridSize gridSize;
   final ImageListType imageListType;
@@ -980,6 +985,9 @@ class ImageListingSettings extends Equatable {
   final double imageGridAspectRatio;
   final int postsPerPage;
   final AnimatedPostsDefaultState animatedPostsDefaultState;
+
+  /// Columns in grid layouts; 0 picks them from the grid size and width.
+  final int gridColumns;
 
   ImageListingSettings copyWith({
     GridSize? gridSize,
@@ -998,8 +1006,10 @@ class ImageListingSettings extends Equatable {
     double? imageGridAspectRatio,
     int? postsPerPage,
     AnimatedPostsDefaultState? animatedPostsDefaultState,
+    int? gridColumns,
   }) {
     return ImageListingSettings(
+      gridColumns: gridColumns ?? this.gridColumns,
       gridSize: gridSize ?? this.gridSize,
       imageListType: imageListType ?? this.imageListType,
       imageQuality: imageQuality ?? this.imageQuality,
@@ -1035,6 +1045,7 @@ class ImageListingSettings extends Equatable {
     'imageGridAspectRatio': imageGridAspectRatio,
     'postsPerPage': postsPerPage,
     'animatedPostsDefaultState': animatedPostsDefaultState.toData(),
+    'gridColumns': gridColumns,
   };
 
   @override
@@ -1053,5 +1064,6 @@ class ImageListingSettings extends Equatable {
     imageGridAspectRatio,
     postsPerPage,
     animatedPostsDefaultState,
+    gridColumns,
   ];
 }

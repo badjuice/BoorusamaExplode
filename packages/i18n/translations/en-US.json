@@ -410,10 +410,14 @@
     "image_list": {
       "image_list": "Image list",
       "classic": "Classic",
-      "standard": "Standard",
+      "standard": "Rectangles",
       "masonry": "Masonry",
       "compact_list": "Compact list",
       "detailed_list": "Detailed list",
+      "squares": "Squares",
+      "minimal_list": "Minimal list",
+      "columns": "Columns",
+      "columns_auto": "Auto",
       "layout": "Layout",
       "cards": "Cards",
       "lists": "Lists"

@@ -186,13 +186,30 @@ class SliverPostGrid<T extends Post> extends StatelessWidget {
           return data.isNotEmpty
               ? switch (imageListType) {
                   ImageListType.compactList ||
-                  ImageListType.detailedList => SliverList.separated(
+                  ImageListType.detailedList ||
+                  ImageListType.minimalList => SliverList.separated(
                     itemCount: data.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    separatorBuilder: (_, _) => SizedBox(
+                      height: imageListType == ImageListType.minimalList
+                          ? 4
+                          : 8,
+                    ),
                     itemBuilder: (context, index) => PostListRow(
                       post: data[index],
                       detailed: imageListType == ImageListType.detailedList,
+                      minimal: imageListType == ImageListType.minimalList,
                       thumbnail: itemBuilder(context, index),
+                    ),
+                  ),
+                  ImageListType.squares => SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      mainAxisSpacing: spacing ?? 4,
+                      crossAxisSpacing: spacing ?? 4,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      itemBuilder,
+                      childCount: data.length,
                     ),
                   ),
                   ImageListType.masonry => SliverMasonryGrid.count(

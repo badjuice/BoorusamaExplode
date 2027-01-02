@@ -9,6 +9,7 @@ import 'package:material_symbols_icons/symbols.dart';
 // Project imports:
 import '../../../post/types.dart';
 import '../../../rating/types.dart';
+import '../types/image_list_type.dart';
 
 class PostListRow extends StatefulWidget {
   const PostListRow({
@@ -16,11 +17,15 @@ class PostListRow extends StatefulWidget {
     required this.thumbnail,
     required this.detailed,
     super.key,
+    this.minimal = false,
   });
 
   final Post post;
   final Widget thumbnail;
   final bool detailed;
+
+  /// A short row: a small thumbnail with the number and tags on one line.
+  final bool minimal;
 
   @override
   State<PostListRow> createState() => _PostListRowState();
@@ -51,7 +56,13 @@ class _PostListRowState extends State<PostListRow> {
 
   @override
   Widget build(BuildContext context) {
-    final size = widget.detailed ? 140.0 : 84.0;
+    final size = postListRowHeight(
+      widget.minimal
+          ? ImageListType.minimalList
+          : widget.detailed
+          ? ImageListType.detailedList
+          : ImageListType.compactList,
+    );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -69,14 +80,54 @@ class _PostListRowState extends State<PostListRow> {
           Expanded(
             child: SizedBox(
               height: size,
-              child: _PostListMeta(
-                post: widget.post,
-                detailed: widget.detailed,
-              ),
+              child: widget.minimal
+                  ? _MinimalMeta(post: widget.post)
+                  : _PostListMeta(
+                      post: widget.post,
+                      detailed: widget.detailed,
+                    ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Thumbnail size, and so row height, of each list layout.
+double postListRowHeight(ImageListType type) => switch (type) {
+  ImageListType.detailedList => 140,
+  ImageListType.minimalList => 48,
+  _ => 84,
+};
+
+class _MinimalMeta extends StatelessWidget {
+  const _MinimalMeta({required this.post});
+
+  final Post post;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Kurumi.themeOf(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '#${post.id}',
+          style: theme.textTheme.labelLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        Text(
+          post.tags.join(' '),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        ),
+      ],
     );
   }
 }

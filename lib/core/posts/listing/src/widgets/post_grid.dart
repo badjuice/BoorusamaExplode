@@ -111,6 +111,9 @@ class _PostGridState<T extends Post> extends ConsumerState<PostGrid<T>> {
           gridSize: ref.watch(
             imageListingSettingsProvider.select((v) => v.gridSize),
           ),
+          columns: ref.watch(
+            imageListingSettingsProvider.select((v) => v.gridColumns),
+          ),
         ),
         sliverHeaders: [
           ...widget.sliverHeaders ?? [],

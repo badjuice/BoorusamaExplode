@@ -638,10 +638,13 @@ class _CustomScrollViewState extends State<_CustomScrollView> {
       behavior: const MaterialScrollBehavior(),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final crossAxisCount = calculateGridCount(
-            constraints.maxWidth,
-            options.gridSize ?? GridSize.normal,
-          );
+          final crossAxisCount = switch (options.columns) {
+            final n? when n > 0 => n,
+            _ => calculateGridCount(
+              constraints.maxWidth,
+              options.gridSize ?? GridSize.normal,
+            ),
+          };
 
           return PostGridConstraints(
             crossAxisCount: crossAxisCount,
@@ -725,16 +728,21 @@ class PostGridOptions extends Equatable {
     this.cacheExtent,
     this.hapticFeedbackLevel,
     this.gridSize,
+    this.columns,
   });
 
   final double? cacheExtent;
   final HapticFeedbackLevel? hapticFeedbackLevel;
   final GridSize? gridSize;
 
+  /// Fixed column count; null picks it from the grid size and width.
+  final int? columns;
+
   @override
   List<Object?> get props => [
     cacheExtent,
     hapticFeedbackLevel,
     gridSize,
+    columns,
   ];
 }
