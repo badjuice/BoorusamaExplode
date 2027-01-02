@@ -1,3 +1,29 @@
+# 0.3.13 (2027-01-02)
+- Fixed: The app stopped responding ("isn't responding" popups), even in the background, during large download batches. Every thumbnail rescanned all downloads on each progress update, and each queued or cancelled download started its own notification job
+- Changed: Opening the app with thousands of downloads no longer checks every file on the main thread
+- Added: The debug log records UI stalls over 2 seconds, and the site behind each HTTP error
+- Fixed: Posts without a thumbnail show a "No preview" tile instead of a black gap
+- Fixed: realbooru tags past the sidebar's first 60 show the count seen earlier for that tag
+- Fixed: Opening a post page shows the full post, so realbooru's uploader and details appear
+- Added: File size from the phone or, on tap, from the server when the site doesn't list it
+- Added: Download manager filters by site and profile
+- Added: Long-press on a download opens or copies the post link and the file link, copies the error, and shares the file only when it is on disk
+- Added: Tapping an unfinished download opens its post page
+- Added: Settings > Privacy chooses whether links open inside the app or in the browser app
+- Added: Back on the home screen asks before closing the app (Settings > Accessibility)
+- Changed: A large image cache asks once in a dialog, with Later and Don't show again, instead of a banner on every list. The note also shows in Settings > Data and storage
+- Added: Swiping and volume keys change posts while the info sheet is open
+- Added: Stats page with downloads, types, months, sites, download folders, data used per connection and tags, all from data on the phone
+- Added: Header shows loaded posts out of the site's total
+- Added: Optional result number on thumbnails
+- Added: Downloaded badge on artist, uploader and related post thumbnails
+- Added: Selected posts get an accent border, and selected posts can be unbookmarked together
+- Added: Favorite tags on the search screen can be sorted
+- Changed: The download quality arrow has its own tap target
+- Fixed: Downloaded badges no longer sit under the zoom button
+- Fixed: Space below the last item of settings lists, and scrollbars keep a gap from the edge
+- Changed: Failing images retry three times instead of five
+
 # 0.3.12 (2027-01-02)
 - Fixed: Opening a post you already downloaded plays or shows the file on the phone instead of downloading it again
 - Changed: Downloaded posts say "Already downloaded" and ask before saving a second copy
