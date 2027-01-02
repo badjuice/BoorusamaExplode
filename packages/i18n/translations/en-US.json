@@ -136,6 +136,7 @@
     "detail": {
       "file_details": "File details",
       "size": "Size",
+      "check_size": "Tap to check",
       "resolution": "Resolution",
       "rating": "Rating",
       "file_format": "File format",
@@ -209,6 +210,7 @@
     "action": {
       "share": "Share",
       "bookmark": "Bookmark",
+      "unbookmark": "Unbookmark",
       "favorite": "Favorite",
       "unfavorite": "Unfavorite",
       "upvote": "Upvote",
@@ -1412,6 +1414,8 @@
     "failed_to_add_many": "Failed to add bookmarks",
     "removed": "Bookmark removed",
     "failed_to_remove": "Failed to remove bookmark",
+    "many_removed": "{0} bookmarks removed",
+    "none_selected_bookmarked": "None of the selected posts are bookmarked",
     "shuffle_tooltip": "Shuffle bookmarks",
     "counter": {
       "one": "$n bookmark",

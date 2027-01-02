@@ -11,14 +11,15 @@ import '../../../../downloads/history/providers.dart';
 import '../../../../http/client/providers.dart';
 import '../../../post/types.dart';
 
-typedef PostFileSizeKey = ({BooruConfigAuth config, Post post});
+typedef PostFileSizeKey = ({BooruConfigAuth config, Post post, bool askServer});
 
 /// The size of a post's file when the site doesn't list it: read from the
-/// phone when the post was downloaded, otherwise asked from the server with a
-/// HEAD request, which sends no file data.
+/// phone when the post was downloaded. Only with askServer is the server
+/// asked, through a HEAD request that sends no file data, so opening posts
+/// costs no extra requests.
 final postFileSizeProvider = FutureProvider.autoDispose
     .family<int?, PostFileSizeKey>((ref, key) async {
-      final (:config, :post) = key;
+      final (:config, :post, :askServer) = key;
       if (post.fileSize > 0) return post.fileSize;
 
       final path = await ref.watch(
@@ -34,7 +35,7 @@ final postFileSizeProvider = FutureProvider.autoDispose
       }
 
       final url = post.originalImageUrl;
-      if (url.isEmpty) return null;
+      if (!askServer || url.isEmpty) return null;
       try {
         final response = await ref
             .read(defaultDioProvider(config))

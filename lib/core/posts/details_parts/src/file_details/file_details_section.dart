@@ -256,24 +256,62 @@ class FileDetailsInWell extends StatelessWidget {
 
 /// Always listed, so the rows below don't move when a size looked up from the
 /// phone or the server arrives.
-class _FileSizeTile extends ConsumerWidget {
+class _FileSizeTile extends ConsumerStatefulWidget {
   const _FileSizeTile({required this.post});
 
   final Post post;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_FileSizeTile> createState() => _FileSizeTileState();
+}
+
+class _FileSizeTileState extends ConsumerState<_FileSizeTile> {
+  var _askServer = false;
+
+  @override
+  void didUpdateWidget(_FileSizeTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.post.id != widget.post.id) _askServer = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final size = ref.watch(
-      postFileSizeProvider((config: ref.watchConfigAuth, post: post)),
+      postFileSizeProvider((
+        config: ref.watchConfigAuth,
+        post: widget.post,
+        askServer: _askServer,
+      )),
     );
 
-    return FileDetailTile(
-      title: context.t.post.detail.size,
-      valueLabel: switch (size) {
-        AsyncData(value: final bytes?) => Filesize.parse(bytes, round: 1),
-        AsyncData() || AsyncError() => '?',
-        _ => '…',
-      },
-    );
+    return switch (size) {
+      AsyncData(value: final bytes?) => FileDetailTile(
+        title: context.t.post.detail.size,
+        valueLabel: Filesize.parse(bytes, round: 1),
+      ),
+      AsyncData() || AsyncError() when !_askServer => FileDetailTile(
+        title: context.t.post.detail.size,
+        value: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _askServer = true),
+          child: Text(
+            context.t.post.detail.check_size,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+      AsyncData() || AsyncError() => FileDetailTile(
+        title: context.t.post.detail.size,
+        valueLabel: '?',
+      ),
+      _ => FileDetailTile(
+        title: context.t.post.detail.size,
+        valueLabel: '…',
+      ),
+    };
   }
 }
