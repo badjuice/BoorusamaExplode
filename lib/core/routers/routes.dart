@@ -25,6 +25,7 @@ import '../premiums/routes.dart';
 import '../router.dart';
 import '../search/search/routes.dart';
 import '../settings/routes.dart';
+import '../stats/routes.dart';
 import '../tags/favorites/routes.dart';
 
 ///
@@ -74,6 +75,7 @@ class Routes {
       downloadManagerRoutes,
       bulkDownloadsRoutes,
       favoriteTags(),
+      statsRoute(),
       originalImageRoutes,
       premiumRoutes(ref),
       donationRoutes(ref),

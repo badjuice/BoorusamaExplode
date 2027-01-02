@@ -24,6 +24,7 @@ import '../../../premiums/types.dart';
 import '../../../search/search/routes.dart';
 import '../../../settings/providers.dart';
 import '../../../settings/routes.dart';
+import '../../../stats/routes.dart';
 import '../../../tags/favorites/routes.dart';
 import '../../constants.dart';
 import '../types/custom_home.dart';
@@ -173,6 +174,11 @@ class SideBarMenu extends ConsumerWidget {
                           icon: const Icon(Symbols.photo_library),
                           title: Text(context.t.sideMenu.downloaded),
                           onTap: () => openDownloadedPage(context),
+                        ),
+                        SideMenuTile(
+                          icon: const Icon(Symbols.insights),
+                          title: Text(context.t.sideMenu.stats),
+                          onTap: () => goToStatsPage(ref),
                         ),
                         const Divider(
                           key: ValueKey('divider'),

@@ -21,6 +21,7 @@ import '../../download_manager/providers.dart';
 import '../../download_manager/types.dart';
 import '../../settings/providers.dart';
 import '../../settings/types.dart';
+import '../../stats/providers.dart';
 import '../downloader/providers.dart'
     show PendingLookup, pendingLookupsProvider;
 import '../downloader/types.dart' show DownloaderMetadata;
@@ -281,16 +282,18 @@ class _BackgroundDownloadRuntimeState
 
     switch (status) {
       case TaskStatus.complete:
+        final filePath = await task.filePath();
         await history.markDownloaded(
           DownloadedPost(
             siteUrl: siteUrl,
             postId: postId,
             downloadedAt: DateTime.now(),
-            filePath: await task.filePath(),
+            filePath: filePath,
             thumbnailUrl: metadata.thumbnailUrl,
             isVideo: metadata.isVideo,
           ),
         );
+        unawaited(ref.read(dataUsageProvider.notifier).recordFile(filePath));
       case TaskStatus.failed || TaskStatus.canceled || TaskStatus.notFound:
         await history.clearPending((siteUrl: siteUrl, postId: postId));
       case TaskStatus.enqueued ||
