@@ -292,6 +292,7 @@ class _BackgroundDownloadRuntimeState
             filePath: filePath,
             thumbnailUrl: metadata.thumbnailUrl,
             isVideo: metadata.isVideo,
+            tags: metadata.tags,
           ),
         );
         unawaited(ref.read(dataUsageProvider.notifier).recordFile(filePath));

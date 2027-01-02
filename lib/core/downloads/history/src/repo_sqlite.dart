@@ -25,6 +25,13 @@ class DownloadedPostRepositorySqlite implements DownloadedPostRepository {
         PRIMARY KEY (site_url, post_id)
       );
     ''');
+    final columns = {
+      for (final row in db.select('PRAGMA table_info($_kTable)'))
+        row['name'] as String?,
+    };
+    if (!columns.contains('tags')) {
+      db.execute('ALTER TABLE $_kTable ADD COLUMN tags TEXT');
+    }
   }
 
   @override
@@ -69,16 +76,24 @@ class DownloadedPostRepositorySqlite implements DownloadedPostRepository {
             filePath: row['file_path'] as String?,
             thumbnailUrl: row['thumbnail_url'] as String?,
             isVideo: row['is_video'] == 1,
+            tags: row['tags'] as String?,
           ),
     ];
   }
 
   @override
   Future<void> add(DownloadedPost post) async {
+    // A record rebuilt from the folder has no tags; keep the ones saved.
     db.execute(
-      'INSERT OR REPLACE INTO $_kTable '
-      '(site_url, post_id, file_path, thumbnail_url, is_video, downloaded_at) '
-      'VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO $_kTable '
+      '(site_url, post_id, file_path, thumbnail_url, is_video, downloaded_at, '
+      'tags) VALUES (?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(site_url, post_id) DO UPDATE SET '
+      'file_path = excluded.file_path, '
+      'thumbnail_url = excluded.thumbnail_url, '
+      'is_video = excluded.is_video, '
+      'downloaded_at = excluded.downloaded_at, '
+      'tags = COALESCE(excluded.tags, tags)',
       [
         post.siteUrl,
         post.postId,
@@ -86,6 +101,7 @@ class DownloadedPostRepositorySqlite implements DownloadedPostRepository {
         post.thumbnailUrl,
         if (post.isVideo) 1 else 0,
         post.downloadedAt.millisecondsSinceEpoch,
+        post.tags,
       ],
     );
   }

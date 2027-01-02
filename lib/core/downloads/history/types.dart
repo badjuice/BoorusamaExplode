@@ -13,6 +13,7 @@ class DownloadedPost extends Equatable {
     this.filePath,
     this.thumbnailUrl,
     this.isVideo = false,
+    this.tags,
   });
 
   final String siteUrl;
@@ -21,6 +22,9 @@ class DownloadedPost extends Equatable {
   final String? filePath;
   final String? thumbnailUrl;
   final bool isVideo;
+
+  /// Space separated; null for posts saved before tags were kept.
+  final String? tags;
 
   DownloadedPostKey get key => (siteUrl: siteUrl, postId: postId);
 
@@ -32,6 +36,7 @@ class DownloadedPost extends Equatable {
     filePath,
     thumbnailUrl,
     isVideo,
+    tags,
   ];
 }
 
