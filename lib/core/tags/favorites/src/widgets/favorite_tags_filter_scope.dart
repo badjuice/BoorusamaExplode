@@ -106,8 +106,27 @@ class _FavoriteTagsFilterScopeState
             (final DateTime ua, final DateTime ub) => ub.compareTo(ua),
             _ => 0,
           },
-          FavoriteTagsSortType.nameAZ => a.name.compareTo(b.name),
+          FavoriteTagsSortType.oldestAdded => a.createdAt.compareTo(
+            b.createdAt,
+          ),
           FavoriteTagsSortType.nameZA => b.name.compareTo(a.name),
+          FavoriteTagsSortType.shortestName => switch (a.name.length.compareTo(
+            b.name.length,
+          )) {
+            0 => a.name.compareTo(b.name),
+            final c => c,
+          },
+          FavoriteTagsSortType.longestName => switch (b.name.length.compareTo(
+            a.name.length,
+          )) {
+            0 => a.name.compareTo(b.name),
+            final c => c,
+          },
+          // Post count sorts are applied once counts load; name order holds
+          // the list steady until then.
+          FavoriteTagsSortType.nameAZ ||
+          FavoriteTagsSortType.mostPosts ||
+          FavoriteTagsSortType.fewestPosts => a.name.compareTo(b.name),
         },
       );
 

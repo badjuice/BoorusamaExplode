@@ -13,11 +13,15 @@ import '../../../../routers/utils.dart';
 import '../../../../search/search/routes.dart';
 import '../../../../search/search/widgets.dart';
 import '../../../../search/selected_tags/types.dart';
+import '../../../../configs/config/providers.dart';
+import '../../../tag/providers.dart';
+import '../providers/favorite_tag_counts.dart';
 import '../providers/favorite_tags_notifier.dart';
 import '../providers/local_providers.dart';
 import '../types/favorite_tag.dart';
 import '../types/favorite_tag_filter_type.dart';
 import '../types/favorite_tag_group_type.dart';
+import '../types/favorite_tag_ordering.dart';
 import '../types/favorite_tags_sort_type.dart';
 import '../widgets/favorite_tag_count.dart';
 import '../widgets/favorite_tag_label_chip.dart';
@@ -136,6 +140,9 @@ class FavoriteTagsPage extends ConsumerWidget {
                             tags: tags,
                             groupType: ref.watch(
                               selectedFavoriteTagGroupTypeProvider,
+                            ),
+                            sortType: ref.watch(
+                              selectedFavoriteTagsSortTypeProvider,
                             ),
                             selectedLabel: selectedLabel,
                           ),
@@ -380,6 +387,11 @@ class _SearchAndFilterControls extends StatelessWidget {
         FavoriteTagsSortType.recentlyUpdated => context.t.sort.recently_updated,
         FavoriteTagsSortType.nameAZ => context.t.sort.name_asc,
         FavoriteTagsSortType.nameZA => context.t.sort.name_desc,
+        FavoriteTagsSortType.oldestAdded => context.t.sort.oldest_added,
+        FavoriteTagsSortType.mostPosts => context.t.sort.most_posts,
+        FavoriteTagsSortType.fewestPosts => context.t.sort.fewest_posts,
+        FavoriteTagsSortType.shortestName => context.t.sort.shortest_name,
+        FavoriteTagsSortType.longestName => context.t.sort.longest_name,
       };
 
   String _typeLabel(FavoriteTagFilterType type, BuildContext context) =>
@@ -393,6 +405,8 @@ class _SearchAndFilterControls extends StatelessWidget {
       switch (type) {
         FavoriteTagGroupType.none => context.t.favorite_tags.filter.no_group,
         FavoriteTagGroupType.label => context.t.favorite_tags.filter.by_label,
+        FavoriteTagGroupType.category =>
+          context.t.favorite_tags.filter.by_category,
       };
 
   Future<void> _showLabelPicker(BuildContext context) async {
@@ -411,11 +425,13 @@ class _FavoriteTagsList extends ConsumerWidget {
   const _FavoriteTagsList({
     required this.tags,
     required this.groupType,
+    required this.sortType,
     required this.selectedLabel,
   });
 
   final List<FavoriteTag> tags;
   final FavoriteTagGroupType groupType;
+  final FavoriteTagsSortType sortType;
   final String selectedLabel;
 
   @override
@@ -423,6 +439,46 @@ class _FavoriteTagsList extends ConsumerWidget {
     final dividerColor = Kurumi.themeOf(
       context,
     ).colorScheme.outlineVariant.withValues(alpha: 0.4);
+    final config = ref.watchConfigAuth;
+    final needsInfo =
+        sortType.byPostCount || groupType == FavoriteTagGroupType.category;
+    final info = needsInfo
+        ? ref
+                  .watch(
+                    favoriteTagInfoProvider((
+                      config,
+                      this.tags.map((t) => t.name).join('\n'),
+                    )),
+                  )
+                  .value ??
+              const <String, FavoriteTagInfo>{}
+        : const <String, FavoriteTagInfo>{};
+    final tags = sortType.byPostCount
+        ? sortByPostCount(
+            this.tags,
+            info,
+            descending: sortType == FavoriteTagsSortType.mostPosts,
+          )
+        : this.tags;
+
+    if (groupType == FavoriteTagGroupType.category) {
+      final groups = groupByCategory(tags, info);
+      return ListView(
+        padding: const EdgeInsets.only(top: 4, bottom: 88),
+        children: [
+          for (final entry in groups.entries)
+            _FavoriteTagGroup(
+              label: entry.key,
+              emptyLabel: context.t.favorite_tags.unknown_type,
+              color: entry.key.isEmpty
+                  ? null
+                  : ref.watch(tagColorProvider((config, entry.key))),
+              tags: entry.value,
+              dividerColor: dividerColor,
+            ),
+        ],
+      );
+    }
 
     if (groupType == FavoriteTagGroupType.none) {
       return ListView.separated(
@@ -488,17 +544,23 @@ class _FavoriteTagGroup extends StatelessWidget {
     required this.label,
     required this.tags,
     required this.dividerColor,
+    this.emptyLabel,
+    this.color,
   });
 
   final String label;
   final List<FavoriteTag> tags;
   final Color dividerColor;
+  final String? emptyLabel;
+
+  /// Tag type colour, shown as a dot before the heading.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Kurumi.themeOf(context).colorScheme;
     final displayLabel = label.isEmpty
-        ? context.t.favorite_tags.unlabelled
+        ? emptyLabel ?? context.t.favorite_tags.unlabelled
         : label;
 
     return Padding(
@@ -510,6 +572,17 @@ class _FavoriteTagGroup extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Row(
               children: [
+                if (color case final c?) ...[
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: c,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 Expanded(
                   child: Text(
                     displayLabel.toUpperCase(),

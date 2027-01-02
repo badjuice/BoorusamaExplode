@@ -64,7 +64,12 @@
     "recently_updated": "Recently updated",
     "recently_created": "Recently created",
     "last_updated": "Last updated",
-    "count": "Count"
+    "count": "Count",
+    "oldest_added": "Oldest added",
+    "most_posts": "Most posts",
+    "fewest_posts": "Fewest posts",
+    "shortest_name": "Shortest name",
+    "longest_name": "Longest name"
   },
   "profile": {
     "favorites": "Favorites",
@@ -1072,6 +1077,7 @@
     "add_favorite": "Add favorite",
     "duplicate_error": "This favorite already exists",
     "search_hint": "Find saved tags",
+    "unknown_type": "Unknown type",
     "unlabelled": "Unlabelled",
     "copy_exact_value": "Copy exact value",
     "deleted": "Favorite deleted",
@@ -1085,6 +1091,7 @@
       "any_label": "Any label",
       "no_group": "No group",
       "by_label": "By label",
+      "by_category": "By tag type",
       "label_picker_title": "Filter by label"
     },
     "labels": {
