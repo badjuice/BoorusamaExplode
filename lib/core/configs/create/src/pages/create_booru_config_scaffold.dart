@@ -104,6 +104,7 @@ class CreateBooruConfigScaffold extends ConsumerWidget {
             const BooruConfigPopScope(),
             const SizedBox(height: 8),
             const BooruConfigNameField(),
+            const ProfileIconUrlField(),
             Expanded(
               child: _TabControllerProvider(
                 initialIndex: _findInitialIndexFromQuery(
