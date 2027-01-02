@@ -1,3 +1,32 @@
+# 0.3.12 (2027-01-02)
+- Fixed: Opening a post you already downloaded plays or shows the file on the phone instead of downloading it again
+- Changed: Downloaded posts say "Already downloaded" and ask before saving a second copy
+- Changed: Link imports skip posts that are already downloaded or already in the download manager
+- Added: "Clear failed only" and "Clear canceled only" in the download manager menu
+- Added: A queue that holds downloads but starts none for a while is restarted
+- Changed: The download manager list shows up sooner after launch, and progress updates no longer re-sort every tab
+- Changed: The download manager tabs fit the screen. The open tab shows its name, the others show their icon and count
+- Added: The Downloaded viewer shows file details and a link to the original post, and has skip, speed and mute controls and double-tap zoom
+- Fixed: The video seek bar shows the loaded part in the chosen colour in every viewer
+- Added: GIFs get play/pause and a seek bar
+- Added: Coloured badges mark videos, GIFs and still images on thumbnails
+- Added: Square grid and minimal list layouts, and a fixed 2, 3 or 4 column choice
+- Fixed: Masonry tiles keep the thumbnail's shape when the site doesn't list a size
+- Added: A go-to-bottom button appears while scrolling down, in the spot the go-to-top button uses while scrolling up
+- Added: A caution tape under the last result says when there are no more pages
+- Fixed: realbooru's result count is estimated in posts instead of pages
+- Added: The uploader shows as a short badge row under the post toolbar on realbooru and other Gelbooru 0.2 sites, with their post count and a tag menu
+- Changed: Comment scores show in a coloured pill with an upvote arrow on Gelbooru 0.2 sites
+- Added: Favorite tags show their post count (Settings > Search turns it off), can be grouped by tag type and sorted by post count, name length or age
+- Added: Favorite tags belong to the profile they were saved from. Tags saved before this update show in every profile. "Verify tags" removes tags that find no posts
+- Added: Saved searches can be sorted by name, use, date or length
+- Added: Dracula, Spiderman, Plumber, Tron, Black & Yellow and Radicalism palettes, with labelled preset cards
+- Added: "See full changelog" in the What's New popup
+- Fixed: Site and profile icons are kept in app storage, so clearing the image cache or Android freeing space no longer makes them download again
+- Changed: The profile icon is set under the profile name when creating or editing a profile
+- Added: "Test connection" on a profile's Network tab fetches one post with the settings on screen and shows the time or the error
+- Changed: Only one toast shows at a time. Repeats show a count, like "Download started (×5)", and an error stays on screen instead of being replaced by a status toast
+
 # 0.3.11 (2026-12-28)
 - Added: A pause button in the download manager's top bar pauses every download at once. Running downloads stop and keep what they've saved, and queued ones wait instead of starting. The same button resumes them all, and the pause is kept after the app restarts
 - Added: If posts are still waiting for their file link when you pause, the app asks whether to stop those lookups too ("Stop both") or let them continue so their downloads join the paused queue ("Downloads only")
