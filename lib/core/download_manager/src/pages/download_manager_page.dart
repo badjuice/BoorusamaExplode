@@ -21,7 +21,6 @@ import '../../../configs/config/providers.dart';
 import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
 import '../../../posts/post/providers.dart';
-import '../../../posts/post/types.dart' show PostIdOnly;
 import '../../../../foundation/filesystem.dart';
 import '../../../../foundation/platform.dart';
 import '../../../../foundation/url_launcher.dart';
