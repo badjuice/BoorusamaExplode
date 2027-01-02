@@ -13,6 +13,7 @@ import '../../details/routes.dart';
 import '../../details/types.dart';
 import '../../details/widgets.dart';
 import '../../listing/types.dart';
+import '../../listing/widgets.dart';
 import '../../post/tags.dart';
 import '../../post/types.dart';
 import '../../post/widgets.dart';
@@ -144,6 +145,9 @@ class SliverPreviewPostGrid<T extends Post> extends ConsumerWidget {
     return ImageGridItem(
       isGif: post.isGif,
       isAI: post.isAI,
+      trailingBadge: PostDownloadedBadge(
+        downloadKey: (siteUrl: auth.url, postId: post.id),
+      ),
       onTap: () => goToPostDetailsPageFromPosts(
         ref: ref,
         posts: posts,

@@ -19,6 +19,7 @@ import '../../../post/types.dart';
 import '../../../post/widgets.dart';
 import '../types/image_list_type.dart';
 import '../types/thumbnail_index_style.dart';
+import 'post_downloaded_badge.dart';
 
 class BlockOverlayItem {
   const BlockOverlayItem({
@@ -103,7 +104,7 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
         children: [
           ImageGridItem(
             leadingIcons: leadingIcons,
-            trailingBadge: _DownloadedBadge(
+            trailingBadge: PostDownloadedBadge(
               downloadKey: (siteUrl: auth.url, postId: post.id),
             ),
             borderRadius: BorderRadius.circular(imageBorderRadius),
@@ -173,45 +174,6 @@ class SliverPostGridImageGridItem<T extends Post> extends ConsumerWidget {
         ],
       ),
     );
-  }
-}
-
-class _DownloadedBadge extends ConsumerWidget {
-  const _DownloadedBadge({required this.downloadKey});
-
-  final DownloadedPostKey downloadKey;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(postDownloadProgressProvider(downloadKey))
-        case final progress?) {
-      final colors = Kurumi.semanticColorsOf(context);
-
-      return Container(
-        width: 24,
-        height: 24,
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: colors.overlayDim,
-          borderRadius: const BorderRadius.all(Radius.circular(4)),
-        ),
-        child: CircularProgressIndicator(
-          value: progress > 0 ? progress : null,
-          strokeWidth: 2,
-          color: colors.onOverlayDim,
-        ),
-      );
-    }
-
-    return switch (ref.watch(postDownloadStatusProvider(downloadKey))) {
-      PostDownloadStatus.downloaded => const ImageOverlayIcon(
-        icon: Symbols.offline_pin,
-      ),
-      PostDownloadStatus.pending => const ImageOverlayIcon(
-        icon: Symbols.downloading,
-      ),
-      PostDownloadStatus.none => const SizedBox.shrink(),
-    };
   }
 }
 
