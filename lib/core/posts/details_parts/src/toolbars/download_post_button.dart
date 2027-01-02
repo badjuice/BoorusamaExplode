@@ -92,20 +92,35 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
       child: KurumiTooltip(
         message: context.t.download.download,
         child: !widget.small
-            ? IconButton(
-                splashRadius: 16,
-                onPressed: () {
-                  _onTap(notifier, key);
-                },
-                onLongPress: () {
-                  _controller.show();
-                },
-                icon: _buildIcon(
-                  sources,
-                  iconColor,
-                  status,
-                  progress,
-                ),
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      _onTap(notifier, key);
+                    },
+                    onLongPress: () {
+                      _controller.show();
+                    },
+                    icon: _buildIcon(
+                      sources,
+                      iconColor,
+                      status,
+                      progress,
+                      paintArrow: false,
+                    ),
+                  ),
+                  if (sources case final s? when s.isNotEmpty)
+                    InkResponse(
+                      radius: 20,
+                      onTap: _controller.show,
+                      child: const SizedBox(
+                        width: 28,
+                        height: 48,
+                        child: Icon(Symbols.arrow_drop_down),
+                      ),
+                    ),
+                ],
               )
             : Material(
                 color: Colors.transparent,
@@ -141,8 +156,9 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
     List<DownloadSource>? sources,
     Color iconColor,
     PostDownloadStatus status,
-    double? progress,
-  ) => switch ((sources, status)) {
+    double? progress, {
+    bool paintArrow = true,
+  }) => switch ((sources, status)) {
     _ when progress != null => _ProgressIcon(
       progress: progress > 0 ? progress : null,
       color: iconColor,
@@ -155,7 +171,7 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
       progress: null,
       color: iconColor,
     ),
-    (final s?, _) when s.isNotEmpty => CustomPaint(
+    (final s?, _) when s.isNotEmpty && paintArrow => CustomPaint(
       size: const Size(24, 24),
       painter: DownloadWithDropdownIconPainter(
         color: iconColor,
