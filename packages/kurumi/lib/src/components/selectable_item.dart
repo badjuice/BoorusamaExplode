@@ -15,6 +15,7 @@ class KurumiSelectableItem extends StatefulWidget {
     required this.isSelected,
     super.key,
     this.indicatorSize,
+    this.borderRadius = BorderRadius.zero,
   });
 
   final Widget item;
@@ -22,6 +23,9 @@ class KurumiSelectableItem extends StatefulWidget {
   final bool isInSelectionMode;
   final bool isSelected;
   final double? indicatorSize;
+
+  /// Corners of the selection border, to match the item it frames.
+  final BorderRadius borderRadius;
 
   @override
   State<KurumiSelectableItem> createState() => _KurumiSelectableItemState();
@@ -117,6 +121,28 @@ class _KurumiSelectableItemState extends State<KurumiSelectableItem>
       children: [
         widget.item,
         if (isInSelectionMode) ...[
+          // A border that grows in with the checkmark, so selected items stand
+          // out while scrolling past them.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _selectionAnimation,
+                builder: (context, _) => switch (_selectionAnimation.value) {
+                  0.0 => const SizedBox.shrink(),
+                  final t => DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colorScheme.primary.withValues(alpha: 0.12 * t),
+                      borderRadius: widget.borderRadius,
+                      border: Border.all(
+                        color: colorScheme.primary,
+                        width: 3 * t,
+                      ),
+                    ),
+                  ),
+                },
+              ),
+            ),
+          ),
           Positioned.fill(
             child: KurumiShadowGradientOverlay(
               alignment: Alignment.topCenter,

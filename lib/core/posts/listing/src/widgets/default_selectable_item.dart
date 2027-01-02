@@ -1,4 +1,5 @@
 // Package imports:
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:selection_mode/selection_mode.dart';
@@ -6,9 +7,10 @@ import 'package:selection_mode/selection_mode.dart';
 // Project imports:
 import '../../../../configs/config/types.dart';
 import '../../../post/types.dart';
+import '../../../../settings/providers.dart';
 import '../routes/route_utils.dart';
 
-class DefaultSelectableItem<T extends Post> extends StatelessWidget {
+class DefaultSelectableItem<T extends Post> extends ConsumerWidget {
   const DefaultSelectableItem({
     required this.index,
     required this.post,
@@ -25,7 +27,11 @@ class DefaultSelectableItem<T extends Post> extends StatelessWidget {
   final BooruConfigAuth config;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final radius = ref.watch(
+      imageListingSettingsProvider.select((v) => v.imageBorderRadius),
+    );
+
     return SelectableBuilder(
       key: ValueKey(post.id),
       index: index,
@@ -33,6 +39,7 @@ class DefaultSelectableItem<T extends Post> extends StatelessWidget {
         return KurumiSelectableItem(
           item: item,
           indicatorSize: indicatorSize,
+          borderRadius: BorderRadius.circular(radius),
           isInSelectionMode: SelectionMode.of(context).isActive,
           isSelected: isSelected,
           onPreview: () => goToImagePreviewPage(
