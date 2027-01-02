@@ -11,6 +11,7 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../errors/types.dart';
 import '../../../../posts/post/providers.dart';
+import '../../../../posts/post/types.dart';
 import '../../../config/data.dart';
 import '../../../config/types.dart';
 import '../../../create/providers.dart';
@@ -154,9 +155,12 @@ class ConnectionTestButton extends ConsumerWidget {
 
   void _run(WidgetRef ref) {
     final id = ref.read(editBooruConfigIdProvider);
-    final config =
-        ref.read(editBooruConfigProvider(id)).toBooruConfig(id: id.id) ??
-        ref.read(initialBooruConfigProvider);
+    final config = switch (ref
+        .read(editBooruConfigProvider(id))
+        .toBooruConfig(id: id.id)) {
+      final edited? => edited,
+      null => ref.read(initialBooruConfigProvider),
+    };
     unawaited(ref.read(connectionTestProvider.notifier).run(config));
   }
 }
