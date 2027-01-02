@@ -128,12 +128,6 @@ class ImageGridItem extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailingBadge case final badge?)
-              Positioned(
-                top: 3,
-                right: 3,
-                child: IgnorePointer(child: badge),
-              ),
           ],
         ),
       ),
@@ -174,6 +168,9 @@ class ImageGridItem extends StatelessWidget {
                 size: 16,
                 color: MediaTypeColors.image,
               ),
+            // With the media badges rather than in a corner of its own, where
+            // the selection zoom button and quick actions would cover it.
+            ?trailingBadge,
             if (isTranslated ?? false)
               const ImageOverlayIcon(icon: Symbols.g_translate),
             if (hasComments ?? false)
