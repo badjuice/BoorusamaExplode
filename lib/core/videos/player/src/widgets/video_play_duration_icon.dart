@@ -9,10 +9,14 @@ class VideoPlayDurationIcon extends StatelessWidget {
     required this.duration,
     required this.hasSound,
     super.key,
+    this.color,
   });
 
   final double duration;
   final bool? hasSound;
+
+  /// Background that marks the badge as a video; the text turns white on it.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -22,8 +26,8 @@ class VideoPlayDurationIcon extends StatelessWidget {
       ),
     );
     final colors = Kurumi.semanticColorsOf(context);
-    final background = colors.overlayDim;
-    final foreground = colors.onOverlayDim;
+    final background = color ?? colors.overlayDim;
+    final foreground = color != null ? Colors.white : colors.onOverlayDim;
 
     return Semantics(
       label: durationLabel,

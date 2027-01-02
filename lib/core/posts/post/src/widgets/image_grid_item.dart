@@ -38,6 +38,7 @@ class ImageGridItem extends StatelessWidget {
     this.scoreWidget,
     this.isAI = false,
     this.isGif = false,
+    this.showImageBadge = false,
     this.quickActionButton,
     this.borderRadius,
     this.leadingIcons,
@@ -59,6 +60,9 @@ class ImageGridItem extends StatelessWidget {
   final Widget? scoreWidget;
   final bool isAI;
   final bool isGif;
+
+  /// Marks still images too, so every thumbnail shows its media type.
+  final bool showImageBadge;
   final Widget? quickActionButton;
   final BorderRadius? borderRadius;
   final List<Widget>? leadingIcons;
@@ -147,20 +151,29 @@ class ImageGridItem extends StatelessWidget {
           children: [
             ...?leadingIcons,
             if (isGif)
-              const ImageOverlayIcon(
+              ImageOverlayIcon(
                 icon: Symbols.gif,
                 size: 24,
+                color: MediaTypeColors.gif,
               )
             else if (isAnimated ?? false)
               if (duration == null || duration < 0)
-                const ImageOverlayIcon(
-                  icon: Symbols.play_circle,
+                ImageOverlayIcon(
+                  icon: Symbols.play_arrow,
+                  color: MediaTypeColors.video,
                 )
               else
                 VideoPlayDurationIcon(
                   duration: duration,
                   hasSound: hasSound,
-                ),
+                  color: MediaTypeColors.video,
+                )
+            else if (showImageBadge)
+              ImageOverlayIcon(
+                icon: Symbols.image,
+                size: 16,
+                color: MediaTypeColors.image,
+              ),
             if (isTranslated ?? false)
               const ImageOverlayIcon(icon: Symbols.g_translate),
             if (hasComments ?? false)
