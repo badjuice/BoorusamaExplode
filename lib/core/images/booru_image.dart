@@ -310,6 +310,9 @@ class BooruRawImage extends StatelessWidget {
 }
 
 const _fetchStrategy = FetchStrategyBuilder(
+  // A struggling site answering 5xx gets each image at most three times, not
+  // five, so a screen of thumbnails doesn't pile on requests.
+  maxAttempts: 3,
   initialPauseBetweenRetries: Duration(milliseconds: 500),
   // Nothing we can do about it, just ignore the error to avoid spamming the logs
   silent: true,
