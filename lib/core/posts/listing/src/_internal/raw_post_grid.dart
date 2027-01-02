@@ -20,6 +20,7 @@ import 'package:sliver_tools/sliver_tools.dart';
 // Project imports:
 import '../../../../../foundation/display.dart';
 import '../../../../../foundation/keyboard.dart';
+import '../../../../cache/providers.dart';
 import '../../../../haptics/types.dart';
 import '../../../../settings/providers.dart';
 import '../../../../widgets/animated_footer.dart';
@@ -283,7 +284,7 @@ class _RawPostGridState<T extends Post> extends State<RawPostGrid<T>>
                         trueChild: const SliverSizedBox.shrink(),
                         falseChild: const SliverToBoxAdapter(
                           child: TooMuchCachedImagesWarningBanner(
-                            threshold: _kImageCacheThreshold,
+                            threshold: kLargeImageCacheSize,
                           ),
                         ),
                       ),
@@ -724,7 +725,6 @@ class _SliverBottomGridPadding extends StatelessWidget {
 }
 
 // 1GB threshold
-const _kImageCacheThreshold = 1000 * 1024 * 1024;
 
 class PostGridOptions extends Equatable {
   const PostGridOptions({

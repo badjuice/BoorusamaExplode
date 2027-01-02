@@ -261,16 +261,28 @@ class _DataAndStoragePageState extends ConsumerState<DataAndStoragePage> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
       title: Text(context.t.settings.data_and_storage.image_only_cache),
       subtitle: imageCacheAsync.when(
-        data: (imageCacheSize) => Text(
-          context.t.settings.performance.cache_size_info
-              .replaceAll(
-                '{0}',
-                Filesize.parse(imageCacheSize.size),
-              )
-              .replaceAll(
-                '{1}',
-                imageCacheSize.fileCount.toString(),
+        data: (imageCacheSize) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              context.t.settings.performance.cache_size_info
+                  .replaceAll(
+                    '{0}',
+                    Filesize.parse(imageCacheSize.size),
+                  )
+                  .replaceAll(
+                    '{1}',
+                    imageCacheSize.fileCount.toString(),
+                  ),
+            ),
+            if (imageCacheSize.size > kLargeImageCacheSize)
+              Text(
+                context.t.cache.image.reminder.settings_note,
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
+          ],
         ),
         loading: () => Text(context.t.settings.data_and_storage.loading),
         error: (_, _) =>

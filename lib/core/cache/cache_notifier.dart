@@ -16,6 +16,9 @@ final appCacheSizeProvider = FutureProvider.autoDispose<DirectorySizeInfo>((
   return getCacheSize(fs).catchError((_) => DirectorySizeInfo.zero);
 });
 
+/// Image cache size above which the app offers to clear it.
+const kLargeImageCacheSize = 1000 * 1024 * 1024;
+
 final imageCacheSizeProvider = FutureProvider.autoDispose<DirectorySizeInfo>((
   ref,
 ) {

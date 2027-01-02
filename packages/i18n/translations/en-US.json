@@ -1765,6 +1765,10 @@
     "image": {
       "reminder": {
         "description": "The app has stored <b>$size</b> worth of images. Would you like to clear it to free up some space?",
+        "title": "Large image cache",
+        "prompt": "The app has stored $size of images. Clear them to free up the space? Images load again from the site when you view them.",
+        "later": "Later",
+        "settings_note": "Over 1 GB. Clearing frees the space; images load again from the site when you view them.",
         "cleared": "Cache cleared",
         "failed": "Failed to clear cache"
       }
