@@ -307,6 +307,21 @@ class _BackgroundDownloadRuntimeState
   }
 
   UiStallWatch? _uiStallWatch;
+  ProviderSubscription<Object?>? _backfillSub;
+
+  /// Link lookups come first; rebuilding tags keeps the app up otherwise.
+  void _updateKeepAlive() {
+    final lookups = ref.read(pendingLookupsProvider).length;
+    final backfill = ref.read(tagBackfillProvider);
+    unawaited(switch ((lookups, backfill.active)) {
+      (> 0, _) || (_, false) => _keepAlive.update(lookups),
+      _ => _keepAlive.update(
+        backfill.left,
+        title: 'Rebuilding tags of downloads',
+        unit: 'posts left',
+      ),
+    });
+  }
 
   @override
   void initState() {
@@ -348,13 +363,20 @@ class _BackgroundDownloadRuntimeState
 
     _keepAliveSub = ref.listenManual(
       pendingLookupsProvider,
-      (_, next) => unawaited(_keepAlive.update(next.length)),
+      (_, _) => _updateKeepAlive(),
+    );
+    _backfillSub = ref.listenManual(
+      tagBackfillProvider.select((s) => (s.active, s.left)),
+      (_, _) => _updateKeepAlive(),
     );
     unawaited(_restoreHistory().then((_) => _rebuildFromFolder()));
     // After the app was killed, posts still waiting for a file link are gone
     // from the queue; look them up again once the first frame is up.
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(_resumePendingLookups()),
+      (_) {
+        unawaited(_resumePendingLookups());
+        ref.read(tagBackfillProvider.notifier).resumeIfWanted();
+      },
     );
     _reconcileTimer = Timer.periodic(
       const Duration(seconds: 15),
@@ -648,6 +670,7 @@ class _BackgroundDownloadRuntimeState
     _stallTimer?.cancel();
     _uiStallWatch?.stop();
     _keepAliveSub?.close();
+    _backfillSub?.close();
     unawaited(_keepAlive.update(0));
     _attempts.clear();
     _logger.info(

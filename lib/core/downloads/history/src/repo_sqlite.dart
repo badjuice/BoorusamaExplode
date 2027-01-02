@@ -107,6 +107,14 @@ class DownloadedPostRepositorySqlite implements DownloadedPostRepository {
   }
 
   @override
+  Future<void> setTags(DownloadedPostKey key, String tags) async {
+    db.execute(
+      'UPDATE $_kTable SET tags = ? WHERE site_url = ? AND post_id = ?',
+      [tags, key.siteUrl, key.postId],
+    );
+  }
+
+  @override
   Future<void> remove(DownloadedPostKey key) async {
     db.execute(
       'DELETE FROM $_kTable WHERE site_url = ? AND post_id = ?',

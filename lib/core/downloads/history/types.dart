@@ -48,6 +48,10 @@ abstract interface class DownloadedPostRepository {
   Future<DownloadedPost?> get(DownloadedPostKey key);
   Future<void> add(DownloadedPost post);
   Future<void> remove(DownloadedPostKey key);
+
+  /// Sets a saved post's tags; an empty string marks it as looked up with
+  /// nothing found.
+  Future<void> setTags(DownloadedPostKey key, String tags);
 }
 
 class InMemoryDownloadedPostRepository implements DownloadedPostRepository {
@@ -69,6 +73,21 @@ class InMemoryDownloadedPostRepository implements DownloadedPostRepository {
 
   @override
   Future<void> remove(DownloadedPostKey key) async => _posts.remove(key);
+
+  @override
+  Future<void> setTags(DownloadedPostKey key, String tags) async {
+    if (_posts[key] case final p?) {
+      _posts[key] = DownloadedPost(
+        siteUrl: p.siteUrl,
+        postId: p.postId,
+        downloadedAt: p.downloadedAt,
+        filePath: p.filePath,
+        thumbnailUrl: p.thumbnailUrl,
+        isVideo: p.isVideo,
+        tags: tags,
+      );
+    }
+  }
 }
 
 class DownloadHistoryState extends Equatable {

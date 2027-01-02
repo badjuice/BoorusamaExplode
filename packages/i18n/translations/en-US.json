@@ -1007,7 +1007,19 @@
       "delete_file_title": "Delete this file?",
       "delete_file_body": "The file is deleted from the phone and the post leaves this list.",
       "delete_failed": "Couldn't delete the file",
-      "tags_note": "Tags are kept for downloads from this version on, so older ones are found by number or site only."
+      "tags_note": "Tags are kept for downloads from this version on. Older ones are found by number or site until their tags are rebuilt (tag button above).",
+      "backfill": {
+        "title": "Rebuild tags",
+        "description": "Older downloads were saved without their tags. Bookmarked posts get theirs from the bookmark; the rest are asked from their site one post at a time, one request every 4 seconds, on Wi-Fi only. It keeps going with the app in the background (a notification shows), and picks up again after a restart. About $hours h for what is left.",
+        "left": "$n posts without tags",
+        "running": "Rebuilding: $n left",
+        "waiting_wifi": "Waiting for Wi-Fi",
+        "paused": "Paused: $n left",
+        "done": "All downloads have their tags",
+        "counts": "$filled filled · $gone gone from their site · $failed failed",
+        "start": "Start",
+        "pause": "Pause"
+      }
     },
     "sort_newest_first": "Newest first",
     "sort_oldest_first": "Oldest first",

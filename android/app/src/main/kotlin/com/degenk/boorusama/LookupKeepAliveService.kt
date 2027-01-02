@@ -24,7 +24,9 @@ class LookupKeepAliveService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val count = intent?.getIntExtra(EXTRA_COUNT, 0) ?: 0
-        val notification = buildNotification(count)
+        val title = intent?.getStringExtra(EXTRA_TITLE) ?: "Getting file links"
+        val unit = intent?.getStringExtra(EXTRA_UNIT)
+        val notification = buildNotification(count, title, unit)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 NOTIFICATION_ID,
@@ -37,7 +39,7 @@ class LookupKeepAliveService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun buildNotification(count: Int): Notification {
+    private fun buildNotification(count: Int, title: String, unit: String?): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
@@ -59,9 +61,13 @@ class LookupKeepAliveService : Service() {
         }
         return builder
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle("Getting file links")
+            .setContentTitle(title)
             .setContentText(
-                if (count == 1) "1 post waiting" else "$count posts waiting",
+                when {
+                    unit != null -> "$count $unit"
+                    count == 1 -> "1 post waiting"
+                    else -> "$count posts waiting"
+                },
             )
             .setOngoing(true)
             .setContentIntent(open)
@@ -72,6 +78,8 @@ class LookupKeepAliveService : Service() {
         private const val CHANNEL_ID = "lookup_keep_alive"
         private const val NOTIFICATION_ID = 7341
         const val EXTRA_COUNT = "count"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_UNIT = "unit"
     }
 }
 
@@ -90,6 +98,12 @@ class LookupKeepAliveChannel(
                         LookupKeepAliveService.EXTRA_COUNT,
                         call.argument<Int>("count") ?: 0,
                     )
+                    call.argument<String>("title")?.let {
+                        intent.putExtra(LookupKeepAliveService.EXTRA_TITLE, it)
+                    }
+                    call.argument<String>("unit")?.let {
+                        intent.putExtra(LookupKeepAliveService.EXTRA_UNIT, it)
+                    }
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             context.startForegroundService(intent)

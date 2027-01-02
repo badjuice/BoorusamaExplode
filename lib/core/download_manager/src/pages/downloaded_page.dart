@@ -28,14 +28,18 @@ import '../../../posts/post/widgets.dart' show MediaTypeColors;
 import '../../../settings/providers.dart';
 import '../../../stats/types.dart' show MediaKind;
 import '../data/task_post_link.dart';
+import '../providers/tag_backfill.dart';
 import '../types/downloaded_query.dart';
 import 'downloaded_file_viewer.dart';
 
 /// Every post the app has saved, newest first, across all sites.
 final downloadedPostsProvider =
     FutureProvider.autoDispose<List<DownloadedPost>>((ref) async {
-      // Refresh whenever something is downloaded or forgotten.
-      ref.watch(downloadHistoryProvider);
+      // Refresh whenever something is downloaded or forgotten, and as
+      // rebuilt tags are saved.
+      ref
+        ..watch(downloadHistoryProvider)
+        ..watch(tagBackfillProvider.select((s) => s.saved));
       final repo = await ref.watch(downloadedPostRepoProvider.future);
       return repo.getAll();
     });
@@ -156,6 +160,7 @@ class _DownloadedPageState extends ConsumerState<DownloadedPage> {
               setState(() => _searching = !_searching);
             },
           ),
+          const _TagBackfillButton(),
           PopupMenuButton<DownloadedSort>(
             tooltip: strings.sort,
             icon: const Icon(Symbols.sort),
@@ -812,4 +817,114 @@ class _NoPreview extends StatelessWidget {
     aspectRatio: 1,
     child: Center(child: Icon(Symbols.image_not_supported)),
   );
+}
+
+class _TagBackfillButton extends ConsumerWidget {
+  const _TagBackfillButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(tagBackfillProvider);
+    final strings = context.t.download.gallery.backfill;
+
+    return IconButton(
+      tooltip: strings.title,
+      onPressed: () => Kurumi.showModalBottomSheet(
+        context: context,
+        builder: (_) => const _TagBackfillSheet(),
+      ),
+      // The ring sits around the icon, so the bar doesn't move.
+      icon: Stack(
+        alignment: Alignment.center,
+        children: [
+          const Icon(Symbols.sell),
+          if (state.active)
+            const SizedBox(
+              width: 30,
+              height: 30,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TagBackfillSheet extends ConsumerWidget {
+  const _TagBackfillSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(tagBackfillProvider);
+    final notifier = ref.watch(tagBackfillProvider.notifier);
+    final strings = context.t.download.gallery.backfill;
+    final theme = Kurumi.themeOf(context);
+    final untagged = switch (ref.watch(downloadedItemsProvider)) {
+      AsyncData(:final value) => value.where((i) => i.post.tags == null).length,
+      _ => null,
+    };
+    final left = state.phase == TagBackfillPhase.idle ? untagged : state.left;
+    final hours = switch (left) {
+      final n? => (n * kTagBackfillSpacing.inSeconds / 3600).toStringAsFixed(1),
+      null => '…',
+    };
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Center(child: KurumiDragLine()),
+            const SizedBox(height: 12),
+            Text(strings.title, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text(strings.description(hours: hours)),
+            const SizedBox(height: 12),
+            Text(
+              switch (state.phase) {
+                TagBackfillPhase.idle => strings.left(
+                  n: _numbers.format(left ?? 0),
+                ),
+                TagBackfillPhase.running => strings.running(
+                  n: _numbers.format(state.left),
+                ),
+                TagBackfillPhase.waitingForWifi => strings.waiting_wifi,
+                TagBackfillPhase.paused => strings.paused(
+                  n: _numbers.format(state.left),
+                ),
+                TagBackfillPhase.done => strings.done,
+              },
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              strings.counts(
+                filled: _numbers.format(state.filled),
+                gone: _numbers.format(state.notFound),
+                failed: _numbers.format(state.failed),
+              ),
+              style: TextStyle(color: theme.colorScheme.hintColor),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: state.active
+                  ? OutlinedButton.icon(
+                      icon: const Icon(Symbols.pause),
+                      label: Text(strings.pause),
+                      onPressed: notifier.pause,
+                    )
+                  : FilledButton.icon(
+                      icon: const Icon(Symbols.play_arrow),
+                      label: Text(strings.start),
+                      onPressed: (left ?? 0) == 0 ? null : notifier.start,
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
