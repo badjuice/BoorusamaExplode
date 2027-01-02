@@ -38,6 +38,30 @@ final preDefinedColorSettings = [
     'cyberpunk',
     nickname: 'Cyberpunk',
   ),
+  ColorSettings.fromPredefinedScheme(
+    'dracula',
+    nickname: 'Dracula',
+  ),
+  ColorSettings.fromPredefinedScheme(
+    'spiderman',
+    nickname: 'Spiderman',
+  ),
+  ColorSettings.fromPredefinedScheme(
+    'plumber',
+    nickname: 'Plumber',
+  ),
+  ColorSettings.fromPredefinedScheme(
+    'tron',
+    nickname: 'Tron',
+  ),
+  ColorSettings.fromPredefinedScheme(
+    'black_yellow',
+    nickname: 'Black & Yellow',
+  ),
+  ColorSettings.fromPredefinedScheme(
+    'radicalism',
+    nickname: 'Radicalism',
+  ),
 ].nonNulls.toList();
 
 final basicColorSettings = [
@@ -51,7 +75,7 @@ final basicColorSettings = [
   ),
   ColorSettings.fromBasicScheme(
     'boorusama_black',
-    nickname: 'Midnight',
+    nickname: 'AMOLED black',
   ),
   ColorSettings.fromBasicScheme(
     'boorusama_system',
@@ -100,6 +124,12 @@ ColorScheme? getSchemeFromPredefined(String? name) {
     'coral_pink' => KurumiPresetColorSchemes.coralPink,
     'hacker' => KurumiPresetColorSchemes.hacker,
     'cyberpunk' => KurumiPresetColorSchemes.cyberpunk,
+    'dracula' => KurumiPresetColorSchemes.dracula,
+    'spiderman' => KurumiPresetColorSchemes.spiderman,
+    'plumber' => KurumiPresetColorSchemes.plumber,
+    'tron' => KurumiPresetColorSchemes.tron,
+    'black_yellow' => KurumiPresetColorSchemes.blackYellow,
+    'radicalism' => KurumiPresetColorSchemes.radicalism,
     _ => null,
   };
 }

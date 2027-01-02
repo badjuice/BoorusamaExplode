@@ -170,4 +170,177 @@ abstract final class KurumiPresetColorSchemes {
     surface: _cyberpunkSurface,
     onSurface: _cyberpunkOnSurface,
   );
+
+  static ColorScheme _palette({
+    required Brightness brightness,
+    required Color primary,
+    required Color onPrimary,
+    required Color secondary,
+    required Color onSecondary,
+    required Color tertiary,
+    required Color surface,
+    required List<Color> containers,
+    required Color onSurface,
+    required Color onSurfaceVariant,
+    required Color outline,
+    required Color error,
+  }) => ColorScheme(
+    brightness: brightness,
+    primary: primary,
+    onPrimary: onPrimary,
+    primaryContainer: containers[3],
+    onPrimaryContainer: primary,
+    secondary: secondary,
+    onSecondary: onSecondary,
+    secondaryContainer: containers[2],
+    onSecondaryContainer: onSurface,
+    tertiary: tertiary,
+    onTertiary: onPrimary,
+    tertiaryContainer: containers[3],
+    onTertiaryContainer: tertiary,
+    error: error,
+    onError: brightness == Brightness.dark
+        ? KurumiColorTokens.onErrorDark
+        : Colors.white,
+    surface: surface,
+    onSurface: onSurface,
+    onSurfaceVariant: onSurfaceVariant,
+    surfaceContainerLowest: containers[0],
+    surfaceContainerLow: containers[1],
+    surfaceContainer: containers[2],
+    surfaceContainerHigh: containers[3],
+    surfaceContainerHighest: containers[4],
+    outline: outline,
+    outlineVariant: outline.withValues(alpha: 0.6),
+  );
+
+  static final dracula = _palette(
+    brightness: Brightness.dark,
+    primary: const Color(0xffbd93f9),
+    onPrimary: const Color(0xff282a36),
+    secondary: const Color(0xffff79c6),
+    onSecondary: const Color(0xff282a36),
+    tertiary: const Color(0xff50fa7b),
+    surface: const Color(0xff282a36),
+    containers: const [
+      Color(0xff1e1f29),
+      Color(0xff21222c),
+      Color(0xff2d2f3d),
+      Color(0xff343746),
+      Color(0xff44475a),
+    ],
+    onSurface: const Color(0xfff8f8f2),
+    onSurfaceVariant: const Color(0xffbfc3d9),
+    outline: const Color(0xff6272a4),
+    error: const Color(0xffff5555),
+  );
+
+  /// Red and blue, like the suit.
+  static final spiderman = _palette(
+    brightness: Brightness.dark,
+    primary: const Color(0xffe23036),
+    onPrimary: Colors.white,
+    secondary: const Color(0xff2f6fd6),
+    onSecondary: Colors.white,
+    tertiary: const Color(0xffc9d6ef),
+    surface: const Color(0xff0c1530),
+    containers: const [
+      Color(0xff08102a),
+      Color(0xff0f1a39),
+      Color(0xff142046),
+      Color(0xff1a2854),
+      Color(0xff223262),
+    ],
+    onSurface: const Color(0xfff2f4fa),
+    onSurfaceVariant: const Color(0xffb6c0da),
+    outline: const Color(0xff8a2a35),
+    error: const Color(0xffff6b6b),
+  );
+
+  /// Red cap, blue overalls and yellow buttons on a bright sky.
+  static final plumber = _palette(
+    brightness: Brightness.light,
+    primary: const Color(0xffd7261e),
+    onPrimary: Colors.white,
+    secondary: const Color(0xff0570c2),
+    onSecondary: Colors.white,
+    tertiary: const Color(0xff2e9a3e),
+    surface: const Color(0xfffff8e6),
+    containers: const [
+      Color(0xffffffff),
+      Color(0xfffff3d1),
+      Color(0xffffedbd),
+      Color(0xfffde4a3),
+      Color(0xfffbd870),
+    ],
+    onSurface: const Color(0xff2b1b12),
+    onSurfaceVariant: const Color(0xff5c4634),
+    outline: const Color(0xffc79a2a),
+    error: const Color(0xffb3261e),
+  );
+
+  /// Glowing cyan lines with orange accents on black.
+  static final tron = _palette(
+    brightness: Brightness.dark,
+    primary: const Color(0xff6fe3ff),
+    onPrimary: Colors.black,
+    secondary: const Color(0xffff9a1f),
+    onSecondary: Colors.black,
+    tertiary: const Color(0xffb8f6ff),
+    surface: const Color(0xff000000),
+    containers: const [
+      Color(0xff000000),
+      Color(0xff03080c),
+      Color(0xff061118),
+      Color(0xff0a1a24),
+      Color(0xff0e2430),
+    ],
+    onSurface: const Color(0xffdffaff),
+    onSurfaceVariant: const Color(0xff8fc6d4),
+    outline: const Color(0xff13708a),
+    error: const Color(0xffff5a36),
+  );
+
+  static final blackYellow = _palette(
+    brightness: Brightness.dark,
+    primary: const Color(0xffffd400),
+    onPrimary: Colors.black,
+    secondary: const Color(0xffffe766),
+    onSecondary: Colors.black,
+    tertiary: const Color(0xfffff3b0),
+    surface: const Color(0xff0a0a0a),
+    containers: const [
+      Color(0xff000000),
+      Color(0xff111111),
+      Color(0xff171717),
+      Color(0xff1f1f1f),
+      Color(0xff292929),
+    ],
+    onSurface: const Color(0xfff5f5f0),
+    onSurfaceVariant: const Color(0xffc9c6b3),
+    outline: const Color(0xff7a6a00),
+    error: const Color(0xffff5449),
+  );
+
+  /// Royal purple and gold.
+  static final radicalism = _palette(
+    brightness: Brightness.dark,
+    primary: const Color(0xffe0b73d),
+    onPrimary: const Color(0xff24103f),
+    secondary: const Color(0xffa070e8),
+    onSecondary: Colors.white,
+    tertiary: const Color(0xfff3d78a),
+    surface: const Color(0xff1a0b2e),
+    containers: const [
+      Color(0xff13071f),
+      Color(0xff200e38),
+      Color(0xff271244),
+      Color(0xff301753),
+      Color(0xff3b1e64),
+    ],
+    onSurface: const Color(0xfff6efff),
+    onSurfaceVariant: const Color(0xffcdbbe8),
+    outline: const Color(0xff8a6a2a),
+    error: const Color(0xffff6b6b),
+  );
 }

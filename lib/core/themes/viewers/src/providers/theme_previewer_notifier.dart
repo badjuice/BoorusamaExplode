@@ -39,7 +39,7 @@ class ThemePreviewerNotifier extends AutoDisposeNotifier<ThemePreviewerState> {
         settingsColors ??
         ColorSettings.fromBasicScheme(
           'boorusama_black',
-          nickname: 'Midnight',
+          nickname: 'AMOLED black',
         );
 
     final colorScheme =
