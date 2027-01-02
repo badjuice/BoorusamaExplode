@@ -88,6 +88,7 @@ class Settings extends Equatable {
     required this.searchBarScrollBehavior,
     required this.pinResultsBar,
     required this.downloadsPaused,
+    this.openLinksInApp = false,
     required this.lookupsPaused,
     required this.disabledBlacklistTags,
     required this.confirmBulkDownloadFolder,
@@ -162,6 +163,10 @@ class Settings extends Equatable {
         _ => true,
       },
       downloadsPaused = switch (json['downloadsPaused']) {
+        final bool value => value,
+        _ => false,
+      },
+      openLinksInApp = switch (json['openLinksInApp']) {
         final bool value => value,
         _ => false,
       },
@@ -406,6 +411,10 @@ class Settings extends Equatable {
   /// downloads don't start until this is cleared.
   final bool downloadsPaused;
 
+  /// Whether web links open in a browser tab inside the app instead of the
+  /// default browser app.
+  final bool openLinksInApp;
+
   /// Whether looking up file links for bulk downloads and link imports was
   /// paused along with the downloads.
   final bool lookupsPaused;
@@ -476,6 +485,7 @@ class Settings extends Equatable {
     SearchBarScrollBehavior? searchBarScrollBehavior,
     bool? pinResultsBar,
     bool? downloadsPaused,
+    bool? openLinksInApp,
     bool? lookupsPaused,
     Set<String>? disabledBlacklistTags,
     bool? confirmBulkDownloadFolder,
@@ -548,6 +558,7 @@ class Settings extends Equatable {
         searchBarScrollBehavior ?? this.searchBarScrollBehavior,
     pinResultsBar: pinResultsBar ?? this.pinResultsBar,
     downloadsPaused: downloadsPaused ?? this.downloadsPaused,
+    openLinksInApp: openLinksInApp ?? this.openLinksInApp,
     lookupsPaused: lookupsPaused ?? this.lookupsPaused,
     disabledBlacklistTags: disabledBlacklistTags ?? this.disabledBlacklistTags,
     confirmBulkDownloadFolder:
@@ -611,6 +622,7 @@ class Settings extends Equatable {
       'searchBarScrollBehavior': searchBarScrollBehavior.toData(),
       'pinResultsBar': pinResultsBar,
       'downloadsPaused': downloadsPaused,
+      'openLinksInApp': openLinksInApp,
       'lookupsPaused': lookupsPaused,
       'disabledBlacklistTags': disabledBlacklistTags.toList(),
       'confirmBulkDownloadFolder': confirmBulkDownloadFolder,
@@ -670,6 +682,7 @@ class Settings extends Equatable {
     searchBarScrollBehavior,
     pinResultsBar,
     downloadsPaused,
+    openLinksInApp,
     lookupsPaused,
     disabledBlacklistTags,
     confirmBulkDownloadFolder,

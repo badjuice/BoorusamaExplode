@@ -18,6 +18,7 @@ final class PluginExternalUrlLauncher implements ExternalUrlLauncher {
         plugin.LaunchMode.externalApplication,
       ExternalLaunchMode.platformDefault => plugin.LaunchMode.platformDefault,
       ExternalLaunchMode.inAppWebView => plugin.LaunchMode.inAppWebView,
+      ExternalLaunchMode.inAppBrowser => plugin.LaunchMode.inAppBrowserView,
     },
   );
 }

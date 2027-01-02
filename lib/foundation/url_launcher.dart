@@ -5,6 +5,30 @@ enum ExternalLaunchMode {
   externalApplication,
   platformDefault,
   inAppWebView,
+  inAppBrowser,
+}
+
+/// Sends web links that would leave the app to an in-app browser tab when
+/// [inApp] is set. Other links and explicit modes pass through unchanged.
+final class PreferredUrlLauncher implements ExternalUrlLauncher {
+  const PreferredUrlLauncher(this._base, {required this.inApp});
+
+  final ExternalUrlLauncher _base;
+  final bool inApp;
+
+  @override
+  Future<bool> launch(
+    Uri url, {
+    ExternalLaunchMode mode = ExternalLaunchMode.externalApplication,
+  }) => _base.launch(
+    url,
+    mode: switch (mode) {
+      ExternalLaunchMode.externalApplication
+          when inApp && (url.scheme == 'http' || url.scheme == 'https') =>
+        ExternalLaunchMode.inAppBrowser,
+      _ => mode,
+    },
+  );
 }
 
 abstract interface class ExternalUrlLauncher {

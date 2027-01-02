@@ -95,8 +95,11 @@ List<Override> buildBoorusamaOverrides(
     ),
     cookieJarFactoryProvider.overrideWithValue(dependencies.cookieJarFactory),
     appFilePickerProvider.overrideWithValue(dependencies.appFilePicker),
-    externalUrlLauncherProvider.overrideWithValue(
-      dependencies.externalUrlLauncher,
+    externalUrlLauncherProvider.overrideWith(
+      (ref) => PreferredUrlLauncher(
+        dependencies.externalUrlLauncher,
+        inApp: ref.watch(settingsProvider.select((s) => s.openLinksInApp)),
+      ),
     ),
     connectivityServiceProvider.overrideWithValue(
       dependencies.connectivityService,

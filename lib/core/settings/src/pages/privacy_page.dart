@@ -36,6 +36,16 @@ class PrivacyPage extends ConsumerWidget {
           ).openDestination('app_lock'),
         ),
         KurumiSwitchListTile(
+          title: Text(context.t.settings.privacy.open_links_in_app),
+          subtitle: Text(
+            context.t.settings.privacy.open_links_in_app_description,
+          ),
+          value: settings.openLinksInApp,
+          onChanged: (value) => notifier.updateWith(
+            (settings) => settings.copyWith(openLinksInApp: value),
+          ),
+        ),
+        KurumiSwitchListTile(
           title: Text(appLock.hide_app_preview),
           subtitle: Text(appLock.hide_app_preview_description),
           value: settings.hideAppPreviewWhenBackgrounded,
