@@ -18,6 +18,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.Builder
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
@@ -379,6 +380,12 @@ class NotificationReceiver : BroadcastReceiver() {
  * Singleton service to manage notifications
  */
 @Suppress("ConstPropertyName")
+data class PendingNotificationUpdate(
+    val taskJson: String,
+    val notificationConfigJson: String?,
+    val taskStatusOrdinal: Int?
+)
+
 object NotificationService {
     private val expectedFileSizes =
         java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -470,18 +477,23 @@ object NotificationService {
         notificationConfigJson: String?,
         taskStatusOrdinal: Int?
     ) {
-        // create dummy TaskWorker
-        val requestBuilder = OneTimeWorkRequestBuilder<UpdateNotificationWorker>()
-        val dataBuilder =
-            Data.Builder().putString(TaskWorker.keyTask, taskJson)
-                .putString(TaskWorker.keyNotificationConfig, notificationConfigJson)
-        if (taskStatusOrdinal != null) {
-            dataBuilder.putInt(UpdateNotificationWorker.keyTaskStatusOrdinal, taskStatusOrdinal)
-        }
-        requestBuilder.setInputData(dataBuilder.build())
-        val workManager = WorkManager.getInstance(context)
-        workManager.enqueue(requestBuilder.build())
+        // Queued in memory and drained by one unique worker. One WorkManager
+        // job per update meant a job start (run on the main thread) for every
+        // task queued or cancelled, over a thousand for a large batch, and
+        // each could time out as "No response to onStartJob".
+        pendingNotificationUpdates.add(
+            PendingNotificationUpdate(taskJson, notificationConfigJson, taskStatusOrdinal)
+        )
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            UpdateNotificationWorker.uniqueWorkName,
+            ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<UpdateNotificationWorker>().build()
+        )
     }
+
+    /** Notification updates waiting for [UpdateNotificationWorker]. */
+    val pendingNotificationUpdates =
+        java.util.concurrent.ConcurrentLinkedQueue<PendingNotificationUpdate>()
 
     /**
      * Create or update the notification for this [taskWorker], associated with this [taskStatus]
