@@ -1669,6 +1669,7 @@
     },
     "load_more": "Load more",
     "nore_more_data": "That's all for now",
+    "end_of_results": "You've reached the end",
     "page_label": "Page $page",
     "next_page": "Next page",
     "previous_page": "Previous page"

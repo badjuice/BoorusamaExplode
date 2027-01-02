@@ -31,6 +31,7 @@ import '../types/grid_utils.dart';
 import '../widgets/sliver_post_grid_place_holder.dart';
 import '../types/page_mode.dart';
 import '../widgets/conditional_value_listenable_builder.dart';
+import '../widgets/end_of_results_tape.dart';
 import '../widgets/post_grid_controller.dart';
 import 'highres_preview_on_mobile_data_warning_banner.dart';
 import 'swipe_to.dart';
@@ -391,6 +392,8 @@ class _RawPostGridState<T extends Post> extends State<RawPostGrid<T>>
               };
             },
           ),
+          (refreshing: false, hasMore: false) when items.isNotEmpty =>
+            const SliverToBoxAdapter(child: EndOfResultsTape()),
           _ => const SliverSizedBox.shrink(),
         },
         // Tiles where the next page will land, in the grid's own layout.
