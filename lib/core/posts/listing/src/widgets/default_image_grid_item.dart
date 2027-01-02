@@ -1,5 +1,7 @@
 // Package imports:
 import 'package:cache_manager/cache_manager.dart';
+import 'package:extended_image/extended_image.dart'
+    show ExtendedImageController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
@@ -170,6 +172,15 @@ class _Image<T extends Post> extends ConsumerWidget {
       imageListingSettingsProvider.select((v) => v.imageListType),
     );
 
+    if (imageListType == ImageListType.masonry && media.aspectRatio == null) {
+      return _MeasuredMasonryImage(
+        media: media,
+        config: config ?? ref.watchConfigAuth,
+        borderRadius: BorderRadius.circular(imageBorderRadius),
+        imageCacheManager: imageCacheManager,
+      );
+    }
+
     return BooruImage(
       config: config ?? ref.watchConfigAuth,
       aspectRatio: media.aspectRatio,
@@ -186,6 +197,78 @@ class _Image<T extends Post> extends ConsumerWidget {
       imageCacheManager: imageCacheManager,
       loadingIndicator: ImageLoadingIndicator.spinner,
       retryOnError: true,
+    );
+  }
+}
+
+/// Shapes learned from loaded thumbnails, for posts the site lists without
+/// their size.
+final _measuredAspectRatios = <String, double>{};
+
+/// A masonry tile for a post without a known size. It starts square, takes
+/// the thumbnail's shape once it loads, and keeps it for the session.
+class _MeasuredMasonryImage extends StatefulWidget {
+  const _MeasuredMasonryImage({
+    required this.media,
+    required this.config,
+    required this.borderRadius,
+    this.imageCacheManager,
+  });
+
+  final GridThumbnailMedia media;
+  final BooruConfigAuth config;
+  final BorderRadius borderRadius;
+  final ImageCacheManager? imageCacheManager;
+
+  @override
+  State<_MeasuredMasonryImage> createState() => _MeasuredMasonryImageState();
+}
+
+class _MeasuredMasonryImageState extends State<_MeasuredMasonryImage> {
+  final _controller = ExtendedImageController();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.imageInfo.addListener(_measure);
+  }
+
+  void _measure() {
+    final image = _controller.imageInfo.value?.image;
+    if (image == null || image.width <= 0 || image.height <= 0) return;
+    final ratio = image.width / image.height;
+    if (_measuredAspectRatios[widget.media.url] == ratio) return;
+    _measuredAspectRatios[widget.media.url] = ratio;
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _controller.imageInfo.removeListener(_measure);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = _measuredAspectRatios[widget.media.url];
+
+    return AspectRatio(
+      aspectRatio: ratio ?? 1,
+      child: BooruImage(
+        config: widget.config,
+        aspectRatio: ratio ?? 1,
+        imageUrl: widget.media.url,
+        borderRadius: widget.borderRadius,
+        forceCover: true,
+        placeholderUrl: widget.media.placeholderUrl,
+        placeholderAspectRatio: widget.media.placeholderAspectRatio,
+        placeholderFit: widget.media.placeholderFit,
+        imageCacheManager: widget.imageCacheManager,
+        loadingIndicator: ImageLoadingIndicator.spinner,
+        retryOnError: true,
+        controller: _controller,
+      ),
     );
   }
 }
