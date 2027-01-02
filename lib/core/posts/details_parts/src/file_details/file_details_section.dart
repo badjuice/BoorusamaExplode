@@ -1,5 +1,6 @@
 // Package imports:
 import 'package:coreutils/coreutils.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:foundation/foundation.dart';
 import 'package:i18n/i18n.dart';
@@ -9,10 +10,12 @@ import 'package:kurumi/material.dart';
 // Project imports:
 import '../../../../../foundation/clipboard.dart';
 import '../../../../../foundation/display/media_query_utils.dart';
+import '../../../../configs/config/providers.dart';
 import '../../../post/types.dart';
 import '../../../rating/types.dart';
 import '../_internal/details_widget_frame.dart';
 import 'file_detail_tile.dart';
+import 'post_file_size.dart';
 
 class FileDetailsSection extends StatelessWidget {
   const FileDetailsSection({
@@ -95,11 +98,7 @@ class FileDetailsSection extends StatelessWidget {
             title: context.t.post.detail.rating,
             valueLabel: rating.name.pascalCase,
           ),
-          if (post.fileSize > 0)
-            FileDetailTile(
-              title: context.t.post.detail.size,
-              valueLabel: Filesize.parse(post.fileSize, round: 1),
-            ),
+          _FileSizeTile(post: post),
           if (post.width > 0 && post.height > 0)
             FileDetailTile(
               title: context.t.post.detail.resolution,
@@ -251,6 +250,30 @@ class FileDetailsInWell extends StatelessWidget {
         onTap: onTap,
         child: child,
       ),
+    );
+  }
+}
+
+/// Always listed, so the rows below don't move when a size looked up from the
+/// phone or the server arrives.
+class _FileSizeTile extends ConsumerWidget {
+  const _FileSizeTile({required this.post});
+
+  final Post post;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final size = ref.watch(
+      postFileSizeProvider((config: ref.watchConfigAuth, post: post)),
+    );
+
+    return FileDetailTile(
+      title: context.t.post.detail.size,
+      valueLabel: switch (size) {
+        AsyncData(value: final bytes?) => Filesize.parse(bytes, round: 1),
+        AsyncData() || AsyncError() => '?',
+        _ => '…',
+      },
     );
   }
 }
