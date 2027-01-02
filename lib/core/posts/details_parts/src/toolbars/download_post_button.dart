@@ -92,10 +92,18 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
       child: KurumiTooltip(
         message: context.t.download.download,
         child: !widget.small
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
+            ? LayoutBuilder(
+                builder: (context, constraints) {
+                  final hasMenu = sources?.isNotEmpty ?? false;
+                  // The arrow gets its own target only when the toolbar
+                  // slot has room for both; narrow slots keep one button.
+                  final split = hasMenu && constraints.maxWidth >= 64;
+
+                  final button = IconButton(
+                    padding: split ? EdgeInsets.zero : null,
+                    constraints: split
+                        ? const BoxConstraints.tightFor(width: 40, height: 48)
+                        : null,
                     onPressed: () {
                       _onTap(notifier, key);
                     },
@@ -107,20 +115,29 @@ class _DownloadPostButtonState extends ConsumerState<DownloadPostButton> {
                       iconColor,
                       status,
                       progress,
-                      paintArrow: false,
+                      paintArrow: !split,
                     ),
-                  ),
-                  if (sources case final s? when s.isNotEmpty)
-                    InkResponse(
-                      radius: 20,
-                      onTap: _controller.show,
-                      child: const SizedBox(
-                        width: 28,
-                        height: 48,
-                        child: Icon(Symbols.arrow_drop_down),
-                      ),
+                  );
+
+                  return switch (split) {
+                    false => button,
+                    true => Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        button,
+                        InkResponse(
+                          radius: 20,
+                          onTap: _controller.show,
+                          child: const SizedBox(
+                            width: 24,
+                            height: 48,
+                            child: Icon(Symbols.arrow_drop_down),
+                          ),
+                        ),
+                      ],
                     ),
-                ],
+                  };
+                },
               )
             : Material(
                 color: Colors.transparent,
