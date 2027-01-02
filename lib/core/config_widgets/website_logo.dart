@@ -80,7 +80,7 @@ class ConfigAwareWebsiteLogo extends ConsumerWidget {
       url: iconUrl,
       dio: dio,
       size: width ?? height ?? size,
-      cacheManager: ref.watch(defaultImageCacheManagerProvider),
+      cacheManager: ref.watch(iconCacheManagerProvider),
     );
   }
 
@@ -91,7 +91,7 @@ class ConfigAwareWebsiteLogo extends ConsumerWidget {
       url: source?.faviconUrl,
       dio: dio,
       size: width ?? height ?? size,
-      cacheManager: ref.watch(defaultImageCacheManagerProvider),
+      cacheManager: ref.watch(iconCacheManagerProvider),
     );
   }
 

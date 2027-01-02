@@ -32,6 +32,27 @@ final defaultImageCacheManagerProvider = Provider<ImageCacheManager>(
   },
 );
 
+/// Site and profile icons. Kept in app storage rather than the image cache,
+/// so clearing thumbnails or the system freeing temporary files doesn't make
+/// every icon download again.
+final iconCacheManagerProvider = Provider<ImageCacheManager>(
+  (ref) {
+    final fs = ref.watch(appFileSystemProvider);
+    final manager = DefaultImageCacheManager(
+      cacheDirName: 'icons',
+      enableLogging: kDebugMode,
+      cacheRootPathProvider: fs.getAppStoragePath,
+      memoryCache: LRUMemoryCache(maxEntries: 100),
+    );
+
+    ref.onDispose(() {
+      manager.dispose();
+    });
+
+    return manager;
+  },
+);
+
 ImageCacheManager createDefaultImageCacheManager(AppFileSystem fs) {
   return DefaultImageCacheManager(
     enableLogging: kDebugMode,
