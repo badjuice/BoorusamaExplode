@@ -14,6 +14,7 @@ import '../../../foundation/loggers.dart';
 import '../../../foundation/media_scanner.dart';
 import '../../../foundation/path.dart' as path;
 import '../../../foundation/platform.dart';
+import '../../../foundation/ui_stall_watch.dart';
 import '../../configs/config/providers.dart';
 import '../../ddos/handler/providers.dart';
 import '../../ddos/solver/types.dart';
@@ -304,6 +305,8 @@ class _BackgroundDownloadRuntimeState
     }
   }
 
+  UiStallWatch? _uiStallWatch;
+
   @override
   void initState() {
     super.initState();
@@ -333,6 +336,14 @@ class _BackgroundDownloadRuntimeState
           ),
     );
     _logger.info('Download', 'Listening for download updates');
+    _uiStallWatch = UiStallWatch(
+      onStall: (busy) => _logger.warn(
+        'Performance',
+        'UI thread busy for ${(busy.inMilliseconds / 1000).toStringAsFixed(1)}'
+            ' s with ${ref.read(downloadTaskUpdatesProvider).tasks.values.fold(0, (n, g) => n + g.length)}'
+            ' download updates listed',
+      ),
+    )..start();
 
     _keepAliveSub = ref.listenManual(
       pendingLookupsProvider,
@@ -634,6 +645,7 @@ class _BackgroundDownloadRuntimeState
     unawaited(downloadUpdates.cancel());
     _reconcileTimer?.cancel();
     _stallTimer?.cancel();
+    _uiStallWatch?.stop();
     _keepAliveSub?.close();
     unawaited(_keepAlive.update(0));
     _attempts.clear();
