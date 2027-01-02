@@ -9,16 +9,19 @@ class ToastBurst {
   ToastBurst({DateTime Function()? now}) : _now = now ?? clock.now;
 
   final DateTime Function() _now;
+  DateTime? _last;
   DateTime? _until;
   String? _first;
   var _count = 0;
 
   String label(String message, Duration visibleFor) {
     final now = _now();
-    final inBurst = switch (_until) {
-      final until? => now.isBefore(until),
-      null => false,
+    // A clock that went back (a restarted test clock) starts a new burst.
+    final inBurst = switch ((_last, _until)) {
+      (final last?, final until?) => !now.isBefore(last) && now.isBefore(until),
+      _ => false,
     };
+    _last = now;
     _until = now.add(visibleFor);
     if (!inBurst) {
       _first = message;

@@ -38,6 +38,14 @@ void main() {
       ],
       label: 'Download started',
     ),
+    (
+      name: 'starts counting again when the clock goes back',
+      shown: [
+        (at: 5000, message: 'Download failed: a.mp4'),
+        (at: 0, message: 'Download failed: b.mp4'),
+      ],
+      label: 'Download failed: b.mp4',
+    ),
   ];
 
   for (final c in cases) {
