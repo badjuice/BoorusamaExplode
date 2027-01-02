@@ -46,7 +46,7 @@ class SettingsPageScaffold extends StatelessWidget {
               padding: (padding ?? const EdgeInsets.symmetric(horizontal: 16))
                   .add(
                     EdgeInsets.only(
-                      bottom: MediaQuery.paddingOf(context).bottom,
+                      bottom: MediaQuery.paddingOf(context).bottom + 32,
                     ),
                   ),
               shrinkWrap: true,
