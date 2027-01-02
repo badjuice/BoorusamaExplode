@@ -234,6 +234,30 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
                     ),
                   ),
                   KurumiPopupMenuItem(
+                    icon: const Icon(Symbols.error, color: Colors.redAccent),
+                    title: Text(context.t.download.clear_failed_only),
+                    onTap: () => _clearWhere(
+                      group,
+                      (u) =>
+                          u is TaskStatusUpdate &&
+                          (u.status == TaskStatus.failed ||
+                              u.status == TaskStatus.notFound),
+                    ),
+                  ),
+                  KurumiPopupMenuItem(
+                    icon: const Icon(
+                      Symbols.cancel,
+                      color: Colors.orangeAccent,
+                    ),
+                    title: Text(context.t.download.clear_canceled_only),
+                    onTap: () => _clearWhere(
+                      group,
+                      (u) =>
+                          u is TaskStatusUpdate &&
+                          u.status == TaskStatus.canceled,
+                    ),
+                  ),
+                  KurumiPopupMenuItem(
                     icon: const Icon(Symbols.delete_sweep),
                     title: Text(context.t.generic.action.clear),
                     onTap: () {
@@ -443,6 +467,7 @@ class _DownloadManagerPageState extends ConsumerState<DownloadManagerPage>
         content: Text(
           strings.import_links_done(
             queued: result.queued,
+            skipped: result.skipped,
             missing: result.missing,
             noProfile: result.noProfile,
           ),

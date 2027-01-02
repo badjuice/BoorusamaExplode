@@ -46,4 +46,27 @@ void main() {
       expect(parsePostLinks(c.text), c.expected);
     });
   }
+
+  test('treats www and bare hosts as the same site', () {
+    expect(
+      parsePostLinks(
+        'https://www.realbooru.com/index.php?page=post&s=view&id=5 '
+        'https://realbooru.com/index.php?page=post&s=view&id=5',
+      ),
+      [(host: 'realbooru.com', postId: 5)],
+    );
+  });
+
+  test('leaves out links to posts already known', () {
+    final links = [
+      (host: 'realbooru.com', postId: 1),
+      (host: 'realbooru.com', postId: 2),
+      (host: 'rule34.xxx', postId: 1),
+    ];
+
+    expect(unknownLinks(links, {(host: 'realbooru.com', postId: 1)}), [
+      (host: 'realbooru.com', postId: 2),
+      (host: 'rule34.xxx', postId: 1),
+    ]);
+  });
 }

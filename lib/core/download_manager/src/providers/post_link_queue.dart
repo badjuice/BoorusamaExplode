@@ -11,17 +11,25 @@ import '../../../configs/config/types.dart';
 import '../../../configs/manage/providers.dart';
 import '../../../downloads/background/battery_exemption.dart';
 import '../../../downloads/downloader/providers.dart';
+import '../../../downloads/downloader/types.dart' show DownloaderMetadata;
 import '../../../downloads/history/providers.dart';
 import '../../../errors/types.dart';
 import '../../../downloads/history/types.dart';
 import '../../../posts/post/providers.dart';
 import '../../../posts/post/types.dart';
 import '../../../settings/providers.dart';
+import '../../providers.dart';
+import '../../types.dart';
 import '../data/link_import.dart';
 
 const _batchSize = 10;
 
-typedef PostLinkQueueResult = ({int queued, int missing, int noProfile});
+typedef PostLinkQueueResult = ({
+  int queued,
+  int skipped,
+  int missing,
+  int noProfile,
+});
 
 final postLinkQueueProvider = NotifierProvider<PostLinkQueueNotifier, void>(
   PostLinkQueueNotifier.new,
@@ -33,7 +41,37 @@ class PostLinkQueueNotifier extends Notifier<void> {
   @override
   void build() {}
 
-  Future<PostLinkQueueResult> queue(List<ImportedPostLink> links) async {
+  /// Posts downloaded, waiting for a link, or anywhere in the download list,
+  /// by host and post number.
+  Set<ImportedPostLink> _knownPosts() {
+    final history = ref.read(downloadHistoryProvider).value;
+    final updates = ref.read(downloadTaskUpdatesProvider).tasks.values;
+    return {
+      for (final key in [...?history?.downloaded, ...?history?.pending])
+        if (linkHostOf(key.siteUrl) case final host?)
+          (host: host, postId: key.postId),
+      for (final lookup in ref.read(pendingLookupsProvider))
+        if (linkHostOf(lookup.siteUrl) case final host?)
+          (host: host, postId: lookup.postId),
+      for (final group in updates)
+        for (final u in group)
+          if (DownloaderMetadata.fromJsonString(u.task.metaData)
+              case DownloaderMetadata(:final siteUrl, :final postId?))
+            if (linkHostOf(siteUrl) case final host?)
+              (host: host, postId: postId),
+    };
+  }
+
+  /// Queues the links, skipping posts already downloaded or listed unless
+  /// skipKnown is false.
+  Future<PostLinkQueueResult> queue(
+    List<ImportedPostLink> requested, {
+    bool skipKnown = true,
+  }) async {
+    final links = skipKnown
+        ? unknownLinks(requested, _knownPosts())
+        : requested;
+    final skipped = requested.length - links.length;
     if (links.length >= _batchSize) {
       unawaited(
         ref.read(batteryExemptionProvider.notifier).askBeforeLongDownload(),
@@ -49,7 +87,7 @@ class PostLinkQueueNotifier extends Notifier<void> {
     var noProfile = 0;
     for (final link in links) {
       final config = configs
-          .where((c) => Uri.tryParse(c.url)?.host.toLowerCase() == link.host)
+          .where((c) => linkHostOf(c.url) == link.host)
           .firstOrNull;
       if (config == null) {
         noProfile++;
@@ -125,7 +163,12 @@ class PostLinkQueueNotifier extends Notifier<void> {
         lookUp(config, ids),
     ]);
 
-    return (queued: queued, missing: missing, noProfile: noProfile);
+    return (
+      queued: queued,
+      skipped: skipped,
+      missing: missing,
+      noProfile: noProfile,
+    );
   }
 
   /// Queues again the posts a killed app left waiting for their file link.
@@ -135,8 +178,8 @@ class PostLinkQueueNotifier extends Notifier<void> {
 
     return queue([
       for (final s in saved)
-        if (Uri.tryParse(s.siteUrl)?.host case final host? when host.isNotEmpty)
-          (host: host.toLowerCase(), postId: s.postId),
-    ]);
+        if (linkHostOf(s.siteUrl) case final host?)
+          (host: host, postId: s.postId),
+    ], skipKnown: false);
   }
 }

@@ -18,6 +18,7 @@ import '../../types.dart';
 import '../data/file_downloader_task_client.dart';
 import '../providers/download_task_updates_notifier.dart';
 import '../providers/internal_providers.dart';
+import '../data/link_import.dart';
 import '../providers/post_link_queue.dart';
 
 class RetryAllFailedButton extends ConsumerWidget {
@@ -74,10 +75,9 @@ void retryDownloadTasks(
     unawaited(
       ref.read(postLinkQueueProvider.notifier).queue([
         for (final (_, lookup) in lookups)
-          if (Uri.tryParse(lookup.siteUrl)?.host case final host?
-              when host.isNotEmpty)
-            (host: host.toLowerCase(), postId: lookup.postId),
-      ]),
+          if (linkHostOf(lookup.siteUrl) case final host?)
+            (host: host, postId: lookup.postId),
+      ], skipKnown: false),
     );
   }
 
