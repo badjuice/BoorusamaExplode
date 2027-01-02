@@ -15,19 +15,32 @@ import '../../../posts/post/types.dart' show PostIdOnly;
 /// say which post or site that was.
 String? taskPostLink(WidgetRef ref, Task task) {
   final meta = DownloaderMetadata.fromJsonString(task.metaData);
+  return switch ((meta.siteUrl, meta.postId)) {
+    (final site?, final id?) => postPageLink(ref, siteUrl: site, postId: id),
+    _ => null,
+  };
+}
+
+/// A post's page on [siteUrl], made with a profile for that site (the
+/// current one when it matches).
+String? postPageLink(
+  WidgetRef ref, {
+  required String siteUrl,
+  required int postId,
+}) {
   final current = ref.readConfig;
-  final config = switch (meta.siteUrl) {
-    final url? when url != current.url =>
+  final config = switch (siteUrl) {
+    final url when url != current.url =>
       ref.read(booruConfigProvider).firstWhereOrNull((c) => c.url == url),
     _ => current,
   };
-  return switch ((meta.postId, config)) {
-    (final id?, final c?) => switch (ref
+  return switch (config) {
+    final c? => switch (ref
         .read(postLinkGeneratorProvider(c.auth))
-        .getLink(PostIdOnly(id))) {
+        .getLink(PostIdOnly(postId))) {
       '' => null,
       final link => link,
     },
-    _ => null,
+    null => null,
   };
 }
