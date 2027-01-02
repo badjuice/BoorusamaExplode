@@ -2,7 +2,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 import 'package:foundation/widgets.dart';
+import 'package:intl/intl.dart';
+import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:sliver_tools/sliver_tools.dart';
 
 // Project imports:
 import '../../../core/configs/config/providers.dart';
@@ -14,6 +18,8 @@ import '../../../core/posts/details_parts/widgets.dart';
 import '../../../core/posts/post/types.dart';
 import '../../../core/router.dart';
 import '../../../core/search/search/routes.dart';
+import '../../../core/tags/tag/providers.dart';
+import '../../../core/tags/tag/widgets.dart';
 import '../gelbooru_v2_provider.dart';
 import 'providers.dart';
 import 'types.dart';
@@ -99,6 +105,103 @@ class GelbooruV2UploaderFileDetailTile extends ConsumerWidget {
   }
 }
 
+const _kUploaderRowHeight = 32.0;
+
+/// The uploader as a small badge under the toolbar. The row keeps its height
+/// while the name loads, so nothing below it moves.
+class GelbooruV2UploaderBadgeRow extends ConsumerWidget {
+  const GelbooruV2UploaderBadgeRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final post = InheritedPost.of<GelbooruV2Post>(context);
+    final query = ref.watch(gelbooruV2UploaderQueryProvider(post));
+
+    return SizedBox(
+      height: _kUploaderRowHeight,
+      child: switch ((post.uploaderName, query)) {
+        (final name?, final q?) => Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: GeneralTagContextMenu(
+              tag: q.resolveTag(),
+              child: _UploaderBadge(
+                name: name,
+                count: ref.watch(
+                  exactTagCountProvider((ref.watchConfigAuth, q.resolveTag())),
+                ),
+                onTap: () => goToSearchPage(ref, tag: q.resolveTag()),
+              ),
+            ),
+          ),
+        ),
+        _ => null,
+      },
+    );
+  }
+}
+
+class _UploaderBadge extends StatelessWidget {
+  const _UploaderBadge({
+    required this.name,
+    required this.count,
+    required this.onTap,
+  });
+
+  final String name;
+  final int? count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Kurumi.themeOf(context).colorScheme;
+
+    return Material(
+      color: colorScheme.surfaceContainerHighest,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Icon(
+                Symbols.person,
+                size: 14,
+                color: colorScheme.primary,
+              ),
+              Flexible(
+                child: Text(
+                  name.replaceAll('_', ' '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              if (count case final n?)
+                Text(
+                  NumberFormat.compact().format(n),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: colorScheme.hintColor,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class GelbooruV2RelatedPostsSection extends ConsumerWidget {
   const GelbooruV2RelatedPostsSection({super.key});
   @override
@@ -156,8 +259,12 @@ final kGelbooruV2PostDetailsUIBuilder = PostDetailsUIBuilder(
         const DefaultInheritedPostActionToolbar<GelbooruV2Post>(),
   },
   full: {
-    DetailsPart.toolbar: (context) =>
-        const DefaultInheritedPostActionToolbar<GelbooruV2Post>(),
+    DetailsPart.toolbar: (context) => MultiSliver(
+      children: const [
+        DefaultInheritedPostActionToolbar<GelbooruV2Post>(),
+        SliverToBoxAdapter(child: GelbooruV2UploaderBadgeRow()),
+      ],
+    ),
     DetailsPart.source: (context) =>
         const DefaultInheritedSourceSection<GelbooruV2Post>(),
     DetailsPart.tags: (context) =>
