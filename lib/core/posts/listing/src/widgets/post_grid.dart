@@ -447,6 +447,7 @@ class _GridHeader<T extends Post> extends ConsumerWidget {
                 ),
                 axis: axis,
                 postCount: controller.total,
+                siteTotal: controller.count,
                 initiallyExpanded: axis == Axis.vertical || (expand ?? false),
                 onExpansionChanged: (value) => expandNotifier.state = value,
                 hasBlacklist: hasBlacklist,

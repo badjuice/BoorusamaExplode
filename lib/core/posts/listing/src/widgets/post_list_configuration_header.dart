@@ -1,5 +1,9 @@
+// Flutter imports:
+import 'package:flutter/foundation.dart' show ValueListenable;
+
 // Package imports:
 import 'package:i18n/i18n.dart';
+import 'package:intl/intl.dart';
 import 'package:kurumi/kurumi.dart';
 import 'package:kurumi/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -11,6 +15,7 @@ class PostListConfigurationHeader extends StatefulWidget {
   const PostListConfigurationHeader({
     required this.hiddenCount,
     required this.postCount,
+    this.siteTotal,
     required this.blacklistControls,
     super.key,
     this.trailing,
@@ -26,6 +31,9 @@ class PostListConfigurationHeader extends StatefulWidget {
   final bool initiallyExpanded;
   final Axis axis;
   final int postCount;
+
+  /// How many posts the site says match, when it says.
+  final ValueListenable<int?>? siteTotal;
   final void Function(bool value)? onExpansionChanged;
   final Widget blacklistControls;
 
@@ -130,11 +138,9 @@ class _PostListConfigurationHeaderState
                   children: [
                     if (widget.axis == Axis.horizontal)
                       Flexible(
-                        child: Text(
-                          context.t.posts.counter(n: widget.postCount),
-                          style: Kurumi.themeOf(context).textTheme.titleLarge,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: _PostCountText(
+                          loaded: widget.postCount,
+                          siteTotal: widget.siteTotal,
                         ),
                       ),
                     const Spacer(),
@@ -146,5 +152,40 @@ class _PostListConfigurationHeaderState
               ),
       ),
     );
+  }
+}
+
+class _PostCountText extends StatelessWidget {
+  const _PostCountText({required this.loaded, required this.siteTotal});
+
+  final int loaded;
+  final ValueListenable<int?>? siteTotal;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget text(int? total) {
+      final format = NumberFormat.decimalPattern();
+
+      return Text(
+        switch (total) {
+          final t? when t > loaded => context.t.posts.loaded_of_total(
+            loaded: format.format(loaded),
+            total: format.format(t),
+          ),
+          _ => context.t.posts.counter(n: loaded),
+        },
+        style: Kurumi.themeOf(context).textTheme.titleLarge,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+
+    return switch (siteTotal) {
+      final listenable? => ValueListenableBuilder(
+        valueListenable: listenable,
+        builder: (context, total, _) => text(total),
+      ),
+      null => text(null),
+    };
   }
 }

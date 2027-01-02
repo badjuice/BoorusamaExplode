@@ -1608,7 +1608,8 @@
     "counter": {
       "one": "$n post",
       "other": "$n posts"
-    }
+    },
+    "loaded_of_total": "$loaded of $total posts"
   },
   "premium": {
     "get_premium": "Get $brand",
