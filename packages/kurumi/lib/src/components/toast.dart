@@ -1,5 +1,44 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oktoast/oktoast.dart';
+
+/// Counts toasts of one kind that arrive while the previous one is still on
+/// screen. Only one toast shows at a time, so a burst reads as one toast with
+/// a count instead of a pile of toasts covering each other.
+class ToastBurst {
+  ToastBurst({DateTime Function()? now}) : _now = now ?? clock.now;
+
+  final DateTime Function() _now;
+  DateTime? _until;
+  String? _first;
+  var _count = 0;
+
+  String label(String message, Duration visibleFor) {
+    final now = _now();
+    final inBurst = switch (_until) {
+      final until? => now.isBefore(until),
+      null => false,
+    };
+    _until = now.add(visibleFor);
+    if (!inBurst) {
+      _first = message;
+      _count = 1;
+      return message;
+    }
+
+    _count++;
+    if (message != _first) _first = null;
+    return switch (_first) {
+      null => '$message (+${_count - 1} more)',
+      _ => '$message (×$_count)',
+    };
+  }
+}
+
+final infoToastBurst = ToastBurst();
+final _errorBurst = ToastBurst();
+
+const _kDefaultInfoDuration = Duration(seconds: 2);
 
 void kurumiShowSuccessToast(
   BuildContext context,
@@ -8,7 +47,8 @@ void kurumiShowSuccessToast(
   Color? backgroundColor,
   TextStyle? textStyle,
 }) => showToast(
-  message,
+  infoToastBurst.label(message, duration ?? _kDefaultInfoDuration),
+  dismissOtherToast: true,
   position: ToastPosition.bottom,
   margin: const EdgeInsets.all(100),
   textPadding: const EdgeInsets.all(8),
@@ -22,7 +62,8 @@ void kurumiShowErrorToast(
   String message, {
   Duration? duration,
 }) => showToast(
-  message,
+  _errorBurst.label(message, duration ?? const Duration(seconds: 4)),
+  dismissOtherToast: true,
   position: ToastPosition.bottom,
   margin: const EdgeInsets.symmetric(
     horizontal: 20,

@@ -575,9 +575,19 @@ void showDownloadErrorToast(
 
 void showDownloadStartToast(BuildContext context, {String? message}) {
   final colorScheme = Theme.of(context).colorScheme;
+  final duration =
+      ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(toastDurationProvider) ??
+      const Duration(seconds: 2);
 
   showToast(
-    message ?? context.t.download.notification.started,
+    infoToastBurst.label(
+      message ?? context.t.download.notification.started,
+      duration,
+    ),
+    dismissOtherToast: true,
     position: ToastPosition.bottom,
     margin: const EdgeInsets.symmetric(
       horizontal: 20,
@@ -587,12 +597,7 @@ void showDownloadStartToast(BuildContext context, {String? message}) {
       horizontal: 8,
       vertical: 4,
     ),
-    duration:
-        ProviderScope.containerOf(
-          context,
-          listen: false,
-        ).read(toastDurationProvider) ??
-        const Duration(seconds: 2),
+    duration: duration,
     backgroundColor: colorScheme.surfaceContainerHigh,
     textStyle: TextStyle(
       color: colorScheme.onSurfaceVariant,

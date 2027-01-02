@@ -44,6 +44,8 @@ class BoorusamaCoreApp extends ConsumerWidget {
 
     return OKToast(
       duration: toastDuration,
+      // One toast at a time; bursts are counted, see ToastBurst.
+      dismissOtherOnShow: true,
       child: ThemeBuilder(
         builder: (theme, themeMode) {
           return MaterialApp.router(
