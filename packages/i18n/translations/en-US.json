@@ -4,7 +4,12 @@
     "back": "Back",
     "home": "Home",
     "post": "Post",
-    "search": "Search"
+    "search": "Search",
+    "here": "You are here",
+    "depth": {
+      "one": "$n screen deep",
+      "other": "$n screens deep"
+    }
   },
   "generic": {
     "done": "Done",

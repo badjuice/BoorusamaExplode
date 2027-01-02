@@ -85,14 +85,16 @@ class PostDetailsOverlay extends StatelessWidget {
                     onLongPress: () => showNavigationHistorySheet(context, ref),
                     child: child,
                   ),
-                  child: KurumiCircularIconButton(
-                    icon: const Padding(
-                      padding: EdgeInsets.only(left: 8),
-                      child: Icon(
-                        Symbols.arrow_back_ios,
+                  child: NavigationDepthBadge(
+                    child: KurumiCircularIconButton(
+                      icon: const Padding(
+                        padding: EdgeInsets.only(left: 8),
+                        child: Icon(
+                          Symbols.arrow_back_ios,
+                        ),
                       ),
+                      onPressed: Navigator.of(context).maybePop,
                     ),
-                    onPressed: Navigator.of(context).maybePop,
                   ),
                 ),
                 const SizedBox(

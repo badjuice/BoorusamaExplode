@@ -114,7 +114,7 @@ class SearchAppBarBackButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return IconButton(
       splashRadius: 16,
-      icon: const Icon(Symbols.arrow_back),
+      icon: const NavigationDepthBadge(child: Icon(Symbols.arrow_back)),
       onPressed: () => Navigator.of(context).pop(),
       onLongPress: () => showNavigationHistorySheet(context, ref),
     );

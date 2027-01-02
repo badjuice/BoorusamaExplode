@@ -169,7 +169,7 @@ class _BackIconWithHistory extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onLongPress: () => showNavigationHistorySheet(context, ref),
-      child: const Icon(Icons.arrow_back),
+      child: const NavigationDepthBadge(child: Icon(Icons.arrow_back)),
     );
   }
 }

@@ -11,6 +11,7 @@ import '../foundation/loggers.dart';
 import 'analytics/analytics_observer.dart';
 import 'debug/data.dart';
 import 'navigation/app_navigation.dart';
+import 'navigation/history.dart';
 import 'routers/routers.dart';
 
 export 'package:boorusama/core/routers/routers.dart';
@@ -27,6 +28,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       AnalyticsObserver(() => ref),
       navigation.routeObserver,
       NavigationLogObserver(ref.read(loggerProvider)),
+      NavigationDepthObserver(() => ref),
     ],
     routes: [
       Routes.home(ref),
