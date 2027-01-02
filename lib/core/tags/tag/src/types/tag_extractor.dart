@@ -62,7 +62,7 @@ class TagExtractorBuilder implements TagExtractor {
     Post post, {
     ExtractOptions options = const ExtractOptions(),
   }) async {
-    final tags = await fetcher(post, options);
+    final tags = await _withCachedCounts(await fetcher(post, options));
 
     await _cacheIfNeeded(tags);
 
@@ -75,7 +75,9 @@ class TagExtractorBuilder implements TagExtractor {
     ExtractOptions options = const ExtractOptions(),
   }) async {
     if (fetcherBatch != null) {
-      final tags = await fetcherBatch!(posts, options);
+      final tags = await _withCachedCounts(
+        await fetcherBatch!(posts, options),
+      );
 
       await _cacheIfNeeded(tags);
 
@@ -121,6 +123,48 @@ class TagExtractorBuilder implements TagExtractor {
 
     return (characterTags: characterTags, artistTags: artistTags);
   }
+
+  /// Some sites list a post's tags without counts past a point (realbooru's
+  /// sidebar stops near 60). Counts seen earlier are filled in from the local
+  /// cache, with no request to the site.
+  Future<List<Tag>> _withCachedCounts(List<Tag> tags) async {
+    final missing = [
+      for (final t in tags)
+        if (t.postCount <= 0) t.rawName,
+    ];
+    if (missing.isEmpty || tagCache == null) return tags;
+
+    final cache = await tagCache;
+    if (cache == null) return tags;
+    final known = {
+      for (final c in (await cache.resolveTags(siteHost, missing)).found)
+        if (c.postCount case final count? when count > 0)
+          c.tagName: (count: count, category: _categoryNamed(c.category)),
+    };
+    if (known.isEmpty) return tags;
+
+    return [
+      for (final t in tags)
+        switch (known[t.rawName]) {
+          final k? when t.postCount <= 0 => t.copyWith(
+            null,
+            // A tag listed without a count also came without its type.
+            t.category == TagCategory.general() ? k.category : null,
+            k.count,
+          ),
+          _ => t,
+        },
+    ];
+  }
+
+  static TagCategory? _categoryNamed(String name) => switch (name) {
+    'artist' => TagCategory.artist(),
+    'copyright' => TagCategory.copyright(),
+    'character' => TagCategory.character(),
+    'general' => TagCategory.general(),
+    'meta' => TagCategory.meta(),
+    _ => null,
+  };
 
   Future<void> _cacheIfNeeded(List<Tag> tags) async {
     if (tags.isNotEmpty) {
